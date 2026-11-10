@@ -1,0 +1,21 @@
+flowchart TD
+  A["NHAMCS public ED files<br/>2020: 14,860 · 2021: 16,207 · 2022: 16,025 visits"] --> B{"Adult, explicit and<br/>unambiguous destination?"}
+  B -- no --> X["Excluded (2020 / 2021)<br/>under 18 or unknown age: 2,795 / 3,092<br/>left, died, nursing home, other: 792 / 947<br/>admission unit unknown: 201 / 249<br/>conflicting destinations: 6 / 7"]
+  B -- yes --> C["Four destination labels<br/>discharge · critical care · other inpatient · transfer"]
+  C --> T["2020 training<br/>11,066 visits<br/>320 critical · 378 transfer"]
+  C --> V["2021 validation<br/>11,912 visits<br/>277 critical · 370 transfer"]
+  C --> L["2022 test, 11,164 visits<br/>already viewed once in baseline_v1<br/>not used in this study"]
+  T --> F["Training-only preprocessing<br/>age, 6 vitals, sex, triage level, reason code 1"]
+  F --> M["7 models<br/>LR, XGBoost, MLP × CE and class-weighted CE<br/>XGBoost and MLP: 5 seeds"]
+  M --> P["Validation probabilities"]
+  V --> P
+  P --> E1["Ranking: AUROC, AUPRC"]
+  P --> E2["Alert budgets 1 / 2 / 5 / 10%:<br/>recall and PPV"]
+  P --> E3["Matched operating point:<br/>weighted argmax vs unweighted top-k"]
+  E1 & E2 & E3 --> R["1,000 paired bootstrap replicates → 95% CIs"]
+  classDef locked fill:#f4f4f4,stroke:#999,stroke-dasharray: 4 3,color:#666
+  classDef data fill:#F1ECFA,stroke:#7B4FB3,color:#2E1342
+  classDef eval fill:#FFF3E8,stroke:#E07A2F,color:#5a2d0c
+  class L,X locked
+  class T,V,C data
+  class E1,E2,E3,R eval
