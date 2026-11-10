@@ -19,6 +19,11 @@ Excluded by design: diagnoses, tests, treatments, wait time, visit length, dispo
 leakage); payer and race/ethnicity (fairness); hospital ID and survey weights. A unit test fails if
 any of these enter a feature group.
 
+> **Update (section 4, [rigor_results.md](rigor_results.md)).** Hospital-grouped cross-validation shows
+> that hospital features still help *medical* transfer on unseen hospitals (about half to two-thirds of
+> the gain survives), but the small critical-care gain and LR's admission behaviour were memorisation
+> of individual hospitals. Transfer is now split into psychiatric and medical transfer.
+
 ## Findings
 
 ### 1. Patient information helps critical care and admission modestly

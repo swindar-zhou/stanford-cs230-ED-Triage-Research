@@ -1,0 +1,13 @@
+flowchart LR
+  A["Development<br/>train 2020 · validate 2021<br/>(sections 1–4)"] --> L["🔒 Lock protocol<br/>configs/final_test_protocol.json<br/>models · features · metrics · CIs"]
+  L --> T["Tag git commit"]
+  T --> R1["Primary test<br/>NHAMCS 2023<br/>(not yet released)"]
+  T --> R2["Secondary test<br/>NHAMCS 2019<br/>(never viewed)"]
+  P["NHAMCS 2022<br/>viewed once in baseline_v1"] -.-> S["Sensitivity only<br/>not confirmatory"]
+  R1 & R2 --> O["Run once → commit outputs unchanged<br/>report even if worse than validation"]
+  classDef lock fill:#FFF3E8,stroke:#E07A2F,color:#5a2d0c
+  classDef test fill:#EAF4EC,stroke:#2A9D8F,color:#123d37
+  classDef old fill:#f4f4f4,stroke:#999,stroke-dasharray: 4 3,color:#666
+  class L,T lock
+  class R1,R2,O test
+  class P,S old

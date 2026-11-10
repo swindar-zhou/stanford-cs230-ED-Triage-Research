@@ -1,0 +1,24 @@
+{
+  "status": "locked before any test evaluation; written 2026-11-10",
+  "purpose": "One-time confirmatory evaluation. No model, feature, threshold or metric may change after the test labels are read.",
+  "label": "five classes: discharge, critical care, other inpatient, psychiatric transfer, medical transfer",
+  "primary_targets": ["critical_care", "medical_transfer"],
+  "secondary_targets": ["psych_transfer", "admission_or_transfer"],
+  "models": {
+    "primary": "XGBoost, patient+hospital features (configs/rigor_v1.json main_models xgb_patient_hospital), 5 seeds",
+    "comparators": ["XGBoost patient features only", "LR base features (frozen baseline)", "Hierarchical-embedding MLP (configs/deep_v1.json hier_emb), CE"]
+  },
+  "training_data": {
+    "primary": "2020 + 2021 pooled, hyperparameters exactly as in the configs above",
+    "secondary": "2020 only, identical to the validated models"
+  },
+  "test_sets": {
+    "primary": "NHAMCS ED 2023 public file when CDC releases it (not available on 2026-11-10); forward in time and never viewed",
+    "secondary": "NHAMCS ED 2019 public file; never viewed, backward in time and pre-pandemic. Before reading labels, only column names may be checked for variable availability; any missing variable is set to missing, not re-engineered",
+    "not_confirmatory": "NHAMCS ED 2022: viewed once in baseline_v1, reported only as a sensitivity analysis"
+  },
+  "metrics": ["AUROC", "AUPRC", "recall and PPV at a 5% alert budget", "ECE after temperature fitted on 2021 only", "net benefit at thresholds 0.05, 0.10, 0.20"],
+  "uncertainty": "hospital-cluster bootstrap, 1,000 replicates; survey-weighted (PATWT) metrics reported alongside unweighted",
+  "success_criteria": "Descriptive. The study reports whatever the test shows, including results worse than validation.",
+  "procedure": ["Tag the git commit before running", "Run one script that trains, predicts and writes all metrics", "Commit outputs unchanged", "Write results with the commit hash"]
+}

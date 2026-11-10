@@ -115,3 +115,13 @@ flat embedding (+2.9), but the network does not beat a one-hot MLP and trails XG
 head has no effect; weighted and focal losses hurt calibration without reliable recall gains.
 Read the [neural results](reports/deep_results.md) and [tables](reports/deep_tables.md).
 Reproduce with `python -m src.deep_eval` and `python -m src.figures_deep`.
+
+## Psychiatric vs medical transfer and evaluation rigor
+
+Hospital transfer is split into psychiatric and medical transfer ([analysis](reports/transfer_types.md)):
+psychiatric transfer follows the complaint, medical transfer follows the facility. Section 4
+([rigor results](reports/rigor_results.md), [tables](reports/rigor_tables.md)) adds hospital-grouped
+cross-validation, hospital-cluster bootstrap, survey-weighted metrics, temperature scaling and
+decision curves. The confirmatory test is locked in `configs/final_test_protocol.json` and has not
+been run. Reproduce with `python -m src.transfer_types`, `python -m src.rigor_eval` and
+`python -m src.figures_rigor`.
