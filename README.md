@@ -95,3 +95,13 @@ threshold at the same alert count, and full weighting reduces transfer ranking q
 Read the [budget results](reports/budget_results.md) and [tables](reports/budget_tables.md).
 Reproduce with `python -m src.budget_eval`, `python -m src.report_budget`,
 `python -m src.figures_budget` and `python -m src.figures_flow`.
+
+## Feature-group follow-up
+
+Train/validation only; 2022 not read. Adds triage-time NHAMCS groups (arrival, broad reason codes,
+chronic conditions, hospital characteristics) to the frozen baseline features. Patient groups add
+about +5 recall points at a 5% budget for critical care; hospital characteristics add +9.5 points
+for transfer (XGBoost) but not for critical care, so transfer reflects facility as well as patient.
+Read the [feature results](reports/features_results.md) and [tables](reports/features_tables.md).
+Reproduce with `python -m src.features_v2`, `python -m src.feature_eval` and
+`python -m src.figures_features`.
