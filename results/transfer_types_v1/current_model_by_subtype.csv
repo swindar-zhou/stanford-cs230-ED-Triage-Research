@@ -1,0 +1,5 @@
+model,subtype,cases,auroc_vs_non_transfers,share_caught_at_5pct
+XGBoost patient+hospital,psych,103,0.8730611544498522,0.5495145631067961
+XGBoost patient+hospital,medical,267,0.7700785342182954,0.2449438202247191
+LR base,psych,103,0.8874856370907096,0.5728155339805825
+LR base,medical,267,0.699785087130084,0.08239700374531835

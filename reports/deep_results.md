@@ -41,6 +41,10 @@ Full tables: [deep_tables.md](deep_tables.md). Code: `src/deep_models.py`, `src/
 
 ![Training curves](figures/deep_training_curves.png)
 
+Curves have different lengths because of early stopping: training stops 10 epochs after the best
+validation NLL (patience 10), so each line ends at its kept checkpoint (dot) + 10. Weighted and focal
+variants sit higher because the plot uses *unweighted* NLL, which penalises their distorted probabilities.
+
 ### 3. The factorised head changes nothing
 
 Predicting P(admit or transfer) × P(where | admitted) gives the same recall as a 4-way softmax on
@@ -62,6 +66,10 @@ every target (differences within ±0.1 points). Rare classes are not helped by b
   breaks the probabilities that an alert threshold or a clinician would rely on.
 
 ![Calibration](figures/deep_calibration.png)
+
+Each point is one decile of predictions (all 5 seeds pooled), so every line has 10 points and ends
+at the mean probability of its top decile. Weighted and focal losses push probabilities upward, so
+their lines stretch further right and fall below the diagonal (over-prediction).
 
 ### 5. What the embedding learned
 
@@ -85,8 +93,8 @@ small-n codes (e.g. eye pain, n = 44) are noisy.
 1. **Honest neural result:** with ~11k visits and coded inputs, a well-designed network matches a
    one-hot MLP and trails gradient boosting. The useful neural findings are mechanistic: reason codes
    matter for transfer, the code hierarchy helps, and loss reweighting hurts calibration.
-2. Split hospital transfer into psychiatric and non-psychiatric transfer. They are likely different
-   problems (bed type vs medical capability) and are mixed in one label now.
+2. Split hospital transfer into psychiatric and medical transfer; see
+   [transfer_types.md](transfer_types.md), which shows they are different problems.
 3. The place where deep learning should pay off is richer input: free-text chief complaints and
    triage notes (e.g. MIMIC-IV-ED) with a pretrained text encoder, and many more visits.
 

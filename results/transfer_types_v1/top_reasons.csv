@@ -1,0 +1,21 @@
+subtype,code,label,visits,share
+psych,11650,Oth symptoms/problems relat to psycho...,73,0.2979591836734694
+psych,31300,General psychiatric or psychological ...,30,0.12244897959183673
+psych,11300,Behavioral disturbances,14,0.05714285714285714
+psych,11550,Delusions or hallucinations,13,0.053061224489795916
+psych,71370,Direct admission to hospital,11,0.044897959183673466
+psych,11100,Depression,9,0.036734693877551024
+psych,23050,Functional psychoses,9,0.036734693877551024
+psych,11302,Hostile behavior,8,0.0326530612244898
+psych,59150,Adverse effect of alcohol,6,0.024489795918367346
+psych,59100,Adverse effect of drug abuse,4,0.0163265306122449
+medical,10501,Chest pain,46,0.09145129224652088
+medical,14150,Shortness of breath,40,0.07952286282306163
+medical,15451,"Abdominal pain, cramps, spasms, NOS",25,0.04970178926441352
+medical,10200,General weakness,17,0.033797216699801194
+medical,12250,Vertigo - dizziness,14,0.027833001988071572
+medical,14400,Cough,13,0.02584493041749503
+medical,12100,"Headache, pain in head",12,0.02385685884691849
+medical,14200,Labored or difficult breathing (dyspnea),11,0.02186878727634195
+medical,15452,"Lower abdominal pain, cramps, spasms,",11,0.02186878727634195
+medical,19151,"Hip pain, ache, soreness, discomfort",10,0.019880715705765408
