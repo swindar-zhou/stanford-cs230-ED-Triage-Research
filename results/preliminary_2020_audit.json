@@ -1,0 +1,43 @@
+{
+  "year": 2020,
+  "raw_n": 14860,
+  "included_n": 11066,
+  "excluded": {
+    "under18_or_unknown_age": 2795,
+    "excluded_disposition": 792,
+    "unknown_admission_unit": 201,
+    "conflicting_destinations": 6
+  },
+  "classes": {
+    "community_discharge": 9066,
+    "critical_care": 320,
+    "other_inpatient": 1302,
+    "hospital_transfer": 378
+  },
+  "missing_fraction": {
+    "AGE": 0.0,
+    "TEMPF": 0.07075727453461052,
+    "PULSE": 0.06262425447316103,
+    "RESPR": 0.05087655882884511,
+    "BPSYS": 0.04662931501897705,
+    "BPDIAS": 0.047442617025121994,
+    "POPCT": 0.0726549792156154,
+    "SEX": 0.0,
+    "IMMEDR": 0.3372492318814386,
+    "RFV1": 0.0037050424724380986
+  },
+  "hospital_codes": 173,
+  "raw_admit_counts": {
+    "-7": 12908,
+    "6": 1033,
+    "1": 334,
+    "-8": 170,
+    "3": 142,
+    "4": 106,
+    "5": 70,
+    "2": 52,
+    "-9": 45
+  },
+  "source_url": "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Dataset_Documentation/NHAMCS/stata/ed2020-stata.zip",
+  "archive_sha256": "1c9de2ddd3e3ada0fa1b9faafeac6471f5f27b4e614908636d4eaff511d93a1b"
+}
