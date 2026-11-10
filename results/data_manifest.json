@@ -1,0 +1,26 @@
+[
+  {
+    "year": 2020,
+    "url": "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Dataset_Documentation/NHAMCS/stata/ed2020-stata.zip",
+    "sha256": "1c9de2ddd3e3ada0fa1b9faafeac6471f5f27b4e614908636d4eaff511d93a1b",
+    "bytes": 2120650,
+    "stata_file": "ed2020-stata.dta",
+    "documentation": "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Dataset_Documentation/NHAMCS/doc20-ed-508.pdf"
+  },
+  {
+    "year": 2021,
+    "url": "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Dataset_Documentation/NHAMCS/stata/ed2021-stata.zip",
+    "sha256": "d1e33d8189077b6ad3271068f9765dd96c3affbfe628f2079611326968623e47",
+    "bytes": 4641221,
+    "stata_file": "ed2021-stata.dta",
+    "documentation": "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Dataset_Documentation/NHAMCS/doc21-ed-508.pdf"
+  },
+  {
+    "year": 2022,
+    "url": "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Dataset_Documentation/NHAMCS/stata/ed2022-stata.zip",
+    "sha256": "aa32e635ef9564b1c8e03cea16c87ec2ed02e9a928d22a257df18100a38ad683",
+    "bytes": 2311045,
+    "stata_file": "ed2022-stata.dta",
+    "documentation": "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Dataset_Documentation/NHAMCS/doc22-ed-508.pdf"
+  }
+]

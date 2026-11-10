@@ -1,0 +1,205 @@
+{
+  "config": {
+    "seed": 230,
+    "train_year": 2020,
+    "validation_year": 2021,
+    "test_year": 2022,
+    "adult_min_age": 18,
+    "hidden_layers": [
+      64,
+      32
+    ],
+    "dropout": 0.15,
+    "learning_rate": 0.001,
+    "batch_size": 256,
+    "max_epochs": 80,
+    "patience": 10,
+    "selection_metric": "validation_log_loss",
+    "class_weighting": false
+  },
+  "models": [
+    {
+      "model": "majority",
+      "features": [
+        "IMMEDR"
+      ],
+      "encoded_dimensions": 6,
+      "parameters": {
+        "constant": null,
+        "random_state": null,
+        "strategy": "most_frequent"
+      }
+    },
+    {
+      "model": "triage_logistic",
+      "features": [
+        "IMMEDR"
+      ],
+      "encoded_dimensions": 6,
+      "parameters": {
+        "C": 1.0,
+        "class_weight": null,
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "l1_ratio": null,
+        "max_iter": 2000,
+        "multi_class": "deprecated",
+        "n_jobs": null,
+        "penalty": "l2",
+        "random_state": 230,
+        "solver": "lbfgs",
+        "tol": 0.0001,
+        "verbose": 0,
+        "warm_start": false
+      }
+    },
+    {
+      "model": "full_logistic",
+      "features": [
+        "AGE",
+        "TEMPF",
+        "PULSE",
+        "RESPR",
+        "BPSYS",
+        "BPDIAS",
+        "POPCT",
+        "SEX",
+        "IMMEDR",
+        "RFV1"
+      ],
+      "encoded_dimensions": 476,
+      "parameters": {
+        "C": 1.0,
+        "class_weight": null,
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "l1_ratio": null,
+        "max_iter": 2000,
+        "multi_class": "deprecated",
+        "n_jobs": null,
+        "penalty": "l2",
+        "random_state": 230,
+        "solver": "lbfgs",
+        "tol": 0.0001,
+        "verbose": 0,
+        "warm_start": false
+      }
+    },
+    {
+      "model": "xgboost",
+      "features": [
+        "AGE",
+        "TEMPF",
+        "PULSE",
+        "RESPR",
+        "BPSYS",
+        "BPDIAS",
+        "POPCT",
+        "SEX",
+        "IMMEDR",
+        "RFV1"
+      ],
+      "encoded_dimensions": 476,
+      "parameters": {
+        "objective": "multi:softprob",
+        "base_score": null,
+        "booster": null,
+        "callbacks": null,
+        "colsample_bylevel": null,
+        "colsample_bynode": null,
+        "colsample_bytree": 0.8,
+        "device": null,
+        "early_stopping_rounds": null,
+        "enable_categorical": false,
+        "eval_metric": "mlogloss",
+        "feature_types": null,
+        "feature_weights": null,
+        "gamma": null,
+        "grow_policy": null,
+        "importance_type": null,
+        "interaction_constraints": null,
+        "learning_rate": 0.05,
+        "max_bin": null,
+        "max_cat_threshold": null,
+        "max_cat_to_onehot": null,
+        "max_delta_step": null,
+        "max_depth": 3,
+        "max_leaves": null,
+        "min_child_weight": null,
+        "missing": NaN,
+        "monotone_constraints": null,
+        "multi_strategy": null,
+        "n_estimators": 250,
+        "n_jobs": 2,
+        "num_parallel_tree": null,
+        "random_state": 230,
+        "reg_alpha": null,
+        "reg_lambda": null,
+        "sampling_method": null,
+        "scale_pos_weight": null,
+        "subsample": 0.8,
+        "tree_method": "hist",
+        "validate_parameters": null,
+        "verbosity": null,
+        "num_class": 4
+      }
+    },
+    {
+      "model": "mlp",
+      "features": [
+        "AGE",
+        "TEMPF",
+        "PULSE",
+        "RESPR",
+        "BPSYS",
+        "BPDIAS",
+        "POPCT",
+        "SEX",
+        "IMMEDR",
+        "RFV1"
+      ],
+      "encoded_dimensions": 476,
+      "best_epoch": 9
+    },
+    {
+      "model": "mlp_no_vitals",
+      "features": [
+        "AGE",
+        "SEX",
+        "IMMEDR",
+        "RFV1"
+      ],
+      "encoded_dimensions": 464,
+      "best_epoch": 5
+    },
+    {
+      "model": "mlp_no_reason",
+      "features": [
+        "AGE",
+        "TEMPF",
+        "PULSE",
+        "RESPR",
+        "BPSYS",
+        "BPDIAS",
+        "POPCT",
+        "SEX",
+        "IMMEDR"
+      ],
+      "encoded_dimensions": 21,
+      "best_epoch": 18
+    }
+  ],
+  "python": "3.13.5",
+  "git_commit": "310758f69c3abe62cc5ac1091846baf5d4836e8f",
+  "run_id": null,
+  "run_attempt": null,
+  "split_hashes": {
+    "train": "799fec2506b966334183691daab609122e1bcb0a0d10633ab09433378fa8a903",
+    "validation": "034a49b7ecf2023450cb445b3211e31ce8b390581e4503c6510ed8f2990211f9",
+    "test": "0f8927bbf540d897b21b824d2b266f0bbeb1b5f71ccb049772014fcd5d7a5a83"
+  },
+  "patient_level_disjointness": "Not verifiable from public annual identifiers",
+  "sample_weighting": "Unweighted; not nationally representative performance"
+}

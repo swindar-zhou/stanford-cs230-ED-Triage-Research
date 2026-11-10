@@ -38,8 +38,12 @@ latexmk -pdf main.tex
 Alternatively, run **NHAMCS milestone experiment** from GitHub Actions. It installs dependencies,
 downloads the three official CDC archives, runs tests, trains all models, compiles the report,
 and saves aggregate outputs. Raw/processed visit data are excluded from Git and artifacts.
-The first successful workflow will create `reports/results_summary.md` and `reports/milestone/main.pdf`.
-Until those exist, no empirical results are asserted.
+The local experiment has completed. Read the [reviewed Markdown milestone](reports/milestone/main.md),
+[complete results review](reports/complete_results_review.md), and [audit checks](results/review_checks.json).
+Full-feature LR has the highest observed test macro-F1 (0.3239); MLP is 0.2886 and predicts
+no critical-care or transfer labels under argmax. These are single-seed exploratory results.
+PDF compilation and three-page pagination have not been verified. The GitHub Actions run was
+blocked by account billing; these results came from the user-run local script.
 
 ## Protocol
 
