@@ -1,0 +1,1001 @@
+target,strategy,threshold,net_benefit
+critical_care,alert everyone,0.01,0.013387739042540923
+critical_care,alert everyone,0.02,0.003320266991954604
+critical_care,alert everyone,0.03,-0.006954781801942766
+critical_care,alert everyone,0.04,-0.017443894112379676
+critical_care,alert everyone,0.05,-0.028153829839878408
+critical_care,alert everyone,0.06,-0.03909163654030264
+critical_care,alert everyone,0.07,-0.050264664890198374
+critical_care,alert everyone,0.08,-0.06168058516074401
+critical_care,alert everyone,0.09,-0.07334740477789503
+critical_care,alert everyone,0.1,-0.08527348705320499
+critical_care,alert everyone,0.11,-0.0974675711773983
+critical_care,alert everyone,0.12,-0.10993879357714145
+critical_care,alert everyone,0.13,-0.12269671074469482
+critical_care,alert everyone,0.14,-0.1357513236603308
+critical_care,alert everyone,0.15,-0.14911310393868762
+critical_care,alert everyone,0.16,-0.16279302184271965
+critical_care,alert everyone,0.17,-0.1768025763227524
+critical_care,alert everyone,0.18,-0.19115382725351765
+critical_care,alert everyone,0.19,-0.2058594300591166
+critical_care,alert everyone,0.2,-0.2209326729348556
+critical_care,alert everyone,0.21,-0.2363875168960563
+critical_care,alert everyone,0.22,-0.2522386389075442
+critical_care,alert everyone,0.23,-0.26850147837387595
+critical_care,alert everyone,0.24,-0.28519228729984797
+critical_care,alert everyone,0.25,-0.30232818446384596
+critical_care,alert everyone,0.26,-0.3199272139836277
+critical_care,alert everyone,0.27,-0.3380084086957322
+critical_care,alert everyone,0.28,-0.35659185881650624
+critical_care,alert everyone,0.29,-0.3756987864054711
+critical_care,alert everyone,0.3,-0.3953516262112636
+critical_care,alert everyone,0.31,-0.41557411354765866
+critical_care,alert everyone,0.32,-0.43639137992335963
+critical_care,alert everyone,0.33,-0.45783005723564857
+critical_care,alert everyone,0.34,-0.47991839143618864
+critical_care,alert everyone,0.35,-0.5026863666890531
+critical_care,alert everyone,0.36,-0.5261658411685695
+critical_care,alert everyone,0.37,-0.5503906957902928
+critical_care,alert everyone,0.38,-0.5753969973352975
+critical_care,alert everyone,0.39,-0.6012231776194829
+critical_care,alert everyone,0.4,-0.6279102305798075
+critical_care,alert everyone,0.41,-0.6555019294031939
+critical_care,alert everyone,0.42,-0.6840450661170422
+critical_care,alert everyone,0.43,-0.7135897163997973
+critical_care,alert everyone,0.44,-0.7441895327640794
+critical_care,alert everyone,0.45,-0.7759020697234262
+critical_care,alert everyone,0.46,-0.8087891450886749
+critical_care,alert everyone,0.47,-0.8429172421658196
+critical_care,alert everyone,0.48,-0.8783579583613162
+critical_care,alert everyone,0.49,-0.9151885065644794
+critical_care,alert everyone,0.5,-0.953492276695769
+critical_care,lr_base,0.01,0.016514201789554376
+critical_care,lr_base,0.02,0.012554652485574485
+critical_care,lr_base,0.03,0.009990791578101958
+critical_care,lr_base,0.04,0.008338929930602194
+critical_care,lr_base,0.05,0.0067026616238379695
+critical_care,lr_base,0.06,0.00500657302487747
+critical_care,lr_base,0.07,0.0039528224903774625
+critical_care,lr_base,0.08,0.003471106958273717
+critical_care,lr_base,0.09,0.0026319382430866657
+critical_care,lr_base,0.1,0.002154689948511304
+critical_care,lr_base,0.11,0.0017346307377698626
+critical_care,lr_base,0.12,0.00154160815678613
+critical_care,lr_base,0.13,0.001102915634190964
+critical_care,lr_base,0.14,0.00036703265809736457
+critical_care,lr_base,0.15,-0.00021727965867340913
+critical_care,lr_base,0.16,-0.0002238638907544211
+critical_care,lr_base,0.17,-0.0007019346695040741
+critical_care,lr_base,0.18,-0.0005794525708856819
+critical_care,lr_base,0.19,-0.0006954290310010021
+critical_care,lr_base,0.2,-0.0009234385493619886
+critical_care,lr_base,0.21,-0.0006737169623653632
+critical_care,lr_base,0.22,-0.0006629815226188631
+critical_care,lr_base,0.23,-0.000552754834151745
+critical_care,lr_base,0.24,-0.000614152910819695
+critical_care,lr_base,0.25,-0.0006715916722632637
+critical_care,lr_base,0.26,-0.0009552030203474125
+critical_care,lr_base,0.27,-0.000977487879150299
+critical_care,lr_base,0.28,-0.001123983284829491
+critical_care,lr_base,0.29,-0.0012615991449029976
+critical_care,lr_base,0.3,-0.001295212510793438
+critical_care,lr_base,0.31,-0.0011619022590786544
+critical_care,lr_base,0.32,-0.0011505945561569159
+critical_care,lr_base,0.33,-0.0012554754768802064
+critical_care,lr_base,0.34,-0.0012185318599019074
+critical_care,lr_base,0.35,-0.001201115875393914
+critical_care,lr_base,0.36,-0.001170038616521155
+critical_care,lr_base,0.37,-0.0012698945707676395
+critical_care,lr_base,0.38,-0.0013323512207803465
+critical_care,lr_base,0.39,-0.001317035308106442
+critical_care,lr_base,0.4,-0.0010913364674278044
+critical_care,lr_base,0.41,-0.0009575872784601193
+critical_care,lr_base,0.42,-0.0009900187582501563
+critical_care,lr_base,0.43,-0.0010839725236529872
+critical_care,lr_base,0.44,-0.00104936198791135
+critical_care,lr_base,0.45,-0.0010073875083948958
+critical_care,lr_base,0.46,-0.000898564783722608
+critical_care,lr_base,0.47,-0.0009836283690459597
+critical_care,lr_base,0.48,-0.0009169809371286869
+critical_care,lr_base,0.49,-0.0006798219623645294
+critical_care,lr_base,0.5,-0.0008394895903290798
+critical_care,lr_patient_hospital,0.01,0.01677961617518367
+critical_care,lr_patient_hospital,0.02,0.013897835830101013
+critical_care,lr_patient_hospital,0.03,0.011224927821204295
+critical_care,lr_patient_hospital,0.04,0.009479236624132525
+critical_care,lr_patient_hospital,0.05,0.00835513060690679
+critical_care,lr_patient_hospital,0.06,0.007007058857151022
+critical_care,lr_patient_hospital,0.07,0.005680546227893439
+critical_care,lr_patient_hospital,0.08,0.004664642158437236
+critical_care,lr_patient_hospital,0.09,0.0040387751939128715
+critical_care,lr_patient_hospital,0.1,0.0032646817401686436
+critical_care,lr_patient_hospital,0.11,0.00276559941443243
+critical_care,lr_patient_hospital,0.12,0.0020300384638866848
+critical_care,lr_patient_hospital,0.13,0.0015091514014651504
+critical_care,lr_patient_hospital,0.14,0.0009000109328876887
+critical_care,lr_patient_hospital,0.15,0.00039999209892150386
+critical_care,lr_patient_hospital,0.16,-0.000131919792765999
+critical_care,lr_patient_hospital,0.17,-0.0003782760322687678
+critical_care,lr_patient_hospital,0.18,-0.0009132008714311446
+critical_care,lr_patient_hospital,0.19,-0.001383603213690519
+critical_care,lr_patient_hospital,0.2,-0.0013431833445265284
+critical_care,lr_patient_hospital,0.21,-0.001710858532189643
+critical_care,lr_patient_hospital,0.22,-0.0022278762204887117
+critical_care,lr_patient_hospital,0.23,-0.0027528717085466585
+critical_care,lr_patient_hospital,0.24,-0.002920540101092219
+critical_care,lr_patient_hospital,0.25,-0.003134094470561899
+critical_care,lr_patient_hospital,0.26,-0.002972246927921878
+critical_care,lr_patient_hospital,0.27,-0.0030831117694140606
+critical_care,lr_patient_hospital,0.28,-0.0034185881650623095
+critical_care,lr_patient_hospital,0.29,-0.0032811036805115434
+critical_care,lr_patient_hospital,0.3,-0.00330998752758323
+critical_care,lr_patient_hospital,0.31,-0.003412707682424739
+critical_care,lr_patient_hospital,0.32,-0.0035900525421720068
+critical_care,lr_patient_hospital,0.33,-0.0036198289947174823
+critical_care,lr_patient_hospital,0.34,-0.003963408429493051
+critical_care,lr_patient_hospital,0.35,-0.003990804360179778
+critical_care,lr_patient_hospital,0.36,-0.003956094694425789
+critical_care,lr_patient_hospital,0.37,-0.0037856982954363756
+critical_care,lr_patient_hospital,0.38,-0.004083710652310493
+critical_care,lr_patient_hospital,0.39,-0.004223595988065486
+critical_care,lr_patient_hospital,0.4,-0.0043373628833669135
+critical_care,lr_patient_hospital,0.41,-0.004470637784430454
+critical_care,lr_patient_hospital,0.42,-0.004440610453671752
+critical_care,lr_patient_hospital,0.43,-0.004512624745207543
+critical_care,lr_patient_hospital,0.44,-0.0046351818094598485
+critical_care,lr_patient_hospital,0.45,-0.004746932047133524
+critical_care,lr_patient_hospital,0.46,-0.0049436609208268045
+critical_care,lr_patient_hospital,0.47,-0.004964076181304407
+critical_care,lr_patient_hospital,0.48,-0.004714056930309449
+critical_care,lr_patient_hospital,0.49,-0.004753815562490946
+critical_care,lr_patient_hospital,0.5,-0.004617192746809939
+critical_care,xgb_patient,0.01,0.01741237085427818
+critical_care,xgb_patient,0.02,0.014285371636901906
+critical_care,xgb_patient,0.03,0.01227766507654068
+critical_care,xgb_patient,0.04,0.01083851018580703
+critical_care,xgb_patient,0.05,0.009345728323495103
+critical_care,xgb_patient,0.06,0.007833688181415487
+critical_care,xgb_patient,0.07,0.007086736425543591
+critical_care,xgb_patient,0.08,0.006451659999416007
+critical_care,xgb_patient,0.09,0.005650595207344704
+critical_care,xgb_patient,0.1,0.00486717409148571
+critical_care,xgb_patient,0.11,0.0042453648855653075
+critical_care,xgb_patient,0.12,0.003679253922705904
+critical_care,xgb_patient,0.13,0.0031547439846228665
+critical_care,xgb_patient,0.14,0.002546581910756399
+critical_care,xgb_patient,0.15,0.0019397147710662505
+critical_care,xgb_patient,0.16,0.001526272026607822
+critical_care,xgb_patient,0.17,0.0012096741566669628
+critical_care,xgb_patient,0.18,0.0007608642238202108
+critical_care,xgb_patient,0.19,0.0005128141349318872
+critical_care,xgb_patient,0.2,0.00016789791806581575
+critical_care,xgb_patient,0.21,-5.1006962450374226e-05
+critical_care,xgb_patient,0.22,-0.00036894491226257517
+critical_care,xgb_patient,0.23,-0.00040535354504461286
+critical_care,xgb_patient,0.24,-0.0003145876780601605
+critical_care,xgb_patient,0.25,-0.0004365345869711214
+critical_care,xgb_patient,0.26,-0.0005994409453106568
+critical_care,xgb_patient,0.27,-0.0006106424280338927
+critical_care,xgb_patient,0.28,-0.0006799865681665553
+critical_care,xgb_patient,0.29,-0.0006493629338151132
+critical_care,xgb_patient,0.3,-0.0007579391729828263
+critical_care,xgb_patient,0.31,-0.0008482494817064271
+critical_care,xgb_patient,0.32,-0.0008246750681468023
+critical_care,xgb_patient,0.33,-0.0007492757836071494
+critical_care,xgb_patient,0.34,-0.0007372244947799015
+critical_care,xgb_patient,0.35,-0.0006315544764167999
+critical_care,xgb_patient,0.36,-0.0006820852921423772
+critical_care,xgb_patient,0.37,-0.000668926625944759
+critical_care,xgb_patient,0.38,-0.000607140535973483
+critical_care,xgb_patient,0.39,-0.0006344339362978786
+critical_care,xgb_patient,0.4,-0.0006492052831878221
+critical_care,xgb_patient,0.41,-0.0006365892249376781
+critical_care,xgb_patient,0.42,-0.0006721706306014214
+critical_care,xgb_patient,0.43,-0.0006450814746739242
+critical_care,xgb_patient,0.44,-0.0006308164635901371
+critical_care,xgb_patient,0.45,-0.0005723792661334635
+critical_care,xgb_patient,0.46,-0.0004601646643285327
+critical_care,xgb_patient,0.47,-0.0004777170951759441
+critical_care,xgb_patient,0.48,-0.0004985276644108073
+critical_care,xgb_patient,0.49,-0.0004638591501073229
+critical_care,xgb_patient,0.5,-0.00041974479516453995
+critical_care,xgb_patient_hospital,0.01,0.017455108506149473
+critical_care,xgb_patient_hospital,0.02,0.014686956045010347
+critical_care,xgb_patient_hospital,0.03,0.012447986263527033
+critical_care,xgb_patient_hospital,0.04,0.01079513655697336
+critical_care,xgb_patient_hospital,0.05,0.009442932381322681
+critical_care,xgb_patient_hospital,0.06,0.008304874040838489
+critical_care,xgb_patient_hospital,0.07,0.0073685521783400845
+critical_care,xgb_patient_hospital,0.08,0.006545098840774375
+critical_care,xgb_patient_hospital,0.09,0.005802625849637266
+critical_care,xgb_patient_hospital,0.1,0.00514886948735169
+critical_care,xgb_patient_hospital,0.11,0.004581538020389221
+critical_care,xgb_patient_hospital,0.12,0.003859362598449234
+critical_care,xgb_patient_hospital,0.13,0.0031173046787553167
+critical_care,xgb_patient_hospital,0.14,0.002477860902431786
+critical_care,xgb_patient_hospital,0.15,0.002030577173784222
+critical_care,xgb_patient_hospital,0.16,0.0015966292494163543
+critical_care,xgb_patient_hospital,0.17,0.0012074490035359699
+critical_care,xgb_patient_hospital,0.18,0.0009398188340513366
+critical_care,xgb_patient_hospital,0.19,0.0007329469608404018
+critical_care,xgb_patient_hospital,0.2,0.0004911014103425116
+critical_care,xgb_patient_hospital,0.21,0.0002531220511599834
+critical_care,xgb_patient_hospital,0.22,0.00012786072221935223
+critical_care,xgb_patient_hospital,0.23,-0.00011861878886727777
+critical_care,xgb_patient_hospital,0.24,-0.0001855713831253758
+critical_care,xgb_patient_hospital,0.25,-0.00022386389075442127
+critical_care,xgb_patient_hospital,0.26,-0.00032762782930680887
+critical_care,xgb_patient_hospital,0.27,-0.0003863952086994124
+critical_care,xgb_patient_hospital,0.28,-0.00037403925080217943
+critical_care,xgb_patient_hospital,0.29,-0.0005114974602483944
+critical_care,xgb_patient_hospital,0.3,-0.0005708529214237745
+critical_care,xgb_patient_hospital,0.31,-0.000596889265239778
+critical_care,xgb_patient_hospital,0.32,-0.0006222099316556713
+critical_care,xgb_patient_hospital,0.33,-0.0006262341749947379
+critical_care,xgb_patient_hospital,0.34,-0.0006151169180047626
+critical_care,xgb_patient_hospital,0.35,-0.0006083070723769176
+critical_care,xgb_patient_hospital,0.36,-0.0005057924781732704
+critical_care,xgb_patient_hospital,0.37,-0.0004895690087093714
+critical_care,xgb_patient_hospital,0.38,-0.00040295500335795853
+critical_care,xgb_patient_hospital,0.39,-0.0004238734324940274
+critical_care,xgb_patient_hospital,0.4,-0.0003078128497873295
+critical_care,xgb_patient_hospital,0.41,-0.0002581074774333812
+critical_care,xgb_patient_hospital,0.42,-0.00019916166832634695
+critical_care,xgb_patient_hospital,0.43,-9.219657606070234e-05
+critical_care,xgb_patient_hospital,0.44,-7.315552144296265e-05
+critical_care,xgb_patient_hospital,0.45,2.4421515355027827e-05
+critical_care,xgb_patient_hospital,0.46,-2.176454493445761e-05
+critical_care,xgb_patient_hospital,0.47,6.209055083188676e-05
+critical_care,xgb_patient_hospital,0.48,0.00012786072221935223
+critical_care,xgb_patient_hospital,0.49,0.00013629360407695646
+critical_care,xgb_patient_hospital,0.5,0.0001511081262592344
+medical_transfer,alert everyone,0.01,0.012539769759380237
+medical_transfer,alert everyone,0.02,0.0024636449610065635
+medical_transfer,alert everyone,0.03,-0.007820234987849034
+medical_transfer,alert everyone,0.04,-0.018318362435639137
+medical_transfer,alert everyone,0.05,-0.029037503092856392
+medical_transfer,alert everyone,0.06,-0.039984710572567625
+medical_transfer,alert everyone,0.07,-0.05116734186904685
+medical_transfer,alert everyone,0.08,-0.0625930738458843
+medical_transfer,alert everyone,0.09,-0.07426992081122369
+medical_transfer,alert everyone,0.1,-0.08620625326468175
+medical_transfer,alert everyone,0.11,-0.09841081790810512
+medical_transfer,alert everyone,0.12,-0.11089275902069722
+medical_transfer,alert everyone,0.13,-0.12366164130829145
+medical_transfer,alert everyone,0.14,-0.13672747434675997
+medical_transfer,alert everyone,0.15,-0.15010073875083949
+medical_transfer,alert everyone,0.16,-0.16379241421215904
+medical_transfer,alert everyone,0.17,-0.17781400956411275
+medical_transfer,alert everyone,0.18,-0.1921775950466019
+medical_transfer,alert everyone,0.19,-0.20689583696075747
+medical_transfer,alert everyone,0.2,-0.22198203492276697
+medical_transfer,alert everyone,0.21,-0.23745016194710578
+medical_transfer,alert everyone,0.22,-0.25331490761309433
+medical_transfer,alert everyone,0.23,-0.26959172459508257
+medical_transfer,alert everyone,0.24,-0.28629687886607047
+medical_transfer,alert everyone,0.25,-0.3034475039176181
+medical_transfer,alert everyone,0.26,-0.3210616593759643
+medical_transfer,alert everyone,0.27,-0.33915839443590906
+medical_transfer,alert everyone,0.28,-0.3577578165808522
+medical_transfer,alert everyone,0.29,-0.3768811661101599
+medical_transfer,alert everyone,0.3,-0.39655089705459085
+medical_transfer,alert everyone,0.31,-0.4167907651278458
+medical_transfer,alert everyone,0.32,-0.43762592343854945
+medical_transfer,alert everyone,0.33,-0.45908302677345314
+medical_transfer,alert everyone,0.34,-0.48119034536092975
+medical_transfer,alert everyone,0.35,-0.5039778891357132
+medical_transfer,alert everyone,0.36,-0.5274775436534587
+medical_transfer,alert everyone,0.37,-0.5517232189495453
+medical_transfer,alert everyone,0.38,-0.5767510128035702
+medical_transfer,alert everyone,0.39,-0.6025993900626452
+medical_transfer,alert everyone,0.4,-0.6293093798970227
+medical_transfer,alert everyone,0.41,-0.6569247931156161
+medical_transfer,alert everyone,0.42,-0.6854924619624371
+medical_transfer,alert everyone,0.43,-0.7150625051547606
+medical_transfer,alert everyone,0.44,-0.7456886213182384
+medical_transfer,alert everyone,0.45,-0.7774284144331155
+medical_transfer,alert everyone,0.46,-0.8103437554411362
+medical_transfer,alert everyone,0.47,-0.8445011847890822
+medical_transfer,alert everyone,0.48,-0.8799723614196414
+medical_transfer,alert everyone,0.49,-0.9168345645847324
+medical_transfer,alert everyone,0.5,-0.9551712558764271
+medical_transfer,lr_base,0.01,0.013542069452076168
+medical_transfer,lr_base,0.02,0.008746110935979497
+medical_transfer,lr_base,0.03,0.005066362950295293
+medical_transfer,lr_base,0.04,0.0025114730244011644
+medical_transfer,lr_base,0.05,0.0014359690360892154
+medical_transfer,lr_base,0.06,0.0005197690867782172
+medical_transfer,lr_base,0.07,0.000284343248337269
+medical_transfer,lr_base,0.08,0.0001861476917686222
+medical_transfer,lr_base,0.09,-1.568277256658703e-05
+medical_transfer,lr_base,0.1,-0.0003264681740168644
+medical_transfer,lr_base,0.11,-0.0004084258343960578
+medical_transfer,lr_base,0.12,-0.00021750412113071623
+medical_transfer,lr_base,0.13,-0.00019491597384652207
+medical_transfer,lr_base,0.14,-0.00021084854826869924
+medical_transfer,lr_base,0.15,-0.00023209418085568673
+medical_transfer,lr_base,0.16,-0.00028382743292078424
+medical_transfer,lr_base,0.17,-0.00019116088261710379
+medical_transfer,lr_base,0.18,-0.00018427820275516385
+medical_transfer,lr_base,0.19,-0.0001575338490494076
+medical_transfer,lr_base,0.2,-0.00010493619879113499
+medical_transfer,lr_base,0.21,-8.926218428815533e-05
+medical_transfer,lr_base,0.22,-7.103373456630676e-05
+medical_transfer,lr_base,0.23,-5.015132617550348e-05
+medical_transfer,lr_base,0.24,-5.302039517867873e-05
+medical_transfer,lr_base,0.25,-2.7982986344302665e-05
+medical_transfer,lr_base,0.26,0.0
+medical_transfer,lr_base,0.27,0.0
+medical_transfer,lr_base,0.28,0.0
+medical_transfer,lr_base,0.29,0.0
+medical_transfer,lr_base,0.3,0.0
+medical_transfer,lr_base,0.31,0.0
+medical_transfer,lr_base,0.32,0.0
+medical_transfer,lr_base,0.33,0.0
+medical_transfer,lr_base,0.34,0.0
+medical_transfer,lr_base,0.35,0.0
+medical_transfer,lr_base,0.36,0.0
+medical_transfer,lr_base,0.37,0.0
+medical_transfer,lr_base,0.38,0.0
+medical_transfer,lr_base,0.39,0.0
+medical_transfer,lr_base,0.4,0.0
+medical_transfer,lr_base,0.41,0.0
+medical_transfer,lr_base,0.42,0.0
+medical_transfer,lr_base,0.43,0.0
+medical_transfer,lr_base,0.44,0.0
+medical_transfer,lr_base,0.45,0.0
+medical_transfer,lr_base,0.46,0.0
+medical_transfer,lr_base,0.47,0.0
+medical_transfer,lr_base,0.48,0.0
+medical_transfer,lr_base,0.49,0.0
+medical_transfer,lr_base,0.5,0.0
+medical_transfer,lr_patient_hospital,0.01,0.013387739042540921
+medical_transfer,lr_patient_hospital,0.02,0.008975685640273571
+medical_transfer,lr_patient_hospital,0.03,0.006491764347482915
+medical_transfer,lr_patient_hospital,0.04,0.005155865233937765
+medical_transfer,lr_patient_hospital,0.05,0.0040604785974338135
+medical_transfer,lr_patient_hospital,0.06,0.003341883028735549
+medical_transfer,lr_patient_hospital,0.07,0.002657481025729904
+medical_transfer,lr_patient_hospital,0.08,0.002138873477968874
+medical_transfer,lr_patient_hospital,0.09,0.0016752891165248461
+medical_transfer,lr_patient_hospital,0.1,0.0011846130885754787
+medical_transfer,lr_patient_hospital,0.11,0.0010724715328136675
+medical_transfer,lr_patient_hospital,0.12,0.0005380365101654563
+medical_transfer,lr_patient_hospital,0.13,0.0003792177114934807
+medical_transfer,lr_patient_hospital,0.14,6.637824667718277e-05
+medical_transfer,lr_patient_hospital,0.15,-6.913443685062966e-05
+medical_transfer,lr_patient_hospital,0.16,-0.0002918225718763004
+medical_transfer,lr_patient_hospital,0.17,-0.00048447652261160174
+medical_transfer,lr_patient_hospital,0.18,-0.00043407754426771916
+medical_transfer,lr_patient_hospital,0.19,-0.00036274241557429296
+medical_transfer,lr_patient_hospital,0.2,-0.0005876427132303556
+medical_transfer,lr_patient_hospital,0.21,-0.0007884826278787048
+medical_transfer,lr_patient_hospital,0.22,-0.0008997606378398858
+medical_transfer,lr_patient_hospital,0.23,-0.0010509973572431597
+medical_transfer,lr_patient_hospital,0.24,-0.0009632038457459968
+medical_transfer,lr_patient_hospital,0.25,-0.0011193194537721064
+medical_transfer,lr_patient_hospital,0.26,-0.0011911676619534243
+medical_transfer,lr_patient_hospital,0.27,-0.0011246860538929317
+medical_transfer,lr_patient_hospital,0.28,-0.001044698156853966
+medical_transfer,lr_patient_hospital,0.29,-0.0009459037637510757
+medical_transfer,lr_patient_hospital,0.3,-0.0009834020915283506
+medical_transfer,lr_patient_hospital,0.31,-0.0008480061513903893
+medical_transfer,lr_patient_hospital,0.32,-0.0008147987200252836
+medical_transfer,lr_patient_hospital,0.33,-0.0009710513917985631
+medical_transfer,lr_patient_hospital,0.34,-0.0009056311944156139
+medical_transfer,lr_patient_hospital,0.35,-0.0009105233248953865
+medical_transfer,lr_patient_hospital,0.36,-0.0010231279382135663
+medical_transfer,lr_patient_hospital,0.37,-0.0010486957263317234
+medical_transfer,lr_patient_hospital,0.38,-0.0010832123746181675
+medical_transfer,lr_patient_hospital,0.39,-0.0009853681093042973
+medical_transfer,lr_patient_hospital,0.4,-0.0007835236176404748
+medical_transfer,lr_patient_hospital,0.41,-0.0007868436329694594
+medical_transfer,lr_patient_hospital,0.42,-0.000871332298927769
+medical_transfer,lr_patient_hospital,0.43,-0.0008895644079978319
+medical_transfer,lr_patient_hospital,0.44,-0.0010313729252614408
+medical_transfer,lr_patient_hospital,0.45,-0.0010226509554917883
+medical_transfer,lr_patient_hospital,0.46,-0.0010944456881327265
+medical_transfer,lr_patient_hospital,0.47,-0.001088168582181279
+medical_transfer,lr_patient_hospital,0.48,-0.0011429973652942087
+medical_transfer,lr_patient_hospital,0.49,-0.0011193194537721064
+medical_transfer,lr_patient_hospital,0.5,-0.001091336467427804
+medical_transfer,xgb_patient,0.01,0.014606949277869357
+medical_transfer,xgb_patient,0.02,0.009431065911925551
+medical_transfer,xgb_patient,0.03,0.006348099118622474
+medical_transfer,xgb_patient,0.04,0.003977081934184015
+medical_transfer,xgb_patient,0.05,0.00216411579654307
+medical_transfer,xgb_patient,0.06,0.0014403497992369575
+medical_transfer,xgb_patient,0.07,0.0006609400839128518
+medical_transfer,xgb_patient,0.08,0.0002584167956317344
+medical_transfer,xgb_patient,0.09,-0.00018524121949239453
+medical_transfer,xgb_patient,0.1,-0.0004104171330497725
+medical_transfer,xgb_patient,0.11,-0.0007191313074908881
+medical_transfer,xgb_patient,0.12,-0.0007349349777153672
+medical_transfer,xgb_patient,0.13,-0.0006964868808040575
+medical_transfer,xgb_patient,0.14,-0.0006524591188092523
+medical_transfer,xgb_patient,0.15,-0.0005520878599928889
+medical_transfer,xgb_patient,0.16,-0.0004717131983753878
+medical_transfer,xgb_patient,0.17,-0.00035764279414501535
+medical_transfer,xgb_patient,0.18,-0.0004045930318268931
+medical_transfer,xgb_patient,0.19,-0.00040813703786616256
+medical_transfer,xgb_patient,0.2,-0.0003945601074546675
+medical_transfer,xgb_patient,0.21,-0.00029541532419175215
+medical_transfer,xgb_patient,0.22,-0.0002479723097587436
+medical_transfer,xgb_patient,0.23,-0.00021216191464680382
+medical_transfer,xgb_patient,0.24,-0.00018910607613728748
+medical_transfer,xgb_patient,0.25,-0.00015110812625923438
+medical_transfer,xgb_patient,0.26,-0.0001247889931570254
+medical_transfer,xgb_patient,0.27,-8.07289989604129e-05
+medical_transfer,xgb_patient,0.28,-7.182299828371019e-05
+medical_transfer,xgb_patient,0.29,-4.80046160103671e-05
+medical_transfer,xgb_patient,0.3,-3.597812529981772e-05
+medical_transfer,xgb_patient,0.31,-1.50864795943197e-05
+medical_transfer,xgb_patient,0.32,-7.90107849721487e-06
+medical_transfer,xgb_patient,0.33,-8.269598949510341e-06
+medical_transfer,xgb_patient,0.34,-8.649286688239007e-06
+medical_transfer,xgb_patient,0.35,-9.04065712662086e-06
+medical_transfer,xgb_patient,0.36,-9.444257891202149e-06
+medical_transfer,xgb_patient,0.37,-9.860671378468557e-06
+medical_transfer,xgb_patient,0.38,0.0
+medical_transfer,xgb_patient,0.39,0.0
+medical_transfer,xgb_patient,0.4,0.0
+medical_transfer,xgb_patient,0.41,0.0
+medical_transfer,xgb_patient,0.42,0.0
+medical_transfer,xgb_patient,0.43,0.0
+medical_transfer,xgb_patient,0.44,0.0
+medical_transfer,xgb_patient,0.45,0.0
+medical_transfer,xgb_patient,0.46,0.0
+medical_transfer,xgb_patient,0.47,0.0
+medical_transfer,xgb_patient,0.48,0.0
+medical_transfer,xgb_patient,0.49,0.0
+medical_transfer,xgb_patient,0.5,0.0
+medical_transfer,xgb_patient_hospital,0.01,0.014397331271072036
+medical_transfer,xgb_patient_hospital,0.02,0.010320239580049614
+medical_transfer,xgb_patient_hospital,0.03,0.007672415583696248
+medical_transfer,xgb_patient_hospital,0.04,0.0068215524960823825
+medical_transfer,xgb_patient_hospital,0.05,0.005570676186773179
+medical_transfer,xgb_patient_hospital,0.06,0.0043296229084206165
+medical_transfer,xgb_patient_hospital,0.07,0.003861291044722228
+medical_transfer,xgb_patient_hospital,0.08,0.003319268841066371
+medical_transfer,xgb_patient_hospital,0.09,0.0028182864818190544
+medical_transfer,xgb_patient_hospital,0.1,0.0024307887471084247
+medical_transfer,xgb_patient_hospital,0.11,0.002103062910783951
+medical_transfer,xgb_patient_hospital,0.12,0.0018697722693693142
+medical_transfer,xgb_patient_hospital,0.13,0.0016928741807739512
+medical_transfer,xgb_patient_hospital,0.14,0.0015673075421306633
+medical_transfer,xgb_patient_hospital,0.15,0.0014103425117528543
+medical_transfer,xgb_patient_hospital,0.16,0.0012360484825226262
+medical_transfer,xgb_patient_hospital,0.17,0.001092145614020892
+medical_transfer,xgb_patient_hospital,0.18,0.0009713508820783307
+medical_transfer,xgb_patient_hospital,0.19,0.0008484026896831911
+medical_transfer,xgb_patient_hospital,0.2,0.0007261584956346542
+medical_transfer,xgb_patient_hospital,0.21,0.0007100594231112548
+medical_transfer,xgb_patient_hospital,0.22,0.000588073220712576
+medical_transfer,xgb_patient_hospital,0.23,0.0004967161783817258
+medical_transfer,xgb_patient_hospital,0.24,0.0003923509243222227
+medical_transfer,xgb_patient_hospital,0.25,0.00033019923886277145
+medical_transfer,xgb_patient_hospital,0.26,0.0003435100647995208
+medical_transfer,xgb_patient_hospital,0.27,0.00029738631240972603
+medical_transfer,xgb_patient_hospital,0.28,0.0003003507200955151
+medical_transfer,xgb_patient_hospital,0.29,0.00029228426299908244
+medical_transfer,xgb_patient_hospital,0.3,0.0002974191691451597
+medical_transfer,xgb_patient_hospital,0.31,0.0003036762344146933
+medical_transfer,xgb_patient_hospital,0.32,0.00029925334808201317
+medical_transfer,xgb_patient_hospital,0.33,0.00024031955735092161
+medical_transfer,xgb_patient_hospital,0.34,0.00019995115696928986
+medical_transfer,xgb_patient_hospital,0.35,0.0002040605465722994
+medical_transfer,xgb_patient_hospital,0.36,0.00020357622565480185
+medical_transfer,xgb_patient_hospital,0.37,0.000167364908802115
+medical_transfer,xgb_patient_hospital,0.38,0.00016898113044043413
+medical_transfer,xgb_patient_hospital,0.39,0.00017890761761111537
+medical_transfer,xgb_patient_hospital,0.4,8.954555630176852e-05
+medical_transfer,xgb_patient_hospital,0.41,8.565639548781462e-05
+medical_transfer,xgb_patient_hospital,0.42,8.626479238553993e-05
+medical_transfer,xgb_patient_hospital,0.43,5.3609510680664065e-05
+medical_transfer,xgb_patient_hospital,0.44,9.594166746618053e-06
+medical_transfer,xgb_patient_hospital,0.45,5.4210108624275225e-21
+medical_transfer,xgb_patient_hospital,0.46,-4.477277815088426e-05
+medical_transfer,xgb_patient_hospital,0.47,-2.4075927873588695e-05
+medical_transfer,xgb_patient_hospital,0.48,-2.8413493826522704e-05
+medical_transfer,xgb_patient_hospital,0.49,-3.0945890780758234e-05
+medical_transfer,xgb_patient_hospital,0.5,-3.35795836131632e-05
+psych_transfer,alert everyone,0.01,-0.0013669264844550274
+psych_transfer,alert everyone,0.02,-0.011584956346541303
+psych_transfer,alert everyone,0.03,-0.022013667236711828
+psych_transfer,alert everyone,0.04,-0.032659642937094245
+psych_transfer,alert everyone,0.05,-0.04352974444169524
+psych_transfer,alert everyone,0.06,-0.05463112470171327
+psych_transfer,alert everyone,0.07,-0.06597124432216181
+psych_transfer,alert everyone,0.08,-0.0775578882821853
+psych_transfer,alert everyone,0.09,-0.0893991837578137
+psych_transfer,alert everyone,0.1,-0.10150361913290051
+psych_transfer,alert everyone,0.11,-0.11388006429169714
+psych_transfer,alert everyone,0.12,-0.12653779229501189
+psych_transfer,alert everyone,0.13,-0.13948650255127643
+psych_transfer,alert everyone,0.14,-0.15273634560419824
+psych_transfer,alert everyone,0.15,-0.16629794967012998
+psych_transfer,alert everyone,0.16,-0.18018244907096484
+psych_transfer,alert everyone,0.17,-0.1944015147224223
+psych_transfer,alert everyone,0.18,-0.20896738685318347
+psych_transfer,alert everyone,0.19,-0.22389291014766724
+psych_transfer,alert everyone,0.2,-0.2391915715245131
+psych_transfer,alert everyone,0.21,-0.254877540784317
+psych_transfer,alert everyone,0.22,-0.270965714384116
+psych_transfer,alert everyone,0.23,-0.2874717626228708
+psych_transfer,alert everyone,0.24,-0.304412180552119
+psych_transfer,alert everyone,0.25,-0.3218043429594806
+psych_transfer,alert everyone,0.26,-0.3396665638102844
+psych_transfer,alert everyone,0.27,-0.35801816057480895
+psych_transfer,alert everyone,0.28,-0.37687952391612567
+psych_transfer,alert everyone,0.29,-0.396272193267057
+psych_transfer,alert everyone,0.3,-0.4162189388851578
+psych_transfer,alert everyone,0.31,-0.4367438510429138
+psych_transfer,alert everyone,0.32,-0.45787243708766245
+psych_transfer,alert everyone,0.33,-0.47963172719344854
+psych_transfer,alert everyone,0.34,-0.5020503897266826
+psych_transfer,alert everyone,0.35,-0.5251588572609391
+psych_transfer,alert everyone,0.36,-0.5489894644056412
+psych_transfer,alert everyone,0.37,-0.5735765987612864
+psych_transfer,alert everyone,0.38,-0.5989568664832426
+psych_transfer,alert everyone,0.39,-0.6251692741305089
+psych_transfer,alert everyone,0.4,-0.6522554286993507
+psych_transfer,alert everyone,0.41,-0.6802597579993396
+psych_transfer,alert everyone,0.42,-0.7092297538269144
+psych_transfer,alert everyone,0.43,-0.7392162407361585
+psych_transfer,alert everyone,0.44,-0.770273673606447
+psych_transfer,alert everyone,0.45,-0.802460467672019
+psych_transfer,alert everyone,0.46,-0.8358393652215008
+psych_transfer,alert everyone,0.47,-0.8704778438105857
+psych_transfer,alert everyone,0.48,-0.9064485715761738
+psych_transfer,alert everyone,0.49,-0.9438299161168832
+psych_transfer,alert everyone,0.5,-0.9827065144392209
+psych_transfer,lr_base,0.01,0.00587642713230356
+psych_transfer,lr_base,0.02,0.005331615520620605
+psych_transfer,lr_base,0.03,0.004822305151869726
+psych_transfer,lr_base,0.04,0.004246418177747929
+psych_transfer,lr_base,0.05,0.003958856173341345
+psych_transfer,lr_base,0.06,0.0033686752497034994
+psych_transfer,lr_base,0.07,0.0027585808473609337
+psych_transfer,lr_base,0.08,0.0022155225275206584
+psych_transfer,lr_base,0.09,0.001906840640890339
+psych_transfer,lr_base,0.1,0.0017629281396910682
+psych_transfer,lr_base,0.11,0.0012347099704952424
+psych_transfer,lr_base,0.12,0.0008127785579095182
+psych_transfer,lr_base,0.13,0.0005972920188663223
+psych_transfer,lr_base,0.14,0.00022841926062442362
+psych_transfer,lr_base,0.15,-0.00016789791806581583
+psych_transfer,lr_base,0.16,-9.993923694393827e-05
+psych_transfer,lr_base,0.17,-0.0002720755419259313
+psych_transfer,lr_base,0.18,-0.00021499123654769104
+psych_transfer,lr_base,0.19,-0.00029433956006599837
+psych_transfer,lr_base,0.2,-0.00041974479516454
+psych_transfer,lr_base,0.21,-0.00046862646751281534
+psych_transfer,lr_base,0.22,-0.0005338292779528506
+psych_transfer,lr_base,0.23,-0.0004273765187129861
+psych_transfer,lr_base,0.24,-0.0004683468240783285
+psych_transfer,lr_base,0.25,-0.0005316767405417508
+psych_transfer,lr_base,0.26,-0.0004696603924273504
+psych_transfer,lr_base,0.27,-0.0005163435973393931
+psych_transfer,lr_base,0.28,-0.0005923065442877398
+psych_transfer,lr_base,0.29,-0.0007827353645040152
+psych_transfer,lr_base,0.3,-0.0009114458409287152
+psych_transfer,lr_base,0.31,-0.0009453382778053551
+psych_transfer,lr_base,0.32,-0.001175285426460712
+psych_transfer,lr_base,0.33,-0.0012291631165863097
+psych_transfer,lr_base,0.34,-0.0013152003581822255
+psych_transfer,lr_base,0.35,-0.0011300821408276075
+psych_transfer,lr_base,0.36,-0.0010546087978509063
+psych_transfer,lr_base,0.37,-0.0010593559116057435
+psych_transfer,lr_base,0.38,-0.001020927663077623
+psych_transfer,lr_base,0.39,-0.0011973048255513106
+psych_transfer,lr_base,0.4,-0.001091336467427804
+psych_transfer,lr_base,0.41,-0.0009732387792967636
+psych_transfer,lr_base,0.42,-0.0009263333410527775
+psych_transfer,lr_base,0.43,-0.0009720405782757766
+psych_transfer,lr_base,0.44,-0.0008874604240621702
+psych_transfer,lr_base,0.45,-0.0007250137371023872
+psych_transfer,lr_base,0.46,-0.0006187349202795812
+psych_transfer,lr_base,0.47,-0.0005021098115741854
+psych_transfer,lr_base,0.48,-0.0003745415095314356
+psych_transfer,lr_base,0.49,-0.000235386296896193
+psych_transfer,lr_base,0.5,-0.000335795836131632
+psych_transfer,lr_patient_hospital,0.01,0.0058713393166045956
+psych_transfer,lr_patient_hospital,0.02,0.004884458820465728
+psych_transfer,lr_patient_hospital,0.03,0.004157637105093711
+psych_transfer,lr_patient_hospital,0.04,0.003707745690620103
+psych_transfer,lr_patient_hospital,0.05,0.00331819306493231
+psych_transfer,lr_patient_hospital,0.06,0.002577411657116728
+psych_transfer,lr_patient_hospital,0.07,0.0021519819175747595
+psych_transfer,lr_patient_hospital,0.08,0.0017592781849505063
+psych_transfer,lr_patient_hospital,0.09,0.0014963210060590852
+psych_transfer,lr_patient_hospital,0.1,0.0013431833445265275
+psych_transfer,lr_patient_hospital,0.11,0.0010488903645459965
+psych_transfer,lr_patient_hospital,0.12,0.000915806825813542
+psych_transfer,lr_patient_hospital,0.13,0.0006243100746470285
+psych_transfer,lr_patient_hospital,0.14,0.0003533665484873566
+psych_transfer,lr_patient_hospital,0.15,0.00021727965867340956
+psych_transfer,lr_patient_hospital,0.16,7.595382007739241e-05
+psych_transfer,lr_patient_hospital,0.17,4.1468762895773264e-05
+psych_transfer,lr_patient_hospital,0.18,-4.299824730953812e-05
+psych_transfer,lr_patient_hospital,0.19,-0.00019691731131175894
+psych_transfer,lr_patient_hospital,0.2,-0.00039875755540631297
+psych_transfer,lr_patient_hospital,0.21,-0.0004866914333806565
+psych_transfer,lr_patient_hospital,0.22,-0.0005768800261748554
+psych_transfer,lr_patient_hospital,0.23,-0.0009496044586709464
+psych_transfer,lr_patient_hospital,0.24,-0.0010515711710437944
+psych_transfer,lr_patient_hospital,0.25,-0.0011752854264607117
+psych_transfer,lr_patient_hospital,0.26,-0.0013409144537418548
+psych_transfer,lr_patient_hospital,0.27,-0.0015616806351601248
+psych_transfer,lr_patient_hospital,0.28,-0.0017162898291172303
+psych_transfer,lr_patient_hospital,0.29,-0.0017605633802816895
+psych_transfer,lr_patient_hospital,0.3,-0.0018828552240237936
+psych_transfer,lr_patient_hospital,0.31,-0.0020962906726623267
+psych_transfer,lr_patient_hospital,0.32,-0.002296250938253072
+psych_transfer,lr_patient_hospital,0.33,-0.0023706183655262977
+psych_transfer,lr_patient_hospital,0.34,-0.0024345198119543328
+psych_transfer,lr_patient_hospital,0.35,-0.002486180709820736
+psych_transfer,lr_patient_hospital,0.36,-0.002476494291470785
+psych_transfer,lr_patient_hospital,0.37,-0.0026104128689756626
+psych_transfer,lr_patient_hospital,0.38,-0.002745943369657055
+psych_transfer,lr_patient_hospital,0.39,-0.0025611313567252747
+psych_transfer,lr_patient_hospital,0.4,-0.0027982986344302673
+psych_transfer,lr_patient_hospital,0.41,-0.0031487973955902607
+psych_transfer,lr_patient_hospital,0.42,-0.0034216437785136978
+psych_transfer,lr_patient_hospital,0.43,-0.00361716918218986
+psych_transfer,lr_patient_hospital,0.44,-0.003555838050465317
+psych_transfer,lr_patient_hospital,0.45,-0.003770071432932413
+psych_transfer,lr_patient_hospital,0.46,-0.0036875357560381067
+psych_transfer,lr_patient_hospital,0.47,-0.0032169874678459644
+psych_transfer,lr_patient_hospital,0.48,-0.0032481789533502087
+psych_transfer,lr_patient_hospital,0.49,-0.002941505682192286
+psych_transfer,lr_patient_hospital,0.5,-0.003274009402283412
+psych_transfer,xgb_patient,0.01,0.006655032528101701
+psych_transfer,xgb_patient,0.02,0.006007661627444799
+psych_transfer,xgb_patient,0.03,0.00506047786863113
+psych_transfer,xgb_patient,0.04,0.00451925229460488
+psych_transfer,xgb_patient,0.05,0.003995970449966421
+psych_transfer,xgb_patient,0.06,0.003463698326736493
+psych_transfer,xgb_patient,0.07,0.0031185684265257045
+psych_transfer,xgb_patient,0.08,0.0027856454579963203
+psych_transfer,xgb_patient,0.09,0.002298725451848353
+psych_transfer,xgb_patient,0.1,0.002007312887097978
+psych_transfer,xgb_patient,0.11,0.0016237049222387397
+psych_transfer,xgb_patient,0.12,0.0013439465168813727
+psych_transfer,xgb_patient,0.13,0.001128003828844476
+psych_transfer,xgb_patient,0.14,0.0009527230699548625
+psych_transfer,xgb_patient,0.15,0.0007446766483625015
+psych_transfer,xgb_patient,0.16,0.0006611979916210941
+psych_transfer,xgb_patient,0.17,0.0005457693770380376
+psych_transfer,xgb_patient,0.18,0.00034234795000737144
+psych_transfer,xgb_patient,0.19,0.00012727076752149514
+psych_transfer,xgb_patient,0.2,1.6789791806581495e-05
+psych_transfer,xgb_patient,0.21,-7.714803070619112e-05
+psych_transfer,xgb_patient,0.22,-0.00021654526355668053
+psych_transfer,xgb_patient,0.23,-0.00031987824130201575
+psych_transfer,xgb_patient,0.24,-0.0003587713407090593
+psych_transfer,xgb_patient,0.25,-0.0005204835460040295
+psych_transfer,xgb_patient,0.26,-0.0006720454504201988
+psych_transfer,xgb_patient,0.27,-0.0007353008822690599
+psych_transfer,xgb_patient,0.28,-0.000859077680770092
+psych_transfer,xgb_patient,0.29,-0.0009584369886207776
+psych_transfer,xgb_patient,0.3,-0.0010193802168281686
+psych_transfer,xgb_patient,0.31,-0.001011037463135457
+psych_transfer,xgb_patient,0.32,-0.0009757831944060364
+psych_transfer,xgb_patient,0.33,-0.001029940960075379
+psych_transfer,xgb_patient,0.34,-0.0010521602865457805
+psych_transfer,xgb_patient,0.35,-0.0009441029085085496
+psych_transfer,xgb_patient,0.36,-0.0008310946944257889
+psych_transfer,xgb_patient,0.37,-0.000796582344601149
+psych_transfer,xgb_patient,0.38,-0.0007934530644078078
+psych_transfer,xgb_patient,0.39,-0.0008554536546697642
+psych_transfer,xgb_patient,0.4,-0.0009066487575554065
+psych_transfer,xgb_patient,0.41,-0.0008861595200965269
+psych_transfer,xgb_patient,0.42,-0.0008412264653435536
+psych_transfer,xgb_patient,0.43,-0.0007964841586841513
+psych_transfer,xgb_patient,0.44,-0.0008107070900892257
+psych_transfer,xgb_patient,0.45,-0.0008181207643934305
+psych_transfer,xgb_patient,0.46,-0.0007847673059224435
+psych_transfer,xgb_patient,0.47,-0.0007419187247361151
+psych_transfer,xgb_patient,0.48,-0.0006457612233300614
+psych_transfer,xgb_patient,0.49,-0.0005715113446318756
+psych_transfer,xgb_patient,0.5,-0.0004365345869711216
+psych_transfer,xgb_patient_hospital,0.01,0.006607715842101335
+psych_transfer,xgb_patient_hospital,0.02,0.005853812310686532
+psych_transfer,xgb_patient_hospital,0.03,0.004912139192566795
+psych_transfer,xgb_patient_hospital,0.04,0.0041827568838146405
+psych_transfer,xgb_patient_hospital,0.05,0.003645152168534163
+psych_transfer,xgb_patient_hospital,0.06,0.0032247117157023844
+psych_transfer,xgb_patient_hospital,0.07,0.0027547896040497695
+psych_transfer,xgb_patient_hospital,0.08,0.0023286711244780564
+psych_transfer,xgb_patient_hospital,0.09,0.0020310112989763763
+psych_transfer,xgb_patient_hospital,0.1,0.0016808447130811136
+psych_transfer,xgb_patient_hospital,0.11,0.001395816512099969
+psych_transfer,xgb_patient_hospital,0.12,0.0010829415715245135
+psych_transfer,xgb_patient_hospital,0.13,0.0008605250766154865
+psych_transfer,xgb_patient_hospital,0.14,0.0006020897433895071
+psych_transfer,xgb_patient_hospital,0.15,0.0004019673685458065
+psych_transfer,xgb_patient_hospital,0.16,0.00017269500143912464
+psych_transfer,xgb_patient_hospital,0.17,5.8663127998899014e-05
+psych_transfer,xgb_patient_hospital,0.18,-0.0001437369981490277
+psych_transfer,xgb_patient_hospital,0.19,-0.00022179107695113938
+psych_transfer,xgb_patient_hospital,0.2,-0.0003525856279382134
+psych_transfer,xgb_patient_hospital,0.21,-0.00042909607161377514
+psych_transfer,xgb_patient_hospital,0.22,-0.0005747274887637546
+psych_transfer,xgb_patient_hospital,0.23,-0.0007271942295448003
+psych_transfer,xgb_patient_hospital,0.24,-0.0009366936481566574
+psych_transfer,xgb_patient_hospital,0.25,-0.001040967092008059
+psych_transfer,xgb_patient_hospital,0.26,-0.0011235547165701634
+psych_transfer,xgb_patient_hospital,0.27,-0.0011584956346541305
+psych_transfer,xgb_patient_hospital,0.28,-0.0012256548018804569
+psych_transfer,xgb_patient_hospital,0.29,-0.0012710581825405081
+psych_transfer,xgb_patient_hospital,0.3,-0.0013311906360932552
+psych_transfer,xgb_patient_hospital,0.31,-0.0012969505844794191
+psych_transfer,xgb_patient_hospital,0.32,-0.0012740489076758978
+psych_transfer,xgb_patient_hospital,0.33,-0.0012291631165863097
+psych_transfer,xgb_patient_hospital,0.34,-0.0012912876243970943
+psych_transfer,xgb_patient_hospital,0.35,-0.001251485250813659
+psych_transfer,xgb_patient_hospital,0.36,-0.001278122901276024
+psych_transfer,xgb_patient_hospital,0.37,-0.0011982048247998547
+psych_transfer,xgb_patient_hospital,0.38,-0.001109209471609004
+psych_transfer,xgb_patient_hospital,0.39,-0.001078950555439342
+psych_transfer,xgb_patient_hospital,0.4,-0.0010297738974703382
+psych_transfer,xgb_patient_hospital,0.41,-0.0009649861697647149
+psych_transfer,xgb_patient_hospital,0.42,-0.0009373335494777793
+psych_transfer,xgb_patient_hospital,0.43,-0.000910183450567318
+psych_transfer,xgb_patient_hospital,0.44,-0.0008766669864722248
+psych_transfer,xgb_patient_hospital,0.45,-0.0007952255937480919
+psych_transfer,xgb_patient_hospital,0.46,-0.00068900330821083
+psych_transfer,xgb_patient_hospital,0.47,-0.0006953508116122003
+psych_transfer,xgb_patient_hospital,0.48,-0.0005811851009970552
+psych_transfer,xgb_patient_hospital,0.49,-0.0005856674436060523
+psych_transfer,xgb_patient_hospital,0.5,-0.0005372733378106112
+admission_or_transfer,alert everyone,0.01,0.15898406496123085
+admission_or_transfer,alert everyone,0.02,0.1504022697057332
+admission_or_transfer,alert everyone,0.03,0.14164353021816345
+admission_or_transfer,alert everyone,0.04,0.13270231699126933
+admission_or_transfer,alert everyone,0.05,0.12357286769644057
+admission_or_transfer,alert everyone,0.06,0.1142491747995942
+admission_or_transfer,alert everyone,0.07,0.10472497237808445
+admission_or_transfer,alert everyone,0.08,0.09499372207784626
+admission_or_transfer,alert everyone,0.09,0.08504859814463576
+admission_or_transfer,alert everyone,0.1,0.07488247145735394
+admission_or_transfer,alert everyone,0.11,0.06448789248496466
+admission_or_transfer,alert everyone,0.12,0.053857073081384724
+admission_or_transfer,alert everyone,0.13,0.042981867024848894
+admission_or_transfer,alert everyone,0.14,0.03185374919955644
+admission_or_transfer,alert everyone,0.15,0.020463793307786526
+admission_or_transfer,alert everyone,0.16,0.008802647990022089
+admission_or_transfer,alert everyone,0.17,-0.0031394887811825034
+admission_or_transfer,alert everyone,0.18,-0.015372897180952971
+admission_or_transfer,alert everyone,0.19,-0.027908365047384504
+admission_or_transfer,alert everyone,0.2,-0.04075721961047682
+admission_or_transfer,alert everyone,0.21,-0.05393136163086257
+admission_or_transfer,alert everyone,0.22,-0.0674433021645916
+admission_or_transfer,alert everyone,0.23,-0.08130620219270318
+admission_or_transfer,alert everyone,0.24,-0.09553391537944927
+admission_or_transfer,alert everyone,0.25,-0.11014103425117527
+admission_or_transfer,alert everyone,0.26,-0.12514294011943444
+admission_or_transfer,alert everyone,0.27,-0.1405558571073719
+admission_or_transfer,alert everyone,0.28,-0.15639691067830763
+admission_or_transfer,alert everyone,0.29,-0.1726841911103964
+admission_or_transfer,alert everyone,0.3,-0.18943682241197352
+admission_or_transfer,alert everyone,0.31,-0.2066750372295384
+admission_or_transfer,alert everyone,0.32,-0.22442025836526686
+admission_or_transfer,alert everyone,0.33,-0.24269518759459924
+admission_or_transfer,alert everyone,0.34,-0.2615239025581538
+admission_or_transfer,alert everyone,0.35,-0.28093196259750985
+admission_or_transfer,alert everyone,0.36,-0.300946524513096
+admission_or_transfer,alert everyone,0.37,-0.3215964693466372
+admission_or_transfer,alert everyone,0.38,-0.3429125414328733
+admission_or_transfer,alert everyone,0.39,-0.36492750112849415
+admission_or_transfer,alert everyone,0.4,-0.3876762928139691
+admission_or_transfer,alert everyone,0.41,-0.41119622998030736
+admission_or_transfer,alert everyone,0.42,-0.43552719946272656
+admission_or_transfer,alert everyone,0.43,-0.4607118871725989
+admission_or_transfer,alert everyone,0.44,-0.4867960280149668
+admission_or_transfer,alert everyone,0.45,-0.5138286830697845
+admission_or_transfer,alert everyone,0.46,-0.5418625475710767
+admission_or_transfer,alert everyone,0.47,-0.5709542937516631
+admission_or_transfer,alert everyone,0.48,-0.6011649532468873
+admission_or_transfer,alert everyone,0.49,-0.6325603444870224
+admission_or_transfer,alert everyone,0.5,-0.6652115513767629
+admission_or_transfer,lr_base,0.01,0.15934869175298993
+admission_or_transfer,lr_base,0.02,0.15142336316662325
+admission_or_transfer,lr_base,0.03,0.14420180983570238
+admission_or_transfer,lr_base,0.04,0.13716910118647863
+admission_or_transfer,lr_base,0.05,0.13005461100703405
+admission_or_transfer,lr_base,0.06,0.12449630624580255
+admission_or_transfer,lr_base,0.07,0.11907482831083863
+admission_or_transfer,lr_base,0.08,0.11315954682161941
+admission_or_transfer,lr_base,0.09,0.1086317980206496
+admission_or_transfer,lr_base,0.1,0.10348108350123124
+admission_or_transfer,lr_base,0.11,0.1000633861803035
+admission_or_transfer,lr_base,0.12,0.09582773673606448
+admission_or_transfer,lr_base,0.13,0.09148989138741577
+admission_or_transfer,lr_base,0.14,0.08735182032580004
+admission_or_transfer,lr_base,0.15,0.08366748311144473
+admission_or_transfer,lr_base,0.16,0.08051104928203653
+admission_or_transfer,lr_base,0.17,0.07710661315510531
+admission_or_transfer,lr_base,0.18,0.07345943422496684
+admission_or_transfer,lr_base,0.19,0.06990564551567462
+admission_or_transfer,lr_base,0.2,0.06741101410342512
+admission_or_transfer,lr_base,0.21,0.06431765435982012
+admission_or_transfer,lr_base,0.22,0.06144633293726645
+admission_or_transfer,lr_base,0.23,0.059569963280507274
+admission_or_transfer,lr_base,0.24,0.05670089427733201
+admission_or_transfer,lr_base,0.25,0.05375531676740543
+admission_or_transfer,lr_base,0.26,0.05138356960049371
+admission_or_transfer,lr_base,0.27,0.04984843187944468
+admission_or_transfer,lr_base,0.28,0.046838855309305275
+admission_or_transfer,lr_base,0.29,0.0450262015342559
+admission_or_transfer,lr_base,0.3,0.042298282644152356
+admission_or_transfer,lr_base,0.31,0.04015315210091395
+admission_or_transfer,lr_base,0.32,0.039065894994666776
+admission_or_transfer,lr_base,0.33,0.03695508354800877
+admission_or_transfer,lr_base,0.34,0.034541180780267404
+admission_or_transfer,lr_base,0.35,0.03186831637133853
+admission_or_transfer,lr_base,0.36,0.029933050705171257
+admission_or_transfer,lr_base,0.37,0.027531260993316056
+admission_or_transfer,lr_base,0.38,0.025515067484130946
+admission_or_transfer,lr_base,0.39,0.021786819187704358
+admission_or_transfer,lr_base,0.4,0.02025968211327512
+admission_or_transfer,lr_base,0.41,0.019720891054171276
+admission_or_transfer,lr_base,0.42,0.018940622032838528
+admission_or_transfer,lr_base,0.43,0.017887019429029268
+admission_or_transfer,lr_base,0.44,0.016639882951165696
+admission_or_transfer,lr_base,0.45,0.014584223701080659
+admission_or_transfer,lr_base,0.46,0.013071163843494271
+admission_or_transfer,lr_base,0.47,0.012768161486118333
+admission_or_transfer,lr_base,0.48,0.011262075734876274
+admission_or_transfer,lr_base,0.49,0.010755343104333744
+admission_or_transfer,lr_base,0.5,0.009822028206850235
+admission_or_transfer,lr_patient_hospital,0.01,0.1583955742787173
+admission_or_transfer,lr_patient_hospital,0.02,0.14969127342004634
+admission_or_transfer,lr_patient_hospital,0.03,0.14203038779226354
+admission_or_transfer,lr_patient_hospital,0.04,0.13512284531005148
+admission_or_transfer,lr_patient_hospital,0.05,0.12959951928175037
+admission_or_transfer,lr_patient_hospital,0.06,0.12401761856450853
+admission_or_transfer,lr_patient_hospital,0.07,0.11889519559204778
+admission_or_transfer,lr_patient_hospital,0.08,0.11374718953484977
+admission_or_transfer,lr_patient_hospital,0.09,0.10940763400467901
+admission_or_transfer,lr_patient_hospital,0.1,0.10521602865457802
+admission_or_transfer,lr_patient_hospital,0.11,0.10163200549346896
+admission_or_transfer,lr_patient_hospital,0.12,0.09762882349349777
+admission_or_transfer,lr_patient_hospital,0.13,0.09340913827840946
+admission_or_transfer,lr_patient_hospital,0.14,0.09026270167273182
+admission_or_transfer,lr_patient_hospital,0.15,0.08683285268439142
+admission_or_transfer,lr_patient_hospital,0.16,0.08304151076145702
+admission_or_transfer,lr_patient_hospital,0.17,0.08031791369642438
+admission_or_transfer,lr_patient_hospital,0.18,0.07628503333387936
+admission_or_transfer,lr_patient_hospital,0.19,0.07315063552471207
+admission_or_transfer,lr_patient_hospital,0.2,0.07003441907320349
+admission_or_transfer,lr_patient_hospital,0.21,0.06701571014443472
+admission_or_transfer,lr_patient_hospital,0.22,0.06375385304196587
+admission_or_transfer,lr_patient_hospital,0.23,0.06131435723443782
+admission_or_transfer,lr_patient_hospital,0.24,0.059855607790463394
+admission_or_transfer,lr_patient_hospital,0.25,0.056693530333557195
+admission_or_transfer,lr_patient_hospital,0.26,0.05360481367868875
+admission_or_transfer,lr_patient_hospital,0.27,0.051280164125964846
+admission_or_transfer,lr_patient_hospital,0.28,0.04868106857697186
+admission_or_transfer,lr_patient_hospital,0.29,0.04650299378541227
+admission_or_transfer,lr_patient_hospital,0.3,0.04494867120790559
+admission_or_transfer,lr_patient_hospital,0.31,0.04172628259409583
+admission_or_transfer,lr_patient_hospital,0.32,0.039737486666930034
+admission_or_transfer,lr_patient_hospital,0.33,0.03702274390305022
+admission_or_transfer,lr_patient_hospital,0.34,0.035375582554897526
+admission_or_transfer,lr_patient_hospital,0.35,0.032539908043601795
+admission_or_transfer,lr_patient_hospital,0.36,0.030646616856950984
+admission_or_transfer,lr_patient_hospital,0.37,0.02902368693167888
+admission_or_transfer,lr_patient_hospital,0.38,0.027592127212461286
+admission_or_transfer,lr_patient_hospital,0.39,0.02560993735480959
+admission_or_transfer,lr_patient_hospital,0.4,0.023841504365345864
+admission_or_transfer,lr_patient_hospital,0.41,0.021187863541678537
+admission_or_transfer,lr_patient_hospital,0.42,0.019881429332345255
+admission_or_transfer,lr_patient_hospital,0.43,0.01863225053904069
+admission_or_transfer,lr_patient_hospital,0.44,0.016909718890914326
+admission_or_transfer,lr_patient_hospital,0.45,0.014889492643018504
+admission_or_transfer,lr_patient_hospital,0.46,0.012934358132477682
+admission_or_transfer,lr_patient_hospital,0.47,0.011705335985909247
+admission_or_transfer,lr_patient_hospital,0.48,0.010138451206281963
+admission_or_transfer,lr_patient_hospital,0.49,0.008380081381108531
+admission_or_transfer,lr_patient_hospital,0.5,0.0065480188045668256
+admission_or_transfer,xgb_patient,0.01,0.15898932237078645
+admission_or_transfer,xgb_patient,0.02,0.1512876742369211
+admission_or_transfer,xgb_patient,0.03,0.1441495364632736
+admission_or_transfer,xgb_patient,0.04,0.13733769867920304
+admission_or_transfer,xgb_patient,0.05,0.13174331059347494
+admission_or_transfer,xgb_patient,0.06,0.12700941657259618
+admission_or_transfer,xgb_patient,0.07,0.12172147721282234
+admission_or_transfer,xgb_patient,0.08,0.11740663415773644
+admission_or_transfer,xgb_patient,0.09,0.11295323212717437
+admission_or_transfer,xgb_patient,0.1,0.10914670546974108
+admission_or_transfer,xgb_patient,0.11,0.10586284437938139
+admission_or_transfer,xgb_patient,0.12,0.10234446547408264
+admission_or_transfer,xgb_patient,0.13,0.09938090055039639
+admission_or_transfer,xgb_patient,0.14,0.09634841551220578
+admission_or_transfer,xgb_patient,0.15,0.09302631059139573
+admission_or_transfer,xgb_patient,0.16,0.09014998880680547
+admission_or_transfer,xgb_patient,0.17,0.08687463082686689
+admission_or_transfer,xgb_patient,0.18,0.08415166505593867
+admission_or_transfer,xgb_patient,0.19,0.08095540133820858
+admission_or_transfer,xgb_patient,0.2,0.07838734049697785
+admission_or_transfer,xgb_patient,0.21,0.07580718518077718
+admission_or_transfer,xgb_patient,0.22,0.07357071515902947
+admission_or_transfer,xgb_patient,0.23,0.07112679127454144
+admission_or_transfer,xgb_patient,0.24,0.06883637906047861
+admission_or_transfer,xgb_patient,0.25,0.0666890530557421
+admission_or_transfer,xgb_patient,0.26,0.06404307262265622
+admission_or_transfer,xgb_patient,0.27,0.06178413387673992
+admission_or_transfer,xgb_patient,0.28,0.05964200432803522
+admission_or_transfer,xgb_patient,0.29,0.05777863960120697
+admission_or_transfer,xgb_patient,0.3,0.05561258754677155
+admission_or_transfer,xgb_patient,0.31,0.05338788799018892
+admission_or_transfer,xgb_patient,0.32,0.0511920752182673
+admission_or_transfer,xgb_patient,0.33,0.049531890580676204
+admission_or_transfer,xgb_patient,0.34,0.04808087591835073
+admission_or_transfer,xgb_patient,0.35,0.04630237123521207
+admission_or_transfer,xgb_patient,0.36,0.04537336299529886
+admission_or_transfer,xgb_patient,0.37,0.04401857004274734
+admission_or_transfer,xgb_patient,0.38,0.04222957603067658
+admission_or_transfer,xgb_patient,0.39,0.040883968776492086
+admission_or_transfer,xgb_patient,0.4,0.039366465189164986
+admission_or_transfer,xgb_patient,0.41,0.037729792489556185
+admission_or_transfer,xgb_patient,0.42,0.036351636136263646
+admission_or_transfer,xgb_patient,0.43,0.03497932204588032
+admission_or_transfer,xgb_patient,0.44,0.033951357574594644
+admission_or_transfer,xgb_patient,0.45,0.03286067525489957
+admission_or_transfer,xgb_patient,0.46,0.03168482451558341
+admission_or_transfer,xgb_patient,0.47,0.03048170863058657
+admission_or_transfer,xgb_patient,0.48,0.029477708322570646
+admission_or_transfer,xgb_patient,0.49,0.02836388417018923
+admission_or_transfer,xgb_patient,0.5,0.02689724647414372
+admission_or_transfer,xgb_patient_hospital,0.01,0.15899135749706603
+admission_or_transfer,xgb_patient_hospital,0.02,0.1510207508120777
+admission_or_transfer,xgb_patient_hospital,0.03,0.14434668669902306
+admission_or_transfer,xgb_patient_hospital,0.04,0.13715301096933066
+admission_or_transfer,xgb_patient_hospital,0.05,0.13154625145806084
+admission_or_transfer,xgb_patient_hospital,0.06,0.12647893059743082
+admission_or_transfer,xgb_patient_hospital,0.07,0.12136997479725875
+admission_or_transfer,xgb_patient_hospital,0.08,0.11656495459456302
+admission_or_transfer,xgb_patient_hospital,0.09,0.11168587960058747
+admission_or_transfer,xgb_patient_hospital,0.1,0.10820834266099544
+admission_or_transfer,xgb_patient_hospital,0.11,0.1044168471412078
+admission_or_transfer,xgb_patient_hospital,0.12,0.10122489162952561
+admission_or_transfer,xgb_patient_hospital,0.13,0.09791053935758783
+admission_or_transfer,xgb_patient_hospital,0.14,0.0943816671091883
+admission_or_transfer,xgb_patient_hospital,0.15,0.09165547347212895
+admission_or_transfer,xgb_patient_hospital,0.16,0.08865489782212414
+admission_or_transfer,xgb_patient_hospital,0.17,0.08594269623827748
+admission_or_transfer,xgb_patient_hospital,0.18,0.08292805778964439
+admission_or_transfer,xgb_patient_hospital,0.19,0.08018161994544355
+admission_or_transfer,xgb_patient_hospital,0.2,0.07728760913364674
+admission_or_transfer,xgb_patient_hospital,0.21,0.07411205379534307
+admission_or_transfer,xgb_patient_hospital,0.22,0.07159554683060392
+admission_or_transfer,xgb_patient_hospital,0.23,0.06920752182672935
+admission_or_transfer,xgb_patient_hospital,0.24,0.06736241207451134
+admission_or_transfer,xgb_patient_hospital,0.25,0.06482538616521155
+admission_or_transfer,xgb_patient_hospital,0.26,0.0624298912747536
+admission_or_transfer,xgb_patient_hospital,0.27,0.06002925563723009
+admission_or_transfer,xgb_patient_hospital,0.28,0.05778579956719647
+admission_or_transfer,xgb_patient_hospital,0.29,0.05562718149055516
+admission_or_transfer,xgb_patient_hospital,0.3,0.05328360356903002
+admission_or_transfer,xgb_patient_hospital,0.31,0.05072098772641885
+admission_or_transfer,xgb_patient_hospital,0.32,0.049041006597400544
+admission_or_transfer,xgb_patient_hospital,0.33,0.047620861441616626
+admission_or_transfer,xgb_patient_hospital,0.34,0.046135295195066844
+admission_or_transfer,xgb_patient_hospital,0.35,0.04482745260112621
+admission_or_transfer,xgb_patient_hospital,0.36,0.04332290967092008
+admission_or_transfer,xgb_patient_hospital,0.37,0.041515558540407435
+admission_or_transfer,xgb_patient_hospital,0.38,0.039509088151823045
+admission_or_transfer,xgb_patient_hospital,0.39,0.03784116306465996
+admission_or_transfer,xgb_patient_hospital,0.4,0.036478620998432944
+admission_or_transfer,xgb_patient_hospital,0.41,0.03490313143845831
+admission_or_transfer,xgb_patient_hospital,0.42,0.0336085315300711
+admission_or_transfer,xgb_patient_hospital,0.43,0.032014303724388196
+admission_or_transfer,xgb_patient_hospital,0.44,0.030724119735200995
+admission_or_transfer,xgb_patient_hospital,0.45,0.029450821173453816
+admission_or_transfer,xgb_patient_hospital,0.46,0.02842760490510658
+admission_or_transfer,xgb_patient_hospital,0.47,0.02759703232510106
+admission_or_transfer,xgb_patient_hospital,0.48,0.02648783385855246
+admission_or_transfer,xgb_patient_hospital,0.49,0.02519686853922227
+admission_or_transfer,xgb_patient_hospital,0.5,0.024261249160510413

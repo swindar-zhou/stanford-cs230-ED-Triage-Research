@@ -1,0 +1,31 @@
+{
+  "train_year": 2020,
+  "validation_year": 2021,
+  "test_policy": "2022 not read or evaluated",
+  "label": "five classes: discharge, critical care, other inpatient, psychiatric transfer, medical transfer",
+  "feature_sets": {
+    "base": ["base"],
+    "patient": ["base", "arrival", "reasons", "history"],
+    "patient+hospital": ["base", "arrival", "reasons", "history", "hospital"]
+  },
+  "cv_feature_sets": ["patient", "patient+hospital"],
+  "cv_models": ["logistic", "xgboost"],
+  "main_models": [
+    {"name": "lr_base", "model": "logistic", "feature_set": "base"},
+    {"name": "lr_patient_hospital", "model": "logistic", "feature_set": "patient+hospital"},
+    {"name": "xgb_patient", "model": "xgboost", "feature_set": "patient"},
+    {"name": "xgb_patient_hospital", "model": "xgboost", "feature_set": "patient+hospital"}
+  ],
+  "seeds": [230, 231, 232, 233, 234],
+  "budget": 0.05,
+  "bootstrap_replicates": 500,
+  "bootstrap_seed": 2021,
+  "ci_model": "xgb_patient_hospital",
+  "calibration_models": {
+    "mlp_ce (section 1)": "data/budget_v1/mlp_ce_validation.npz",
+    "mlp_w1.0 (section 1)": "data/budget_v1/mlp_w1.0_validation.npz",
+    "hier_emb (section 3)": "data/deep_v1/hier_emb.npz",
+    "hier_emb_weighted (section 3)": "data/deep_v1/hier_emb_weighted.npz",
+    "hier_emb_focal (section 3)": "data/deep_v1/hier_emb_focal.npz"
+  }
+}
