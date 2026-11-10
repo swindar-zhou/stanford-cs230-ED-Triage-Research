@@ -105,3 +105,13 @@ for transfer (XGBoost) but not for critical care, so transfer reflects facility 
 Read the [feature results](reports/features_results.md) and [tables](reports/features_tables.md).
 Reproduce with `python -m src.features_v2`, `python -m src.feature_eval` and
 `python -m src.figures_features`.
+
+## Neural-model follow-up
+
+Train/validation only; 2022 not read. Hierarchical reason-code embeddings (module, group, broad,
+full code), a factorised "leaves the ED / where to" head, and CE vs weighted CE vs focal loss, on the
+patient+hospital features. Reason codes add 5.3 recall points for transfer and the hierarchy beats a
+flat embedding (+2.9), but the network does not beat a one-hot MLP and trails XGBoost; the factorised
+head has no effect; weighted and focal losses hurt calibration without reliable recall gains.
+Read the [neural results](reports/deep_results.md) and [tables](reports/deep_tables.md).
+Reproduce with `python -m src.deep_eval` and `python -m src.figures_deep`.

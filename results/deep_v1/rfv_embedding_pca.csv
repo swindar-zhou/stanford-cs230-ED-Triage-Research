@@ -1,0 +1,169 @@
+code,count,pc1,pc2,module,group,label
+15451,1057,-1.4686583,0.5650095,1,15,"Abdominal pain, cramps, spasms, NOS"
+14150,934,-0.019511223,-3.3831208,1,14,Shortness of breath
+10501,917,0.20269883,-1.6957619,1,10,Chest pain
+15250,861,-4.076745,-2.2101653,1,15,Nausea
+14400,748,2.5750384,-5.7787933,1,14,Cough
+15300,744,-1.099648,1.4500709,1,15,Vomiting
+12100,659,0.48100793,-1.2924855,1,12,"Headache, pain in head"
+58100,581,-0.021097422,-0.012434661,5,58,"Accident, NOS"
+10100,538,0.754655,-0.8903958,1,10,Fever
+19051,504,3.6457577,2.38862,1,19,"Back pain, ache, soreness, discomfort"
+12250,492,0.7674593,-3.5483725,1,12,Vertigo - dizziness
+11650,400,1.5239896,1.0157666,1,11,Oth symptoms/problems relat to psycho...
+15950,340,-1.5058804,1.6801014,1,15,Diarrhea
+10200,338,3.2257895,-0.5316166,1,10,General weakness
+25100,333,-5.4802794,0.6369919,2,25,Hypertension
+10601,324,5.180215,-0.16989553,1,10,"Pain, unspecified"
+11000,299,-0.14590442,2.8527176,1,11,Anxiety and nervousness
+19201,298,0.47118998,1.0208709,1,19,"Leg pain, ache, soreness, discomfort"
+10552,280,3.1386552,-2.8125045,1,10,"Side pain, flank pain"
+14551,261,1.9294635,-1.21908,1,14,Throat soreness
+58050,258,-0.81252486,3.2396393,5,58,"Motor vehicle accident, type of injur..."
+41150,233,-0.48223573,1.0397325,4,41,"Medication, other and unspecified kinds"
+19401,226,2.6301622,0.56278944,1,19,"Shoulder pain, ache, soreness, discom..."
+19101,216,3.670926,1.1722839,1,19,"Low back pain, ache, soreness, discom..."
+19001,209,0.3835361,-0.15535218,1,19,"Neck pain, ache, soreness, discomfort"
+19251,202,3.0831866,1.2813195,1,19,"Knee pain, ache, soreness, discomfort"
+55050,199,0.69959867,3.991051,5,55,"Injury, other and unspecified of head..."
+15452,189,-1.4340739,-0.46497685,1,15,"Lower abdominal pain, cramps, spasms,"
+10150,176,2.2583866,0.9733534,1,10,"Tiredness, exhaustion"
+52250,174,3.9446383,4.53899,5,52,Laceration/cut of upper extremity
+19351,174,2.0826316,-0.054804683,1,19,"Foot and toe pain, ache, soreness, di..."
+14200,170,1.93298,-4.332824,1,14,Labored or difficult breathing (dyspnea)
+10050,165,2.5102892,2.3531873,1,10,Chills
+19451,161,1.6534001,0.045971572,1,19,"Arm pain, ache, soreness, discomfort"
+14000,160,1.3256677,-3.3559291,1,14,Nasal congestion
+15453,158,-1.0792793,-0.35098284,1,15,"Upper abdominal pain, cramps, spasms"
+15001,156,-0.6763384,1.9387267,1,15,Toothache
+11100,155,-0.06370282,4.3425684,1,11,Depression
+59300,144,-0.2842449,1.6386425,5,59,Surgical Complications due to any imp...
+16500,142,0.66734874,-2.9947865,1,16,Painful urination
+10300,140,2.5417452,-3.2898588,1,10,Fainting (syncope)
+31300,138,-0.8281771,-0.16701233,3,31,General psychiatric or psychological ...
+12600,135,1.8857456,-3.8255465,1,12,Abnormal pulsations and palpitations
+19151,134,2.734035,-1.2247362,1,19,"Hip pain, ache, soreness, discomfort"
+10502,134,0.75354564,-1.4226034,1,10,"Chest discomfort, pressure, tightness"
+59150,131,-1.2422881,4.1321745,5,59,Adverse effect of alcohol
+26250,131,-5.0388417,0.52417016,2,26,Asthma
+18600,130,0.81051314,0.13093078,1,18,Skin rash
+42050,128,-1.975868,-0.5977201,4,42,Postoperative visit
+12201,124,1.927724,-2.2471557,1,12,Loss of feeling (anesthesia)
+12050,123,2.1355934,-2.609799,1,12,Convulsions
+28000,122,-2.396524,2.857532,2,28,"Carbuncle, furuncle, boil, cellulitis..."
+15900,120,0.14749968,-0.40309733,1,15,Constipation
+19601,119,3.1650562,1.7945352,1,19,"Hand and finger pain, ache, soreness,..."
+11500,117,2.749847,2.102319,1,11,Abnormal drug usage
+10351,114,2.406425,1.0439398,1,10,Edema
+19301,110,3.0731769,1.7066004,1,19,"Ankle pain, ache, soreness, discomfort"
+19205,107,1.0703045,1.1246204,1,19,Swelling of leg
+46050,107,0.32043839,3.0102696,4,46,"Medical counseling, NOS"
+26310,107,-7.2055335,-0.3560502,2,26,COVID-19
+22050,106,-4.4140177,-0.8628432,2,22,Diabetes mellitus
+11550,104,-0.37412274,-0.07134354,1,11,Delusions or hallucinations
+13551,100,2.7399077,-0.24444032,1,13,"Earache, pain"
+27050,99,-5.382103,3.3553486,2,27,Urinary tract disease except cystitis
+12400,95,-0.51760423,1.5645906,1,12,Other symptoms referable to the nervo...
+10550,93,2.4767036,-3.607354,1,10,"Pain, specified site not referable to..."
+17550,92,3.8970242,-2.106322,1,17,Uterine and vaginal bleeding
+10950,91,0.5483235,0.2505673,1,10,Disorders of motor functions
+55700,89,2.3243265,5.171022,5,55,"Injury, other and unspecified, of han..."
+23050,88,-1.2618189,0.007594645,2,23,Functional psychoses
+58400,87,-0.26722383,2.1918404,5,58,Unconscious on arrival
+16450,86,-2.0147247,-0.81600255,1,16,Frequency and urgency of urination
+10250,85,1.2830812,-0.9420138,1,10,General ill feeling
+34100,84,-3.9130378,-0.6505361,3,34,Exposure to other infectious diseases
+14501,83,0.42623186,-0.42499918,1,14,Flu
+10551,79,2.9037318,-2.302082,1,10,Rib pain
+10554,78,2.5000443,-4.0063305,1,10,Facial pain
+58150,77,1.1503495,0.6382046,5,58,"Violence, NOS"
+16401,77,0.95195544,-1.3168757,1,16,Blood in urine (hematuria)
+25500,76,-5.3524165,-1.1321733,2,25,Other disease of circulatory system
+10350,75,2.782936,-0.42673427,1,10,Symptoms of fluid abnormalities
+19551,75,0.7648045,2.7488356,1,19,"Wrist pain, ache, soreness, discomfort"
+25200,74,-4.0851936,0.07823223,2,25,Other heart disease
+16750,74,-2.0925257,-0.4326778,1,16,"Urinary tract infection, NOS"
+17901,74,4.0493937,-2.1987004,1,17,Pain during pregnancy
+15702,74,-2.2162638,2.2717373,1,15,Decreased appetite
+11450,73,-0.27681935,1.9709907,1,11,Alcohol-related problems
+52100,73,1.4991504,7.556738,5,52,Laceration/cut of facial area
+33110,71,-6.6564474,-1.8902447,3,33,SARS-CoV-2 (Coronavirus disease [COVID-19]) test
+15450,70,-1.7072802,1.7597766,1,15,"Stomach and abdominal pain, cramps an..."
+59100,69,0.95949614,3.876345,5,59,Adverse effect of drug abuse
+11300,69,-1.4739274,3.1963124,1,11,Behavioral disturbances
+12203,68,4.2158804,-2.340511,1,12,Abnormal sensation (paresthesia)
+10900,68,2.7354422,-1.3548031,1,10,"Allergy, NOS"
+14250,68,-0.5270267,-2.5855567,1,14,Wheezing
+13201,68,2.9117756,-1.8262148,1,13,Eye pain
+17751,65,6.864546,-2.20286,1,17,Pelvic pain
+22150,63,-4.8899755,-1.1137009,2,22,"Other endocrine, nutritional, and met..."
+22500,63,-6.6617513,1.909626,2,22,Anemia
+26400,62,-7.3141713,2.0181868,2,26,Other respiratory diseases
+18350,60,1.3708423,-2.8043292,1,18,Discoloration or abnormal pigmentation
+52200,59,0.4161564,6.3409176,5,52,Laceration/cut of lower extremity
+57550,58,0.40556192,2.0811331,5,57,Insect bite
+61000,57,-2.3319707,1.848352,6,61,For results of blood glucose tests
+11302,56,-0.2272098,1.1068138,1,11,Hostile behavior
+25250,55,-5.7604394,-0.00757432,2,25,Cerebrovascular disease
+17902,55,2.6406002,-2.9992733,1,17,"Spotting, bleeding during pregnancy"
+12000,55,1.7810863,-3.300039,1,12,Abnormal involuntary movements
+26500,55,-9.30832,-2.097499,2,26,"Diseases of the esophagus, stomach, a..."
+18702,54,1.8920468,-1.2575042,1,18,Skin itching
+23000,54,-3.6657338,-1.6526995,2,23,Organic psychoses
+13052,54,4.9317017,0.6292945,1,13,Diminished vision
+10553,52,5.076598,-4.6633725,1,10,Groin pain
+19605,52,2.9603548,0.7297766,1,19,Swelling of hand and finger
+89980,52,-2.263154,2.2830427,8,89,Inadequate data base
+26320,52,-5.777675,-2.3066106,2,26,"COVID-19, virus not identified"
+16052,52,-1.0717462,-0.21451473,1,16,Anal-rectal bleeding
+32050,52,-3.439536,0.39767173,3,32,"Prenatal examination, routine"
+61100,50,-1.4294984,1.6337314,6,61,For other findings of blood tests
+57600,50,-0.14244783,4.0472307,5,57,"Animal, human bite"
+16601,49,1.2279505,-1.4095533,1,16,Retention of urine
+67000,49,-2.432827,2.2489836,6,67,For other and unspecified test results
+55450,48,2.8832836,6.8060937,5,55,"Injury, other and unspecified, of foo..."
+55750,47,2.0425954,2.8397782,5,55,"Injury, multiple or unspecified"
+45550,47,1.1933025,-2.4154112,4,45,"Suture - insertion, removal"
+23650,47,-3.4372535,-0.44627672,2,23,Migraine headache
+15200,47,-0.93346447,2.8915904,1,15,Difficulty in swallowing (dysphagia)
+14450,45,0.9219729,-3.459048,1,14,"Head cold, upper respiratory infectio..."
+15801,45,-3.3281565,2.7279851,1,15,Blood in stool (melena)
+12601,45,-1.4654374,-2.6024635,1,12,Increased heartbeat
+17600,44,4.403823,0.042802453,1,17,Vaginal discharge
+19450,44,1.045698,0.24804005,1,19,Arm symptoms
+12204,43,2.1528864,-3.3681633,1,12,"Other disturbances of sense, includin..."
+17903,42,2.6258779,-1.8575597,1,17,Symptoms of onset of labor
+12300,42,0.10086334,-2.2879853,1,12,Weakness (neurologic)
+25150,42,-7.9630694,-2.2531743,2,25,Ischemic heart disease
+71370,42,0.67990863,-1.0841813,7,71,Direct admission to hospital
+11351,42,0.8715335,2.1021087,1,11,Insomnia
+52050,41,5.8360953,4.35883,5,52,Laceration/cut of head and neck area
+19501,41,3.0068984,0.20675588,1,19,"Elbow pain, ache, soreness, discomfort"
+54050,41,1.5970589,2.5157635,5,54,"Contusions/abrasions/bruises of head,..."
+19355,40,1.7717146,-0.47435337,1,19,Swelling of foot and toe
+19651,40,1.5556706,0.9017911,1,19,"Unspecified muscle pain, ache, sorene..."
+47400,39,-2.5237515,-0.85488564,4,47,Other social problems
+10400,39,1.4664327,-1.0483809,1,10,Weight gain
+18650,37,0.57876503,-1.3244522,1,18,Skin lesion
+10352,37,3.2006779,0.83225834,1,10,"Excessive sweating, perspiration"
+14703,37,3.0042014,-3.204806,1,14,Excessive sputum
+12352,36,2.4555545,-2.9695854,1,12,Slurring
+12603,36,2.1051874,-0.78427917,1,12,Irregular heartbeat
+55400,36,2.9556828,7.2375546,5,55,"Injury, other and unspecified, of ankle"
+12350,36,1.3919324,-1.362009,1,12,"Disorders of speech, speech disturbance"
+26650,35,-5.1715536,-3.6974394,2,26,Diseases of the intestine and peritoneum
+26300,34,-6.863293,-1.6891494,2,26,Pneumonia
+17151,33,2.4756007,-2.0934567,1,17,"Pain, aching, tenderness of the scrot..."
+18400,32,-0.633843,0.30058342,1,18,"Infections of skin, NOS"
+31000,32,-5.539534,-3.8394172,3,31,General medical examination
+26700,32,-7.0959053,-3.9102633,2,26,"Diseases of the liver, gallbladder, a..."
+59050,32,2.8622952,6.7072854,5,59,Adverse effect of medication
+29000,32,-6.424218,-1.065671,2,29,Arthritis
+28250,31,-4.7473054,1.5661392,2,28,Other diseases of the skin
+16051,31,-0.19392133,-1.5562899,1,16,Anal-rectal pain
+14552,31,1.8670436,-4.454787,1,14,Throat pain
+16600,31,2.1899967,-2.9835007,1,16,Other urinary dysfunctions
+27350,31,-6.2535787,3.761588,2,27,Diagnosed complications of pregnancy ...
+54200,30,-3.0341873,1.9195039,5,54,Contusions/abrasions/bruises of lower...
+21300,30,-6.849333,-2.197691,2,21,Other malignant neoplasms
+10700,30,2.653329,-0.7840082,1,10,"Bleeding, multiple or unspecified sites"

@@ -1,0 +1,36 @@
+{
+  "train_year": 2020,
+  "validation_year": 2021,
+  "test_policy": "2022 not read or evaluated",
+  "inputs": "patient+hospital dense features from features_v1 without reason codes; reasons RFV1-5 via embeddings",
+  "emb_dim": 16,
+  "seeds": [230, 231, 232, 233, 234],
+  "models": [
+    {"name": "no_reasons", "hierarchical": true, "factorized": false, "loss": "ce", "no_reasons": true},
+    {"name": "flat_emb", "hierarchical": false, "factorized": false, "loss": "ce"},
+    {"name": "hier_emb", "hierarchical": true, "factorized": false, "loss": "ce"},
+    {"name": "hier_emb_factorized", "hierarchical": true, "factorized": true, "loss": "ce"},
+    {"name": "hier_emb_weighted", "hierarchical": true, "factorized": false, "loss": "weighted", "alpha": 0.5},
+    {"name": "hier_emb_focal", "hierarchical": true, "factorized": false, "loss": "focal", "gamma": 2.0}
+  ],
+  "references": {
+    "onehot_mlp": "patient+hospital__mlp.npz",
+    "xgboost": "patient+hospital__xgboost.npz"
+  },
+  "comparisons": [
+    ["hier_emb", "onehot_mlp"],
+    ["hier_emb", "xgboost"],
+    ["hier_emb", "no_reasons"],
+    ["hier_emb", "flat_emb"],
+    ["hier_emb_factorized", "hier_emb"],
+    ["hier_emb_weighted", "hier_emb"],
+    ["hier_emb_focal", "hier_emb"]
+  ],
+  "budget": 0.05,
+  "bootstrap_replicates": 500,
+  "bootstrap_seed": 2021,
+  "bootstrap_metrics": ["auprc", "recall_at_budget"],
+  "embedding_model": "hier_emb",
+  "embedding_min_count": 30,
+  "effect_min_count": 40
+}

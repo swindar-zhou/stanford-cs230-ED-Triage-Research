@@ -19,6 +19,7 @@ OUT = ROOT / 'data' / 'processed_v2'
 ARRIVAL_CAT = ['ARREMS', 'AMBTRANSFER', 'RESIDNCE', 'SEEN72', 'EPISODE', 'INJURY', 'ARRHOUR', 'VDAYR']
 ARRIVAL_NUM = ['PAINSCALE']
 REASON_SLOTS = ['RFV13D', 'RFV23D', 'RFV33D']
+RFV_FULL = ['RFV2', 'RFV3', 'RFV4', 'RFV5']  # 5-digit codes for embedding models (RFV1 is in base)
 HISTORY = ['ETOHAB', 'ALZHD', 'ASTHMA', 'CANCER', 'CEBVD', 'CKD', 'COPD', 'CHF', 'CAD', 'DEPRN',
            'DIABTYP1', 'DIABTYP2', 'DIABTYP0', 'ESRD', 'HPE', 'EDHIV', 'HYPLIPID', 'HTN', 'OBESITY',
            'OSA', 'OSTPRSIS', 'SUBSTAB', 'NOCHRON']
@@ -53,6 +54,9 @@ def extract(df):
     for c in REASON_SLOTS:
         v = pd.to_numeric(df[c], errors='coerce')
         x[c] = v.where(v > 0).fillna(0).astype(int)
+    for c in RFV_FULL:
+        v = pd.to_numeric(df[c], errors='coerce')
+        x[c] = v.where(v.between(10050, 89990)).fillna(0).astype(int)
     return x
 
 

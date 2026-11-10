@@ -1,0 +1,28 @@
+flowchart LR
+  subgraph IN["Inputs at triage"]
+    direction TB
+    D["Dense features<br/>vitals · age · triage level · arrival<br/>history · hospital (one-hot / scaled)"]
+    R["Reason codes RFV1–RFV5<br/>e.g. 10501 Chest pain →<br/>1 · 10 · 1050 · 10501"]
+  end
+  subgraph EMB["Hierarchical code embedding (16-d)"]
+    direction TB
+    L1["module (1 digit)"] --> S(("Σ"))
+    L2["group (2 digits)"] --> S
+    L3["broad code (4 digits)"] --> S
+    L4["full code (5 digits)<br/>rare → UNK"] --> S
+    S --> P["slot 1 vector ⊕ mean of slots 2–5"]
+  end
+  R --> L1 & L2 & L3 & L4
+  D --> C["concat"]
+  P --> C
+  C --> T["MLP trunk<br/>64 → 32, ReLU, dropout 0.15"]
+  T --> H1["Softmax head<br/>4 destinations"]
+  T --> H2["Factorised head<br/>P(admit or transfer) × P(where | admitted)"]
+  H1 & H2 --> O["P(discharge) · P(critical) · P(inpatient) · P(transfer)"]
+  O --> LOSS["Loss: CE · weighted CE · focal (γ = 2)<br/>early stop on validation NLL"]
+  classDef emb fill:#F1ECFA,stroke:#7B4FB3,color:#2E1342
+  classDef head fill:#FFF3E8,stroke:#E07A2F,color:#5a2d0c
+  class L1,L2,L3,L4,P emb
+  class H1,H2 head
+  style IN fill:#FBFAFE,stroke:#C9B8E8
+  style EMB fill:#FBFAFE,stroke:#C9B8E8
