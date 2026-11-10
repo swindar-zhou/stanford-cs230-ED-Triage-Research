@@ -17,6 +17,10 @@ NHAMCS reason-for-visit codes are retrospective proxies, not free-text chief com
 
 Python 3.11 recommended. Run from this directory:
 
+For a one-command local run: `bash run_local.sh` (requires Python and network access).
+On macOS, install PyTorch from the default package index; the CPU-specific index below
+is intended for Linux runners.
+
 ```sh
 python -m venv .venv
 source .venv/bin/activate
