@@ -66,11 +66,28 @@ Removing vitals reduces MLP macro-F1 by 0.0436 on validation and 0.0467 on test;
 
 **Verification.** All 14 saved confusion matrices were checked against sample counts, accuracy, macro-F1, and per-class precision/recall/F1. Cohort accounting, split hashes, and download hashes agree. Probability-based metrics remain those produced by the original run: per-visit probabilities were not retained, so they cannot be independently reconstructed from aggregate matrices. Five pipeline tests passed. The execution used Python 3.13.5; dependency versions and training provenance are saved. A SciPy `iprint` option warning did not interrupt the user-reported execution; convergence diagnostics were not retained for independent confirmation.
 
+## 4.1 Exploratory class-weighting follow-up (2021 validation only)
+
+After reviewing the baseline, we tested training-frequency class weights with exponents 0.5 and 1.0 for LR and MLP. All weights and preprocessing use 2020 only; 2021 selects checkpoints and the candidate. We selected the highest validation macro-F1 among candidates with positive recall for both minority destinations. The same validation set was used for selection and reporting, so these scores are not independent test evidence. The 2022 test set was not read or evaluated in this follow-up. Original baseline files are preserved unchanged.
+
+| Model | Macro-F1 | Critical recall | Critical precision | Transfer recall | Transfer precision | Accuracy |
+| --- | --- | --- | --- | --- | --- | --- |
+| full_logistic | 0.3083 | 5.8% | 23.9% | 0.0% | 0.0% | 83.5% |
+| mlp | 0.2855 | 0.0% | 0.0% | 0.0% | 0.0% | 83.6% |
+| logistic_weighted_0.5 | 0.3853 | 23.1% | 14.5% | 14.9% | 15.5% | 77.9% |
+| logistic_weighted_1.0 | 0.3249 | 48.0% | 8.6% | 33.2% | 8.1% | 59.0% |
+| mlp_weighted_0.5 | 0.3474 | 10.5% | 19.1% | 0.0% | 0.0% | 80.1% |
+| mlp_weighted_1.0 | 0.3345 | 51.6% | 11.5% | 22.7% | 6.6% | 63.4% |
+
+Square-root-weighted LR is selected: critical recall increases from 5.8% to 23.1% and transfer recall from 0% to 14.9%, but there are 377 critical-care false positives and 299 transfer false positives. Precision is 14.5% and 15.5%, respectively, and accuracy decreases to 77.9%. Fully weighted MLP achieves 51.6% critical recall and 22.7% transfer recall, but only 11.5% and 6.6% precision. Improved recall therefore comes with substantial false-alarm cost. Weighted LR log loss worsens from 0.5031 to 0.6358, consistent with a tradeoff in uncorrected probability quality. Class weighting is standard, not an architectural contribution. See the [full weighted comparison](../weighted_results.md).
+
+These results show that zero baseline recall was partly addressable by changing the optimization/decision balance without adding patients; they do not prove adequate sample size or isolate a causal explanation. Survey selection, excluded records, retrospective labels, missingness, and unmeasured hospital capacity remain limitations. Class weighting does not substitute for survey weights or remove those biases.
+
 ## 5. Limitations and remaining work
 
 This is a single-seed retrospective study with conservative selection exclusions, substantial urgency missingness, proxy outcome definitions, and no confidence intervals. Pandemic-era differences, survey clustering, recurrent hospitals, and unverifiable cross-year patient overlap limit generalization. Coded presenting reasons may not reproduce real-time availability. Neither clinical benefit nor appropriate destination choice has been demonstrated.
 
-Next, audit label sensitivity and missingness; investigate class-weighted learning using training/validation only; preserve this run as the baseline; and assess classwise calibration, multiple seeds, and hospital-cluster uncertainty. Since 2022 results have now been inspected, later work should disclose this and use a fresh evaluation design for confirmatory claims. Once authorized EHR access is available, implement patient-grouped cohorts and the planned text/time-series extensions. These are remaining tasks, not completed results.
+Next, audit label sensitivity and missingness; extend the completed class-weighting comparison with validation-only threshold/calibration analysis; preserve both runs; and assess classwise calibration, multiple seeds, and hospital-cluster uncertainty. Since 2022 results have now been inspected, later work should disclose this and use a fresh evaluation design for confirmatory claims. Once authorized EHR access is available, implement patient-grouped cohorts and the planned text/time-series extensions. These are remaining tasks, not completed results.
 
 ## References
 

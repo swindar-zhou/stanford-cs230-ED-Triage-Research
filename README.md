@@ -76,3 +76,12 @@ additional rights to CDC data or the supplied NeurIPS template. Archive SHA-256 
 
 Review cohort exclusions, figures and generated prose. Confirm scope changes with course staff.
 The generated PDF is a research draft requiring author review, not an automatically submitted assignment.
+
+## Class-weighting follow-up
+
+Completed four train/validation-only candidates. See [weighted comparison](reports/weighted_results.md)
+and the updated [Markdown milestone](reports/milestone/main.md). Original outputs are frozen in
+`results/baseline_v1`; no 2022 test evaluation occurred in the follow-up. The selected square-root-weighted
+LR improves validation minority recall with substantial false positives. This is not independent test evidence.
+Reproduce with `python -m src.weighted_experiment` then `python -m src.report_weighted` after the baseline
+archive exists. Do not overwrite the baseline or use the observed test results to tune candidates.

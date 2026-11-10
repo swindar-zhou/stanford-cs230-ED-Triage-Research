@@ -13,3 +13,12 @@
 - GitHub Actions was blocked by account billing; local execution is the source of these results.
 - PDF compilation, visual PDF review, and the three-page PDF body limit remain unverified.
 - Author review and course submission remain the user's responsibility.
+
+## Weighted follow-up completed
+
+- Four candidates (LR/MLP, square-root/full inverse-frequency weights) ran locally.
+- Only 2020 train and 2021 validation loaded; 2022 test not evaluated.
+- Square-root-weighted LR selected by prespecified validation rule.
+- All four candidates rechecked from locally saved probability arrays; baseline archive/original hashes match.
+- Eight tests passed. Updated milestone and weighted report preserve false-positive and calibration tradeoffs.
+- No independent final test result for the weighted selection, multi-seed stability, or clinical validation claimed.

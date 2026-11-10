@@ -97,6 +97,18 @@ Separating a rare destination may reveal poor recall even when overall ranking m
 \includegraphics[width=.86\linewidth]{../../results/figures/milestone.png}
 \caption{Held-out confusion counts and training/validation losses.}\end{figure}
 
+\paragraph{Class-weighting follow-up (validation only).}
+We subsequently tested LR and MLP with training-derived inverse-frequency weights raised to powers
+0.5 and 1.0. The 2022 test set was not read or evaluated in this follow-up. Among candidates with
+positive critical-care and transfer recall, square-root-weighted LR had the highest validation
+macro-F1 (0.3853 versus 0.3083 for unweighted LR). Critical recall increased from 5.8\% to 23.1\%
+and transfer recall from zero to 14.9\%, but precision was only 14.5\% and 15.5\%, with 377 and
+299 false positives. Fully weighted MLP achieved 51.6\% critical recall and 22.7\% transfer recall,
+but precision was 11.5\% and 6.6\%. These are selection-set results, not independent test evidence.
+Weights prioritize minority errors; they do not correct survey selection or establish adequate sample size.
+The original baseline outputs are preserved unchanged. Class weighting is a standard method,
+so our contribution remains an empirical analysis of distinct destinations and error tradeoffs.
+
 \paragraph{Limitations and remaining work.}
 Selection from conservative exclusions, missingness, retrospective reason coding, pandemic-era
 distribution shift, absent operational capacity variables, and correlated visits limit interpretation.

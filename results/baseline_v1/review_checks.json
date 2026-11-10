@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "matrix_metric_checks": [
+    "majority/validation: counts, accuracy, macro-F1 and per-class precision/recall/F1 agree",
+    "majority/test: counts, accuracy, macro-F1 and per-class precision/recall/F1 agree",
+    "triage_logistic/validation: counts, accuracy, macro-F1 and per-class precision/recall/F1 agree",
+    "triage_logistic/test: counts, accuracy, macro-F1 and per-class precision/recall/F1 agree",
+    "full_logistic/validation: counts, accuracy, macro-F1 and per-class precision/recall/F1 agree",
+    "full_logistic/test: counts, accuracy, macro-F1 and per-class precision/recall/F1 agree",
+    "xgboost/validation: counts, accuracy, macro-F1 and per-class precision/recall/F1 agree",
+    "xgboost/test: counts, accuracy, macro-F1 and per-class precision/recall/F1 agree",
+    "mlp/validation: counts, accuracy, macro-F1 and per-class precision/recall/F1 agree",
+    "mlp/test: counts, accuracy, macro-F1 and per-class precision/recall/F1 agree",
+    "mlp_no_vitals/validation: counts, accuracy, macro-F1 and per-class precision/recall/F1 agree",
+    "mlp_no_vitals/test: counts, accuracy, macro-F1 and per-class precision/recall/F1 agree",
+    "mlp_no_reason/validation: counts, accuracy, macro-F1 and per-class precision/recall/F1 agree",
+    "mlp_no_reason/test: counts, accuracy, macro-F1 and per-class precision/recall/F1 agree"
+  ],
+  "cohort_accounting": "passed",
+  "split_identity_hashes": "passed",
+  "download_archive_hashes": "passed",
+  "limitations": [
+    "AUROC, AP, log loss, Brier and ECE cannot be independently recomputed from confusion matrices; row-level probability outputs were not saved.",
+    "This checks internal consistency, not clinical correctness or independent replication.",
+    "No model retrained and no thresholds changed during this review."
+  ]
+}

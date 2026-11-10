@@ -1,0 +1,213 @@
+{
+  "selected": "logistic_weighted_0.5",
+  "both_target_recalls_positive": true,
+  "protocol": {
+    "seed": 230,
+    "train_year": 2020,
+    "validation_year": 2021,
+    "alphas": [
+      0.5,
+      1.0
+    ],
+    "models": [
+      "logistic",
+      "mlp"
+    ],
+    "selection": "highest validation macro-F1 among candidates with positive critical-care and transfer recall; otherwise highest macro-F1 with explicit failure flag",
+    "weight_formula": "(N/(4*n_class))**alpha, normalized to training mean weight 1",
+    "test_policy": "2022 not read or evaluated in this experiment",
+    "early_stopping": "training-derived weighted validation cross-entropy; patience 10; max 80 epochs"
+  },
+  "models": [
+    {
+      "model": "logistic_weighted_0.5",
+      "weights": [
+        0.6892061318125313,
+        3.6684449043635894,
+        1.8186599287470977,
+        3.375289979795026
+      ],
+      "iterations": [
+        191
+      ]
+    },
+    {
+      "model": "logistic_weighted_1.0",
+      "weights": [
+        0.30515111405250395,
+        8.645312500000003,
+        2.1248079877112143,
+        7.3187830687830715
+      ],
+      "iterations": [
+        208
+      ]
+    },
+    {
+      "model": "mlp_weighted_0.5",
+      "weights": [
+        0.6892061318125313,
+        3.6684449043635894,
+        1.8186599287470977,
+        3.375289979795026
+      ],
+      "best_epoch": 5,
+      "history": [
+        {
+          "epoch": 1,
+          "weighted_validation_loss": 1.128971815109253
+        },
+        {
+          "epoch": 2,
+          "weighted_validation_loss": 0.9597459435462952
+        },
+        {
+          "epoch": 3,
+          "weighted_validation_loss": 0.9337850213050842
+        },
+        {
+          "epoch": 4,
+          "weighted_validation_loss": 0.9289773106575012
+        },
+        {
+          "epoch": 5,
+          "weighted_validation_loss": 0.9226675629615784
+        },
+        {
+          "epoch": 6,
+          "weighted_validation_loss": 0.9254587292671204
+        },
+        {
+          "epoch": 7,
+          "weighted_validation_loss": 0.9271360039710999
+        },
+        {
+          "epoch": 8,
+          "weighted_validation_loss": 0.9279773831367493
+        },
+        {
+          "epoch": 9,
+          "weighted_validation_loss": 0.9279672503471375
+        },
+        {
+          "epoch": 10,
+          "weighted_validation_loss": 0.9311960339546204
+        },
+        {
+          "epoch": 11,
+          "weighted_validation_loss": 0.934695839881897
+        },
+        {
+          "epoch": 12,
+          "weighted_validation_loss": 0.9403430223464966
+        },
+        {
+          "epoch": 13,
+          "weighted_validation_loss": 0.9394647479057312
+        },
+        {
+          "epoch": 14,
+          "weighted_validation_loss": 0.9490512013435364
+        },
+        {
+          "epoch": 15,
+          "weighted_validation_loss": 0.9543102383613586
+        }
+      ]
+    },
+    {
+      "model": "mlp_weighted_1.0",
+      "weights": [
+        0.30515111405250395,
+        8.645312500000003,
+        2.1248079877112143,
+        7.3187830687830715
+      ],
+      "best_epoch": 5,
+      "history": [
+        {
+          "epoch": 1,
+          "weighted_validation_loss": 1.3606353998184204
+        },
+        {
+          "epoch": 2,
+          "weighted_validation_loss": 1.2853150367736816
+        },
+        {
+          "epoch": 3,
+          "weighted_validation_loss": 1.2340162992477417
+        },
+        {
+          "epoch": 4,
+          "weighted_validation_loss": 1.223191261291504
+        },
+        {
+          "epoch": 5,
+          "weighted_validation_loss": 1.2145779132843018
+        },
+        {
+          "epoch": 6,
+          "weighted_validation_loss": 1.2192484140396118
+        },
+        {
+          "epoch": 7,
+          "weighted_validation_loss": 1.2181416749954224
+        },
+        {
+          "epoch": 8,
+          "weighted_validation_loss": 1.2244110107421875
+        },
+        {
+          "epoch": 9,
+          "weighted_validation_loss": 1.2249441146850586
+        },
+        {
+          "epoch": 10,
+          "weighted_validation_loss": 1.2309621572494507
+        },
+        {
+          "epoch": 11,
+          "weighted_validation_loss": 1.2384226322174072
+        },
+        {
+          "epoch": 12,
+          "weighted_validation_loss": 1.2521289587020874
+        },
+        {
+          "epoch": 13,
+          "weighted_validation_loss": 1.2537363767623901
+        },
+        {
+          "epoch": 14,
+          "weighted_validation_loss": 1.2718628644943237
+        },
+        {
+          "epoch": 15,
+          "weighted_validation_loss": 1.2897125482559204
+        }
+      ]
+    }
+  ],
+  "baseline_sha256": {
+    "calibration.csv": "b32e7dcf986c778905eb8129b2d06f70d30fddba0b934969791c666744e08e62",
+    "cohort_audit.json": "bc73b29a5a6cfdb0d82d980d637ea701c918d51cca84de38a5fda9dcd3f6f749",
+    "confusion_matrices.json": "c706fa423327556d9b3deede74a16d070cd1b4ea152f82e3d520cda204eb8248",
+    "data_manifest.json": "36cf6cb9a06834a31e424a1d0a99fe4f44b7a5270530d13b1ea97fd827652de3",
+    "metrics.csv": "d420f528366488efb3675c436ba14d088f6aa71837cff343a92d9b2577aa0836",
+    "per_class_metrics.csv": "117d248cae8cad6c29b6b6f38b2209ddbed22ce2dcddf48ec61a5412701dd738",
+    "preliminary_2020_audit.json": "606c78622cd72786c8d86527ea5b97541a5eebcd6f6c3c08476d535926a23fa5",
+    "review_checks.json": "7da366c31c9d0d98f5cf37e0654d680c61a95ff7260ac6e198cd4da2c76eeb35",
+    "run_metadata.json": "39f74527b441c0c512b4318c864316e926b1e47137d8c7dfab02455505017f4b",
+    "training_curves.csv": "808b635f4ed40e2ccafd95c80fcfeddf18eadfd6d987cf690085595160b166fe"
+  },
+  "training_counts": [
+    9066,
+    320,
+    1302,
+    378
+  ],
+  "source_commit": "178f91c1fa7860456c6dbea4333e97e523ea27b3",
+  "script_sha256": "b293b7adba043b49bae7cc5c12d456ec1e3e64b6cacee86ed091bb3c77b71264",
+  "validation_is_selection_set": true,
+  "test_evaluated": false
+}
