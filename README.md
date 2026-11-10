@@ -85,3 +85,13 @@ and the updated [Markdown milestone](reports/milestone/main.md). Original output
 LR improves validation minority recall with substantial false positives. This is not independent test evidence.
 Reproduce with `python -m src.weighted_experiment` then `python -m src.report_weighted` after the baseline
 archive exists. Do not overwrite the baseline or use the observed test results to tune candidates.
+
+## Alert-budget follow-up
+
+Train/validation only; 2022 not read. Each model ranks visits by P(class) and alerts on the top
+1–10% of visits, with 5 seeds and paired bootstrap CIs. Main results: the MLP's 0% rare-class recall
+is an argmax artifact (critical-care AUROC 0.839); class weighting is no better than lowering the
+threshold at the same alert count, and full weighting reduces transfer ranking quality.
+Read the [budget results](reports/budget_results.md) and [tables](reports/budget_tables.md).
+Reproduce with `python -m src.budget_eval`, `python -m src.report_budget`,
+`python -m src.figures_budget` and `python -m src.figures_flow`.

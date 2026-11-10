@@ -1,0 +1,14 @@
+flowchart LR
+  P["Model output for one visit<br/>P(discharge)=0.78<br/>P(other inpatient)=0.15<br/>P(transfer)=0.05<br/>P(critical)=0.02"] --> A{"Argmax rule"}
+  A --> A1["Predict discharge<br/>(transfer never wins<br/>unless P > every other class)"]
+  A1 --> A2["Transfer recall 0%<br/>even when ranking is good"]
+  P --> B{"Budget rule"}
+  B --> B1["Rank all visits by P(transfer)"]
+  B1 --> B2["Alert the top b% of visits<br/>e.g. 5% = 596 of 11,912"]
+  B2 --> B3["Report recall and PPV<br/>at a fixed workload"]
+  W["Class weighting"] -. "multiplies rare-class scores<br/>→ moves the argmax threshold" .-> A
+  W -. "question: does it also<br/>improve the ranking?" .-> B1
+  classDef bad fill:#FDECEA,stroke:#C0392B,color:#5c1a12
+  classDef good fill:#EAF4EC,stroke:#2A9D8F,color:#123d37
+  class A1,A2 bad
+  class B1,B2,B3 good
