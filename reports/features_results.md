@@ -72,8 +72,8 @@ recorded no transfers.
   that combinations of 13 survey answers act as a fingerprint for individual 2020 hospitals, which
   does not carry over to the 2021 sample. Tree and neural models are less affected. This needs a
   hospital-held-out check before any hospital-feature result is trusted.
-- Several LR fits emitted convergence warnings at 5,000 iterations; the effect on the reported
-  differences is likely small but not verified.
+- LR fits print a scipy `OptimizeWarning: Unknown solver options: iprint`. This is a
+  scipy/scikit-learn version notice about an unused option, not a convergence failure.
 
 ## What this means for the project
 
