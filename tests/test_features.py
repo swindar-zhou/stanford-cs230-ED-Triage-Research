@@ -26,3 +26,10 @@ def test_multihot_uses_training_vocabulary_and_rare_bucket():
     m = MultiHot(min_count=2).fit(np.array([[10, 20, 0], [10, 30, 0], [20, 0, 0]]))
     assert m.vocab_.tolist() == [10, 20]
     assert m.transform(np.array([[10, 99, 0]])).tolist() == [[1, 0, 1]]
+
+
+def test_transfer_types_never_reads_test_year():
+    from src import transfer_types
+    assert '2022.csv' not in inspect.getsource(transfer_types)
+    assert 2022 not in transfer_types.YEARS
+    assert transfer_types.is_mh(11550) and not transfer_types.is_mh(10501)
