@@ -1,0 +1,15 @@
+{
+  "seed": 230,
+  "train_year": 2020,
+  "validation_year": 2021,
+  "test_year": 2022,
+  "adult_min_age": 18,
+  "hidden_layers": [64, 32],
+  "dropout": 0.15,
+  "learning_rate": 0.001,
+  "batch_size": 256,
+  "max_epochs": 80,
+  "patience": 10,
+  "selection_metric": "validation_log_loss",
+  "class_weighting": false
+}

@@ -1,0 +1,71 @@
+name: NHAMCS milestone experiment
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'tests/**', 'configs/**', 'requirements.txt', '.github/workflows/**', 'reports/milestone/references.bib', 'reports/milestone/neurips_2026.sty']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: milestone-experiment
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OMP_NUM_THREADS: '2'
+      MPLCONFIGDIR: /tmp/matplotlib
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install CPU dependencies
+        run: |
+          pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+      - name: Verify labels and leakage guards
+        run: python -m pytest -q
+      - name: Download public CDC files
+        run: python -m src.download_data
+      - name: Build and audit cohort
+        run: python -m src.build_cohort
+      - name: Train and evaluate fixed experiments
+        run: python -m src.experiment
+      - name: Generate report and figures
+        run: |
+          python -m src.report
+          pip freeze > results/environment.txt
+      - name: Compile milestone
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq texlive-latex-extra latexmk
+          cd reports/milestone
+          latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+      - name: Check three-page body limit
+        run: |
+          python - <<'PY'
+          from pypdf import PdfReader
+          pages = PdfReader('reports/milestone/main.pdf').pages
+          reference_pages = [i for i,p in enumerate(pages) if p.extract_text().lstrip().startswith('References')]
+          assert reference_pages, 'No standalone references page found'
+          assert reference_pages[0] <= 3, f'Body has {reference_pages[0]} pages, exceeds 3'
+          print(f'Body: {reference_pages[0]} pages; total: {len(pages)}')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: milestone-aggregate-results
+          path: |
+            results/
+            reports/
+          retention-days: 14
+      - name: Save aggregate results to repository
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results reports
+          git diff --cached --quiet || git commit -m 'Record executed NHAMCS milestone results [skip ci]'
+          git push origin HEAD:main

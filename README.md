@@ -1,0 +1,70 @@
+# CS230: ED Triage Destination Prediction
+
+Research milestone for Swindar Zhou. This repository evaluates early ED disposition prediction;
+it is not a clinical decision system or a recommendation of where a patient should be transferred.
+
+## Current study
+
+Public NHAMCS ED data, 2020 training / 2021 validation / 2022 test. Four conservative destination
+proxies: community discharge, critical care, other inpatient admission, hospital transfer.
+The admission/transfer distinction extends a published combined hospitalization endpoint;
+we do not claim architectural novelty or first-ever destination prediction.
+
+Full MIMIC/MC-MED access is pending. No longitudinal or text-encoder results are claimed.
+NHAMCS reason-for-visit codes are retrospective proxies, not free-text chief complaints.
+
+## Reproduce
+
+Python 3.11 recommended. Run from this directory:
+
+```sh
+python -m venv .venv
+source .venv/bin/activate
+pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+python -m pytest -q
+python -m src.download_data
+python -m src.build_cohort
+python -m src.experiment
+python -m src.report
+cd reports/milestone
+latexmk -pdf main.tex
+```
+
+Alternatively, run **NHAMCS milestone experiment** from GitHub Actions. It installs dependencies,
+downloads the three official CDC archives, runs tests, trains all models, compiles the report,
+and saves aggregate outputs. Raw/processed visit data are excluded from Git and artifacts.
+The first successful workflow will create `reports/results_summary.md` and `reports/milestone/main.pdf`.
+Until those exist, no empirical results are asserted.
+
+## Protocol
+
+- Adult visits, explicit disposition evidence, unknown/conflicting destinations excluded.
+- Other inpatient includes stepdown, procedural and psychiatric units; it is not called general ward.
+- Both psychiatric and non-psychiatric hospital transfers are included.
+- Frozen feature allowlist; outcomes, diagnoses, treatments, length of stay, IDs and year excluded.
+- Training-only preprocessing. Validation selects MLP checkpoint. No test-set tuning.
+- Majority, urgency-only LR, full LR, XGBoost, MLP, MLP without vitals, MLP without reason code.
+- Fixed seed 230; ordinary cross-entropy; all multiclass decisions use argmax.
+- Primary metric: macro-F1. Per-class AP, precision/recall, AUROC, calibration and Brier scores included.
+- Scores are unweighted sample performance, not US population estimates. Complex survey sampling
+  and recurrent hospitals/visits are limitations. Public IDs cannot establish cross-year patient disjointness.
+- Do not compare raw scores against papers with different cohorts, labels or splits as if equivalent.
+
+## Data provenance and terms
+
+[CDC NHAMCS official public-use files](https://www.cdc.gov/nchs/nhamcs/documentation/index.html).
+Downloads need no PhysioNet approval. Observe CDC public-use confidentiality conditions; do not
+attempt re-identification. Dataset terms are separate from code. The repository does not grant
+additional rights to CDC data or the supplied NeurIPS template. Archive SHA-256 values are recorded.
+
+## Literature
+
+- Hong et al. (2018), [admission prediction](https://doi.org/10.1371/journal.pone.0201016).
+- Raita et al. (2019), [NHAMCS triage outcomes](https://doi.org/10.1186/s13054-019-2351-7).
+- Xie et al. (2022), [MIMIC-IV-ED benchmark](https://doi.org/10.1038/s41597-022-01782-9), relevant to the later EHR phase.
+
+## Before submission
+
+Review cohort exclusions, figures and generated prose. Confirm scope changes with course staff.
+The generated PDF is a research draft requiring author review, not an automatically submitted assignment.
