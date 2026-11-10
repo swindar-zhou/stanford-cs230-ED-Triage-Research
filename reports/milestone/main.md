@@ -1,103 +1,76 @@
-# Deep Learning for ED Triage Destination Prediction from EHR Data
+# Deep Learning for ED Triage Destination Prediction: Flagging Critical Care and Inter-Hospital Transfer Under an Alert Budget
 
 **Swindar Zhou · swindar@stanford.edu**
-**CS230 Project Milestone · Reviewed Markdown draft**
+**CS230 Project Milestone · Markdown mirror of `main.tex`**
 
-## 1. Introduction and research question
+## 1. Introduction
 
-Predicting an emergency department (ED) patient's subsequent disposition may support resource planning. Our input is an adult visit's demographic information, initial vital signs, triage urgency, and coded presenting reason. The output is a probability distribution over community discharge, critical-care admission, other inpatient admission, and hospital transfer. We predict observed historical disposition, not the clinically optimal destination.
+Patients who will need critical care or an inter-hospital transfer benefit when coordination starts early, but clinicians can act on only a limited number of alerts. Our question is therefore: *at triage, under a fixed alert budget, can a model flag the visits that will end in critical-care admission or transfer?* Input: an adult ED visit's demographics, initial vitals, triage level, coded reasons for visit, arrival details, chronic conditions and hospital characteristics. Output: a probability over destinations, ranked to alert on the top *b%* of visits. We predict observed disposition, not the clinically optimal destination. ED admission prediction is well studied [1–3]; we claim no new architecture. Our contribution is an empirical analysis of rare destinations: why minority recall collapses, what class weighting really does, and how much of "transfer" reflects the patient versus the hospital.
 
-Prior work already establishes machine learning for ED admission prediction. Hong et al. [1] studied triage/history features using gradient boosting and neural networks. Raita et al. [2] used NHAMCS to predict critical care and hospitalization, combining direct admission and transfer in the hospitalization endpoint. Consequently, neither a neural network nor adding vital signs constitutes our novelty claim. Our empirical extension separates hospital transfer from local admission and evaluates class-specific performance on a later survey year. This is not a claim of the first destination-prediction method.
+**Change from proposal.** MIMIC-IV-ED access is still pending, so we use public NHAMCS data. Free-text and longitudinal models are deferred to MIMIC (Section 4).
 
-We test whether richer initial-assessment features improve over urgency alone, and whether nonlinear models improve over full-feature logistic regression. Separating rare destinations may expose failures obscured by overall accuracy. Clinical features could contain complementary signal, but transfer also depends on unobserved hospital capacity and referral processes; this is a motivation, not a causal conclusion from our experiments.
+## 2. Dataset
 
-**Change from proposal.** While access to the proposed MIMIC-IV-ED/MIMIC-IV data remains pending, this milestone uses public NHAMCS data and a tabular multilayer perceptron (MLP). Text encoders and longitudinal prediction at one and two hours have not been evaluated. The ED disposition question is retained with narrower inputs and proxy outcome categories.
+We use CDC NHAMCS ED public-use files [4]: 2020 for training (11,066 adult visits after predefined exclusions) and 2021 for validation (11,912). The 2022 file was evaluated once at the proposal stage and is now treated as *viewed*; no experiment below reads it. Destinations come from explicit disposition flags (exclusions: age < 18, death, left before completion, nursing-home or unknown destination, conflicting flags). Our experiments showed that "hospital transfer" mixes two NHAMCS flags, so we now use five classes:
 
-## 2. Dataset and preprocessing
+| Year | Discharge | Critical care | Other inpatient | Psychiatric transfer | Medical transfer |
+|---|---:|---:|---:|---:|---:|
+| 2020 (train) | 9,066 | 320 | 1,302 | 142 | 236 |
+| 2021 (validation) | 9,918 | 277 | 1,347 | 103 | 267 |
 
-We downloaded CDC's 2020-2022 NHAMCS ED public-use Stata files [3], recorded archive SHA-256 hashes, and applied common cohort rules. The resulting sample includes 34,142 adult visits. Data are public-use under CDC's applicable use/confidentiality conditions; no patient-level files are committed to the repository.
+Features are grouped as *base* (age, sex, six initial vitals, triage level, first reason code), *arrival* (ambulance, transferred in, residence, ED visit within 72 h, pain, arrival time), *reasons* (reason codes 1–5), *history* (23 chronic conditions) and *hospital* (13 facility-survey items, e.g. metro status, EM residency, boarding). Diagnoses, tests, treatments, wait and visit length, payer and race are excluded by design; a unit test enforces this. All preprocessing is fit on 2020. Triage level is missing for 33% of visits. Metrics are unweighted sample estimates unless stated; hospitals and visits are not independent across or within years.
 
-| Split | Year | Raw visits | Included | Community discharge | Critical care | Other inpatient | Hospital transfer |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Training | 2020 | 14,860 | 11,066 | 9,066 | 320 | 1,302 | 378 |
-| Validation | 2021 | 16,207 | 11,912 | 9,918 | 277 | 1,347 | 370 |
-| Test | 2022 | 16,025 | 11,164 | 9,253 | 329 | 1,318 | 264 |
+## 3. Approach
 
-Adults aged at least 18 are eligible. Exclusions include death, incomplete care, nursing-home destinations, unknown/other dispositions, conflicting explicit destinations, and admissions with unknown unit. Community discharge requires a positive discharge/follow-up flag without a competing explicit destination. Critical care uses `ADMIT=1`; other inpatient uses `ADMIT=2-6`, including stepdown and procedural units. Transfer includes psychiatric and non-psychiatric hospitals. These proxies are not exact home/general-ward/ICU labels.
+**Baselines and models.** The frozen baseline is logistic regression (LR) on base features. We compare LR, XGBoost [5] and MLPs (64–32 ReLU, dropout 0.15, Adam, lr 1e-3, batch 256, early stopping on validation NLL with patience 10). Our main network embeds reason-for-visit codes hierarchically: code *c* (e.g. 10501, chest pain) is represented as e(c) = E1[c₁] + E2[c₁₋₂] + E3[c₁₋₄] + E4[c₁₋₅], so rare codes fall back to their prefixes; slot 1 and the mean of slots 2–5 are concatenated with dense features. We also test a factorised head P(k) = P(leaves ED) · P(k | leaves ED), and three losses: cross-entropy (CE), class-weighted CE (w_k ∝ (N / K n_k)^α) and focal loss [6] (γ = 2).
 
-Ten inputs are used: age, sex, initial temperature, pulse, respiratory rate, systolic/diastolic pressure, oxygen saturation, urgency, and first reason-for-visit code. Special missing codes and out-of-range numeric values are converted to missing values. Training medians, numeric missingness indicators, standardization, and categorical one-hot encoding yield 476 full-model dimensions. Unknown categories are handled without fitting on validation/test data. Urgency is not assumed to be standardized ESI; reason codes are retrospective proxies, not original chief-complaint text. Urgency is missing/nonstandard in 33.7%, 32.8%, and 34.1% of included visits across the three years, which limits the urgency-only baseline.
+**Evaluation.** Argmax decisions hide ranking quality for rare classes, so the primary metric is *recall and PPV at a 5% alert budget* (top 596 of 11,912 visits by P(class)), with AUROC/AUPRC, 5 seeds, paired bootstrap CIs, ECE, temperature scaling [7] and decision curves [8]. To test generalisation we add 5-fold cross-validation grouped by hospital, hospital-cluster bootstrap and survey-weighted (PATWT) metrics. Budgets are experimental, not clinically validated.
 
-Outcome fields, discharge diagnoses, later vitals, treatments, length of stay, year, and identifiers are excluded from predictors. Training uses 2020, validation 2021, and test 2022. This is temporal evaluation, not external-hospital validation. Public annual identifiers cannot verify patient independence across years, and hospitals may recur. Metrics are unweighted sample performance, not nationally representative estimates.
+![Alert-budget pipeline](../figures/milestone_steps.png)
 
-## 3. Methods
+*Figure 1. Alert-budget pipeline. Red marks where minority recall collapses under argmax; green marks the ranking-plus-budget evaluation used throughout. Numbers are from validation 2021.*
 
-Comparators are majority prediction, urgency-only logistic regression (LR), full-feature LR, and XGBoost [4]. The proposed MLP has hidden layers of 64 and 32 ReLU units, dropout 0.15, and four softmax outputs. It minimizes ordinary multiclass cross-entropy using Adam, learning rate 0.001, batch size 256, and at most 80 epochs. Validation loss controls early stopping with patience 10; selected epochs are 9 for the full MLP, 5 without vitals, and 18 without the reason code. LR uses L2 regularization with `C=1`; XGBoost uses 250 depth-3 trees, learning rate 0.05, and row/column subsampling 0.8.
+## 4. Partial results
 
-All models share the cohort and temporal split. Seed 230 is fixed. No class weighting, test-driven threshold tuning, or post-review retraining was performed. Two prespecified ablations remove vitals or the reason code. Primary evaluation uses macro-F1 from argmax predictions; secondary measures include macro one-vs-rest AUROC and class-specific average precision (AP). AP is not trapezoidal PR area. We also save log loss, multiclass Brier score, and top-label calibration error.
+![Milestone summary](../figures/milestone_summary.png)
 
-## 4. Partial results and error analysis
+*Figure 2. Validation 2021. (a) The unweighted MLP never predicts transfer under argmax yet ranks transfers far above chance; full class weighting ranks worse. (b) Hospital features help medical transfer on unseen hospitals but not critical care. (c) Most transfers found by the merged-label models are psychiatric.*
 
-| Model | Validation macro-F1 | Test macro-F1 | Test macro-AUROC | Test transfer AP | Test transfer recall |
-| --- | --- | --- | --- | --- | --- |
-| Majority | 0.2272 | 0.2266 | 0.5000 | 0.0236 | 0.00% |
-| Urgency-only LR | 0.2272 | 0.2266 | 0.6803 | 0.0419 | 0.00% |
-| Full-feature LR | **0.3083** | **0.3239** | 0.7892 | 0.1123 | 1.14% |
-| XGBoost | 0.2933 | 0.3037 | 0.7845 | 0.1128 | 1.52% |
-| MLP | 0.2855 | 0.2886 | **0.7935** | 0.0934 | 0.00% |
-| MLP without vitals | 0.2420 | 0.2419 | 0.7804 | 0.0711 | 0.00% |
-| MLP without reason code | 0.2701 | 0.2708 | 0.7569 | 0.0518 | 0.00% |
+| Model (five-class, 2020 → 2021) | Critical AUROC | Critical AUPRC | Critical recall@5% | Medical AUROC | Medical AUPRC | Medical recall@5% |
+|---|---:|---:|---:|---:|---:|---:|
+| LR, base (baseline) | 0.828 | 0.128 | 32.1% | 0.726 | 0.054 | 15.7% |
+| LR, patient+hospital | 0.846 | 0.139 | 33.6% | 0.771 | 0.093 | 27.3% |
+| XGBoost, patient | 0.869 | 0.163 | 39.8% | 0.756 | 0.061 | 19.7% |
+| **XGBoost, patient+hospital** | **0.874** | **0.179** | **41.0%** [33.6, 48.6] | **0.792** | **0.132** | **31.8%** [23.5, 40.0] |
 
-**The neural model does not outperform the strongest baseline on the primary metric.** Full-feature LR has the highest observed macro-F1 in both validation and test. MLP test macro-F1 is 0.0353 below LR and 0.0151 below XGBoost. MLP has slightly higher test macro-AUROC, illustrating that ranking performance and argmax classification are distinct. Its 83.32% accuracy is only 0.44 percentage points above the 82.88% majority baseline.
+*Table 2. Held-out validation (2021); brackets are 95% hospital-cluster bootstrap CIs. Prevalence: critical care 2.3%, medical transfer 2.2%; random alerts would catch 5%.*
 
-**MLP test confusion matrix.** Rows are observed outcomes; columns are predicted outcomes. Entries are visit counts.
+| | |
+|---|---|
+| ![Patient flow](../figures/milestone_sankey.png) | ![Per 1,000 visits](../figures/milestone_per_1000.png) |
 
-| Observed / predicted | Community discharge | Critical care | Other inpatient | Transfer | Total |
-| --- | --- | --- | --- | --- | --- |
-| Community discharge | 9,082 | 0 | 171 | 0 | 9,253 |
-| Critical care | 243 | 0 | 86 | 0 | 329 |
-| Other inpatient | 1,098 | 0 | 220 | 0 | 1,318 |
-| Hospital transfer | 245 | 0 | 19 | 0 | 264 |
+*Figure 3. What a 5% medical-transfer budget means (XGBoost patient+hospital, seed 230, validation 2021). Left: triage level → alert → destination; 88 of 596 alerts are medical transfers (PPV 15%, recall 33%). Right: the same per 1,000 visits; about 1 in 7 alerts is a real medical transfer.*
 
-**The full MLP predicts no critical-care or transfer labels.** It assigns 92.8% of observed transfers to discharge and the remainder to other inpatient admission. Both critical-care and transfer recall are zero. Full LR correctly identifies 27/329 critical-care visits and 3/264 transfers; XGBoost identifies 20/329 and 4/264, respectively. Thus even the best baseline has poor minority recall. Transfer AP of 0.0934 exceeds its 0.0236 prevalence reference, but this ranking signal does not translate into useful recall under the current decision rule. Class imbalance and the unweighted objective are plausible contributors, not established causal explanations.
+**Assumption 1 failed: the MLP's 0% minority recall was not a learning failure.** The unweighted MLP raised no critical-care or transfer alerts under argmax in all 5 seeds, yet its critical-care AUROC was 0.839 [0.818, 0.858], as high as LR (0.828) and XGBoost (0.838). At a 5% budget it flags 30% of critical-care visits (PPV 14%). The problem was the decision rule.
 
-Removing vitals reduces MLP macro-F1 by 0.0436 on validation and 0.0467 on test; removing the reason code reduces it by 0.0154 and 0.0178. These single-seed comparisons are consistent with complementary predictive information, but do not establish statistical significance or causal feature importance. MLP test top-label ECE is 0.0130; this majority-dominated aggregate does not establish good class-specific calibration for rare outcomes.
+**Class weighting does not beat lowering the threshold.** Comparing each weighted model at its argmax with its unweighted twin given the same number of alerts, full weighting lowered transfer recall by 6.3 [2.8, 10.5] points (LR) and 9.4 [4.7, 14.3] points (MLP), and cut MLP transfer AUROC from 0.736 to 0.629. Focal loss lowered transfer recall by 4.8 points [1.5, 7.7]. Both inflate ECE (transfer: 0.003 → 0.056 for weighted CE), and temperature scaling cannot undo class weighting (admission ECE 0.405 → 0.384), because weighting shifts class priors rather than confidence.
 
-![MLP test confusion counts and training/validation loss](../../results/figures/milestone.png)
+**Assumption 2 failed: "transfer" is two problems.** Psychiatric transfers (28–38% of transfers) are young patients (median age 37) with mental-health complaints (92%); a patient-only model separates them well (AUROC 0.95), and the base LR's apparent transfer skill came almost entirely from them (57% caught vs 8% of medical transfers, Fig. 2c). Medical transfers resemble critical-care patients (median age 64, 13% with SpO₂ < 92%) but cluster in non-metro EDs, which transfer 6.5–6.7% of visits for medical reasons versus 1.5–1.6% at metro EDs in both years.
 
-**Verification.** All 14 saved confusion matrices were checked against sample counts, accuracy, macro-F1, and per-class precision/recall/F1. Cohort accounting, split hashes, and download hashes agree. Probability-based metrics remain those produced by the original run: per-visit probabilities were not retained, so they cannot be independently reconstructed from aggregate matrices. Five pipeline tests passed. The execution used Python 3.13.5; dependency versions and training provenance are saved. A SciPy `iprint` option warning did not interrupt the user-reported execution; convergence diagnostics were not retained for independent confirmation.
+**Hospital features: real for medical transfer, memorised for critical care.** Adding facility items raised medical-transfer recall at 5% from 19.7% to 31.8% (Table 2). With hospital-grouped folds, about half to two-thirds of that gain survived (AUPRC 0.054 → 0.114 on unseen 2021 hospitals), whereas for critical care hospital features made unseen-hospital performance *worse* (0.184 → 0.165): a gain we initially saw under the random split was memorisation of individual hospitals. Hospital-cluster CIs are 1.4–1.7× wider than visit-bootstrap CIs.
 
-## 4.1 Exploratory class-weighting follow-up (2021 validation only)
+**Neural results.** Reason codes matter: removing them lowered transfer recall by 5.3 points [2.6, 8.3], and the hierarchical embedding beat a flat one by 2.9 points [0.9, 4.8]. However, the embedding MLP matched a one-hot MLP and trailed XGBoost by 7.4 points [4.1, 10.6] on transfer; it overfits after 5–7 epochs with 378 training transfers. The factorised head changed nothing. Survey weighting changed AUROC by ≤ 0.02 but lowered critical-care recall at 5% from 41.0% to 34.5%, so sample performance overstates national performance.
 
-After reviewing the baseline, we tested training-frequency class weights with exponents 0.5 and 1.0 for LR and MLP. All weights and preprocessing use 2020 only; 2021 selects checkpoints and the candidate. We selected the highest validation macro-F1 among candidates with positive recall for both minority destinations. The same validation set was used for selection and reporting, so these scores are not independent test evidence. The 2022 test set was not read or evaluated in this follow-up. Original baseline files are preserved unchanged.
-
-| Model | Macro-F1 | Critical recall | Critical precision | Transfer recall | Transfer precision | Accuracy |
-| --- | --- | --- | --- | --- | --- | --- |
-| full_logistic | 0.3083 | 5.8% | 23.9% | 0.0% | 0.0% | 83.5% |
-| mlp | 0.2855 | 0.0% | 0.0% | 0.0% | 0.0% | 83.6% |
-| logistic_weighted_0.5 | 0.3853 | 23.1% | 14.5% | 14.9% | 15.5% | 77.9% |
-| logistic_weighted_1.0 | 0.3249 | 48.0% | 8.6% | 33.2% | 8.1% | 59.0% |
-| mlp_weighted_0.5 | 0.3474 | 10.5% | 19.1% | 0.0% | 0.0% | 80.1% |
-| mlp_weighted_1.0 | 0.3345 | 51.6% | 11.5% | 22.7% | 6.6% | 63.4% |
-
-Square-root-weighted LR is selected: critical recall increases from 5.8% to 23.1% and transfer recall from 0% to 14.9%, but there are 377 critical-care false positives and 299 transfer false positives. Precision is 14.5% and 15.5%, respectively, and accuracy decreases to 77.9%. Fully weighted MLP achieves 51.6% critical recall and 22.7% transfer recall, but only 11.5% and 6.6% precision. Improved recall therefore comes with substantial false-alarm cost. Weighted LR log loss worsens from 0.5031 to 0.6358, consistent with a tradeoff in uncorrected probability quality. Class weighting is standard, not an architectural contribution. See the [full weighted comparison](../weighted_results.md).
-
-These results show that zero baseline recall was partly addressable by changing the optimization/decision balance without adding patients; they do not prove adequate sample size or isolate a causal explanation. Survey selection, excluded records, retrospective labels, missingness, and unmeasured hospital capacity remain limitations. Class weighting does not substitute for survey weights or remove those biases.
-
-## 5. Limitations and remaining work
-
-This is a single-seed retrospective study with conservative selection exclusions, substantial urgency missingness, proxy outcome definitions, and no confidence intervals. Pandemic-era differences, survey clustering, recurrent hospitals, and unverifiable cross-year patient overlap limit generalization. Coded presenting reasons may not reproduce real-time availability. Neither clinical benefit nor appropriate destination choice has been demonstrated.
-
-Next, audit label sensitivity and missingness; extend the completed class-weighting comparison with validation-only threshold/calibration analysis; preserve both runs; and assess classwise calibration, multiple seeds, and hospital-cluster uncertainty. Since 2022 results have now been inspected, later work should disclose this and use a fresh evaluation design for confirmatory claims. Once authorized EHR access is available, implement patient-grouped cohorts and the planned text/time-series extensions. These are remaining tasks, not completed results.
+**Remaining work.** (1) Report psychiatric and medical transfer separately, with medical transfer and critical care as primary targets. (2) Use hospital-grouped validation and cluster CIs throughout. (3) Final, one-time test under a protocol locked in the repository before any test data are read: NHAMCS 2023 when released, and the never-viewed 2019 file; 2022 only as a sensitivity analysis. (4) On MIMIC-IV-ED, test whether free-text chief complaints with a pretrained encoder, and predictions at +1 h / +2 h, improve medical-transfer recall at a fixed budget. Limitations: proxy labels, no bed or service-line data, pandemic-era years, and selection-set (validation) estimates. Following TRIPOD+AI [9], code and configs are public in our repository.
 
 ## References
 
-1. Hong WS, Haimovich AD, Taylor RA. Predicting hospital admission at emergency department triage using machine learning. *PLOS ONE*. 2018;13(7):e0201016. https://doi.org/10.1371/journal.pone.0201016
-2. Raita Y, Goto T, Faridi MK, Brown DFM, Camargo CA, Hasegawa K. Emergency department triage prediction of clinical outcomes using machine learning models. *Critical Care*. 2019;23:64. https://doi.org/10.1186/s13054-019-2351-7
-3. National Center for Health Statistics. NHAMCS emergency department public-use files and documentation, 2020-2022. Centers for Disease Control and Prevention. https://www.cdc.gov/nchs/nhamcs/documentation/index.html
-4. Chen T, Guestrin C. XGBoost: A Scalable Tree Boosting System. *KDD*. 2016:785-794. https://doi.org/10.1145/2939672.2939785
-
----
-
-Provenance: experiments executed from commit `310758f69c3abe62cc5ac1091846baf5d4836e8f`. Review did not retrain models. [Complete metrics and all matrices](../complete_results_review.md) · [Machine-readable review checks](../../results/review_checks.json).
-
-This Markdown version is an editable milestone draft. Markdown has no fixed pagination; compliance with the three-page body limit must be checked after typesetting for course submission.
+1. Hong WS, Haimovich AD, Taylor RA. Predicting hospital admission at emergency department triage using machine learning. *PLOS ONE* 13(7):e0201016, 2018.
+2. Raita Y, et al. Emergency department triage prediction of clinical outcomes using machine learning models. *Critical Care* 23:64, 2019.
+3. Xie F, et al. Benchmarking emergency department prediction models with machine learning and public electronic health records. *Scientific Data* 9:658, 2022.
+4. National Center for Health Statistics. NHAMCS Emergency Department Public Use Data and Documentation, 2020–2022. CDC.
+5. Chen T, Guestrin C. XGBoost: A Scalable Tree Boosting System. *KDD*, 2016.
+6. Lin TY, et al. Focal Loss for Dense Object Detection. *ICCV*, 2017.
+7. Guo C, et al. On Calibration of Modern Neural Networks. *ICML*, 2017.
+8. Vickers AJ, Elkin EB. Decision curve analysis: a novel method for evaluating prediction models. *Medical Decision Making* 26(6):565–574, 2006.
+9. Collins GS, et al. TRIPOD+AI statement. *BMJ* 385:e078378, 2024.
