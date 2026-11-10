@@ -1,0 +1,24 @@
+flowchart LR
+  subgraph P["Patient information at triage"]
+    direction TB
+    B["<b>base</b> (frozen baseline)<br/>age · 6 vitals · sex<br/>triage level · reason code 1"]
+    A["<b>arrival</b><br/>ambulance · transferred in · residence<br/>seen in 72 h · episode · injury<br/>pain · arrival hour · weekday"]
+    R["<b>reasons</b><br/>broad reason codes, slots 1-3"]
+    H["<b>history</b><br/>23 chronic conditions + count"]
+  end
+  subgraph F["Facility information"]
+    S["<b>hospital</b><br/>region · metro status · EM residency<br/>hospitalists · observation unit<br/>boarding · diversion · fast track · ED OR"]
+  end
+  X["<b>Excluded by design</b><br/>diagnoses · tests · treatments<br/>wait time · visit length<br/>payer · race · hospital ID"]
+  P --> SETS["7 nested feature sets<br/>(see matrix figure)"]
+  F --> SETS
+  SETS --> M["LR · XGBoost · MLP<br/>train 2020 → validate 2021"]
+  M --> E["AUPRC · recall and PPV at 5% budget<br/>paired bootstrap vs base<br/>group permutation importance"]
+  classDef pat fill:#F1ECFA,stroke:#7B4FB3,color:#2E1342
+  classDef hosp fill:#FFF3E8,stroke:#E07A2F,color:#5a2d0c
+  classDef ex fill:#f4f4f4,stroke:#999,stroke-dasharray: 4 3,color:#666
+  class B,A,R,H pat
+  class S hosp
+  class X ex
+  style P fill:#FBFAFE,stroke:#C9B8E8
+  style F fill:#FFFBF6,stroke:#F2C9A5

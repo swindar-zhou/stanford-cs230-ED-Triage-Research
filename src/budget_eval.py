@@ -39,7 +39,7 @@ def budget_metrics(truth, score, k):
     return {'recall': hits / positives if positives else np.nan, 'ppv': hits / k, 'tp': hits}
 
 
-def fit_mlp(x, y, xv, yv, class_weights, seed):
+def fit_mlp(x, y, xv, yv, class_weights, seed, return_model=False):
     """Same architecture/early stopping as weighted_experiment.fit_mlp, with a seed argument."""
     torch.manual_seed(seed)
     net = nn.Sequential(nn.Linear(x.shape[1], 64), nn.ReLU(), nn.Dropout(.15), nn.Linear(64, 32),
@@ -66,7 +66,8 @@ def fit_mlp(x, y, xv, yv, class_weights, seed):
             break
     net.load_state_dict(state); net.eval()
     with torch.no_grad():
-        return torch.softmax(net(vt), dim=1).numpy(), chosen
+        prob = torch.softmax(net(vt), dim=1).numpy()
+    return (prob, chosen, net) if return_model else (prob, chosen)
 
 
 def train_all(protocol, x, y, xv, yv):

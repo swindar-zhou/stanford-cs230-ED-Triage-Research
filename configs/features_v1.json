@@ -1,0 +1,31 @@
+{
+  "train_year": 2020,
+  "validation_year": 2021,
+  "test_policy": "2022 not read or evaluated",
+  "feature_sets": {
+    "base": ["base"],
+    "base+arrival": ["base", "arrival"],
+    "base+arrival+reasons": ["base", "arrival", "reasons"],
+    "patient": ["base", "arrival", "reasons", "history"],
+    "hospital_only": ["hospital"],
+    "base+hospital": ["base", "hospital"],
+    "patient+hospital": ["base", "arrival", "reasons", "history", "hospital"]
+  },
+  "models": ["logistic", "xgboost", "mlp"],
+  "seeds": [230, 231, 232, 233, 234],
+  "budget": 0.05,
+  "bootstrap_replicates": 500,
+  "bootstrap_seed": 2021,
+  "bootstrap_metrics": ["auprc", "recall_at_budget"],
+  "comparisons": [
+    ["base+arrival", "base"],
+    ["base+arrival+reasons", "base"],
+    ["patient", "base"],
+    ["base+hospital", "base"],
+    ["patient+hospital", "patient"],
+    ["patient+hospital", "base"]
+  ],
+  "importance_set": "patient+hospital",
+  "permutation_repeats": 5,
+  "groups_excluded_by_design": "diagnoses, tests, treatments, wait time, visit length, disposition, payer, race/ethnicity, survey weights, hospital ID"
+}
