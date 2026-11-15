@@ -173,6 +173,12 @@ python -m src.mimic_multimodal --data full --external mcmed             # MIMIC-
 python -m src.mimic_multimodal --data mcmed --split temporal            # Stanford-only, MC-MED chrono split
 ```
 
+**Run MC-MED on AWS, not on a laptop:** [cloud/aws/README.md](cloud/aws/README.md). It downloads only the tables
+we use (no waveforms), checks their SHA-256 sums, and runs `src.mcmed_profile`. That profile is a model-free
+description: destination mix compared with NHAMCS, ESI against destination, informative missingness, 72-hour
+bounce-backs after discharge, and observation stays. It then runs the cohorts and models and exports aggregate
+results only (counts under 11 suppressed).
+
 **Figures relating this work to published studies** (`python -m src.figures_publication`): recall at
 alert budget vs triage level alone, acuity-only vs model AUROC across studies, prediction-time timeline,
 missingness by destination, and dataset coverage, all in `reports/figures/pub_*.png`.
