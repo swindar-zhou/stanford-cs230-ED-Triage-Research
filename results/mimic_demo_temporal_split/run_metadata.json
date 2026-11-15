@@ -1,0 +1,30 @@
+{
+  "data": "demo",
+  "split_scheme": "temporal",
+  "arms": [
+    "acuity_only",
+    "xgb_tabular",
+    "xgb_keywords",
+    "xgb_text",
+    "tabular",
+    "text",
+    "fusion",
+    "fusion_bert"
+  ],
+  "seeds": [
+    230
+  ],
+  "smoke": true,
+  "split_scored": "validation",
+  "n": {
+    "train": 143,
+    "validation": 23
+  },
+  "alerts_at_budget": 1,
+  "classes_scored": {
+    "community_discharge": 5,
+    "critical_care": 7,
+    "other_inpatient": 10,
+    "hospital_transfer": 1
+  }
+}
