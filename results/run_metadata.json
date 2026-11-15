@@ -191,10 +191,10 @@
       "best_epoch": 18
     }
   ],
-  "python": "3.13.5",
-  "git_commit": "310758f69c3abe62cc5ac1091846baf5d4836e8f",
-  "run_id": null,
-  "run_attempt": null,
+  "python": "3.11.18",
+  "git_commit": "ede400fa3d0380e66d7f4b399473f5722543cdd5",
+  "run_id": "43683982495",
+  "run_attempt": "1",
   "split_hashes": {
     "train": "799fec2506b966334183691daab609122e1bcb0a0d10633ab09433378fa8a903",
     "validation": "034a49b7ecf2023450cb445b3211e31ce8b390581e4503c6510ed8f2990211f9",

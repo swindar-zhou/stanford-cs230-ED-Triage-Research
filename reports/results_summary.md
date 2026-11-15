@@ -1,12 +1,20 @@
-# Reviewed result summary
+# Executed experiment summary
 
-See [the Markdown milestone](milestone/main.md) and [the complete results review](complete_results_review.md).
+The MLP test macro-F1 is 0.289, 0.013 lower than XGBoost. Transfer prevalence is 0.024; MLP transfer AP is 0.093 and recall is 0.000. The prevalence is the no-skill AP reference. These results are computed from the executed pipeline, not imported from prior publications.
 
-- Full-feature LR has the highest observed macro-F1: validation 0.3083, test 0.3239.
-- MLP test macro-F1 is 0.2886, below LR and XGBoost (0.3037).
-- MLP test macro-AUROC is 0.7935, but it predicts zero critical-care and transfer labels.
-- MLP transfer AP is 0.0934 versus prevalence 0.0236; recall is zero under argmax.
-- All 14 confusion matrices agree with count-based metrics. No models were retrained in review.
-- Single-seed, unweighted, temporal evaluation; no clinical benefit or statistical superiority claimed.
+## Test metrics
 
-Source training commit: `310758f69c3abe62cc5ac1091846baf5d4836e8f`.
+model,split,n,accuracy,macro_f1,macro_auroc,log_loss,brier_multiclass,ece_top_label_10bins,admission_or_transfer_auroc
+majority,test,11164,0.8288247939806521,0.226600382034579,0.5,6.169779794572096,0.3423504120386958,0.1711752060193478,0.5
+triage_logistic,test,11164,0.8288247939806521,0.226600382034579,0.6803236182280088,0.5585639141590087,0.2796893290733074,0.0136549905670858,0.668984242767263
+full_logistic,test,11164,0.8309745610892153,0.323883298086408,0.7891951478708394,0.5049538748480927,0.2563176172567016,0.0086482288348198,0.8075680604358562
+xgboost,test,11164,0.832049444643497,0.3017242620771753,0.7843968094816909,0.5084832302645088,0.2572810313692024,0.0139265401474197,0.799042560934457
+mlp,test,11164,0.8333930490863489,0.2888684904908892,0.7935002499026416,0.5035053803957944,0.2549153166801589,0.0132332164942317,0.8091643294666253
+mlp_no_vitals,test,11164,0.8303475456825511,0.2419008395068099,0.7803588220846774,0.5132625754902084,0.2591417942318792,0.0090986030459491,0.7984766336266236
+mlp_no_reason,test,11164,0.8312432819777857,0.270791962238752,0.7569474910901508,0.5235922699091207,0.2630096332248875,0.0119046466791893,0.7706631472514351
+
+## Provenance
+
+Source commit: ede400fa3d0380e66d7f4b399473f5722543cdd5
+
+Unweighted, single-seed temporal evaluation. Patient independence across years is not verifiable.
