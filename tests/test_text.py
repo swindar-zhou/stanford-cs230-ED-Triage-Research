@@ -102,3 +102,35 @@ def test_temporal_split_uses_anchor_year_group():
     yr = mimic_cohort.approx_year([2150, 2152], [2150, 2150], ['2014 - 2016', '2014 - 2016'])
     assert yr.tolist() == [2015, 2017]
     assert mimic_cohort.temporal_split([2015, 2017, 2018]).tolist() == ['train', 'validation', 'test']
+
+
+def _mcmed_visits():
+    return pd.DataFrame({'MRN': [1, 1, 2, 3], 'CSN': [11, 12, 21, 31], 'Age': [70, 70, 30, 45], 'Gender': ['F', 'F', 'M', 'U'],
+                         'Means_of_arrival': ['Ambulance', 'Car', None, 'Police'],
+                         'Triage_Temp': [37.0, 39.0, 36.5, 37.2], 'Triage_HR': [90, 120, 70, 80], 'Triage_RR': [16, 24, 14, 18],
+                         'Triage_SpO2': [97, 88, 99, 98], 'Triage_SBP': [130, 90, 120, 125], 'Triage_DBP': [80, 50, 70, 75],
+                         'Triage_acuity': ['3-Urgent', '1-Resuscitation', 'Unknown', '4-Semi-Urgent'],
+                         'CC': ['CHEST PAIN', 'SHORTNESS OF BREATH', 'ANKLE INJURY', 'COUGH'],
+                         'ED_dispo': ['Observation', 'ICU', 'Discharge', 'Inpatient'],
+                         'Arrival_time': ['2200-01-01T10:00:00Z', '2200-03-01T10:00:00Z', '2200-01-01T10:00:00Z', '2200-01-05T10:00:00Z']})
+
+
+def test_mcmed_labels_units_and_history():
+    from src import mcmed_cohort
+    pmh = pd.DataFrame({'MRN': [1, 1], 'Noted_date': ['2199-06-01', '2200-03-01'], 'CodeType': ['Dx10', 'Dx10'],
+                        'Code': ['I50.9', 'C78.7']})
+    kept, audit = mcmed_cohort.build(_mcmed_visits(), pmh)
+    assert kept.label.tolist() == [2, 1, 0, 2]                       # observation -> inpatient by default
+    assert abs(kept.temperature[0] - 98.6) < 0.01 and kept.acuity.isna()[2] and kept.acuity[1] == 1
+    assert kept.arrival_transport.tolist() == ['AMBULANCE', 'WALK IN', 'UNKNOWN', 'OTHER']
+    assert kept.n_ed_90d.tolist() == [0, 1, 0, 0] and kept.n_hosp_90d[1] == 1    # earlier observation stay counted
+    assert kept.cci_chf[1] == 1 and kept.cci_metastatic[1] == 0     # same-day problem-list entry not used
+    assert (kept.pain_status == 'missing').all()
+    assert mcmed_cohort.build(_mcmed_visits(), observation='exclude')[0].label.tolist() == [1, 0, 2]
+
+
+def test_external_validation_drops_fields_defined_differently_across_sites():
+    from src.mimic_multimodal import feature_columns
+    num, cat = feature_columns(external=True)
+    assert 'pain' not in num and 'pain_status' not in cat and not any(c.startswith(('n_', 'cci_')) for c in num)
+    assert {'acuity', 'arrival_transport'} <= set(cat) and 'heartrate' in num

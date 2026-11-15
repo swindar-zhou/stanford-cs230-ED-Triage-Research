@@ -1,5 +1,6 @@
 {
   "data": "demo",
+  "external": null,
   "split_scheme": "benchmark",
   "arms": [
     "acuity_only",
@@ -16,15 +17,64 @@
   ],
   "smoke": true,
   "split_scored": "validation",
+  "features": {
+    "numeric": [
+      "age",
+      "temperature",
+      "heartrate",
+      "resprate",
+      "o2sat",
+      "sbp",
+      "dbp",
+      "pain",
+      "n_ed_30d",
+      "n_ed_90d",
+      "n_ed_365d",
+      "n_hosp_30d",
+      "n_hosp_90d",
+      "n_hosp_365d",
+      "n_icu_30d",
+      "n_icu_90d",
+      "n_icu_365d",
+      "cci_mi",
+      "cci_chf",
+      "cci_pvd",
+      "cci_cerebrovascular",
+      "cci_dementia",
+      "cci_chronic_pulmonary",
+      "cci_rheumatic",
+      "cci_peptic_ulcer",
+      "cci_mild_liver",
+      "cci_diabetes",
+      "cci_diabetes_complicated",
+      "cci_hemiplegia",
+      "cci_renal",
+      "cci_malignancy",
+      "cci_severe_liver",
+      "cci_metastatic",
+      "cci_hiv",
+      "cci_score",
+      "n_hosp_5y_discharged"
+    ],
+    "categorical": [
+      "gender",
+      "arrival_transport",
+      "acuity",
+      "arrival_hour_block",
+      "pain_status"
+    ]
+  },
   "n": {
     "train": 150,
-    "validation": 21
+    "validation": 21,
+    "internal_validation": 21
   },
-  "alerts_at_budget": 1,
   "classes_scored": {
-    "community_discharge": 5,
-    "critical_care": 8,
-    "other_inpatient": 8,
-    "hospital_transfer": 0
+    "internal": {
+      "community_discharge": 5,
+      "critical_care": 8,
+      "other_inpatient": 8,
+      "hospital_transfer": 0
+    }
   }
 }
