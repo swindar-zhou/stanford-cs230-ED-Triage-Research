@@ -1,0 +1,24 @@
+{
+  "data": "demo",
+  "split_scheme": "benchmark",
+  "arms": [
+    "acuity_only",
+    "xgb_keywords"
+  ],
+  "seeds": [
+    230
+  ],
+  "smoke": true,
+  "split_scored": "validation",
+  "n": {
+    "train": 150,
+    "validation": 21
+  },
+  "alerts_at_budget": 1,
+  "classes_scored": {
+    "community_discharge": 5,
+    "critical_care": 8,
+    "other_inpatient": 8,
+    "hospital_transfer": 0
+  }
+}

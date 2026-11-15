@@ -1,0 +1,155 @@
+{
+  "raw_stays": 222,
+  "included": 214,
+  "patients": 63,
+  "excluded": {
+    "excluded_disposition:OTHER": 2,
+    "excluded_disposition:LEFT AGAINST MEDICAL ADVICE": 2,
+    "excluded_disposition:LEFT WITHOUT BEING SEEN": 2,
+    "excluded_disposition:ELOPED": 1,
+    "admitted_without_inpatient_unit": 1
+  },
+  "classes": {
+    "community_discharge": 60,
+    "critical_care": 52,
+    "other_inpatient": 97,
+    "hospital_transfer": 5
+  },
+  "classes_by_split": {
+    "train": {
+      "community_discharge": 51,
+      "critical_care": 44,
+      "other_inpatient": 97,
+      "hospital_transfer": 3
+    },
+    "validation": {
+      "community_discharge": 2,
+      "critical_care": 5,
+      "other_inpatient": 0,
+      "hospital_transfer": 0
+    },
+    "test": {
+      "community_discharge": 7,
+      "critical_care": 3,
+      "other_inpatient": 0,
+      "hospital_transfer": 2
+    }
+  },
+  "first_units": {
+    "Medicine": 25,
+    "Transplant": 13,
+    "Medical Intensive Care Unit (MICU)": 12,
+    "Med/Surg": 12,
+    "Medical/Surgical Intensive Care Unit (MICU/SICU)": 11,
+    "Surgical Intensive Care Unit (SICU)": 11,
+    "Medicine/Cardiology": 9,
+    "Hematology/Oncology": 8,
+    "PACU": 7,
+    "Hematology/Oncology Intermediate": 7,
+    "Coronary Care Unit (CCU)": 6,
+    "Trauma SICU (TSICU)": 6,
+    "Med/Surg/Trauma": 5,
+    "Vascular": 4,
+    "Cardiac Vascular Intensive Care Unit (CVICU)": 4,
+    "Med/Surg/GYN": 3,
+    "Neuro Surgical Intensive Care Unit (Neuro SICU)": 2,
+    "Cardiac Surgery": 2,
+    "Neurology": 1,
+    "Cardiology Surgery Intermediate": 1
+  },
+  "critical_vs_icu24_agreement": 0.9194630872483222,
+  "hadm_id_without_admission": {
+    "by_disposition": {
+      "community_discharge / EU OBSERVATION": 15,
+      "community_discharge / EW EMER.": 1,
+      "community_discharge / OBSERVATION ADMIT": 1,
+      "hospital_transfer / EU OBSERVATION": 3
+    },
+    "share_of_bench_hospitalised": 0.11834319526627218
+  },
+  "label_vs_bench_critical": {
+    "community_discharge": {
+      "False": 59,
+      "True": 1
+    },
+    "critical_care": {
+      "False": 1,
+      "True": 51
+    },
+    "hospital_transfer": {
+      "False": 5,
+      "True": 0
+    },
+    "other_inpatient": {
+      "False": 90,
+      "True": 7
+    }
+  },
+  "informative_missingness": {
+    "any_vital_missing": {
+      "community_discharge": 0.067,
+      "critical_care": 0.327,
+      "hospital_transfer": 0.2,
+      "other_inpatient": 0.062
+    },
+    "acuity_missing": {
+      "community_discharge": 0.033,
+      "critical_care": 0.154,
+      "hospital_transfer": 0.0,
+      "other_inpatient": 0.031
+    },
+    "pain_status": {
+      "missing": {
+        "community_discharge": 3,
+        "critical_care": 10,
+        "hospital_transfer": 0,
+        "other_inpatient": 6
+      },
+      "not_reportable": {
+        "community_discharge": 1,
+        "critical_care": 8,
+        "hospital_transfer": 0,
+        "other_inpatient": 3
+      },
+      "numeric": {
+        "community_discharge": 55,
+        "critical_care": 29,
+        "hospital_transfer": 5,
+        "other_inpatient": 87
+      },
+      "out_of_range": {
+        "community_discharge": 1,
+        "critical_care": 5,
+        "hospital_transfer": 0,
+        "other_inpatient": 1
+      }
+    }
+  },
+  "missing_fraction": {
+    "age": 0.0,
+    "temperature": 0.117,
+    "heartrate": 0.103,
+    "resprate": 0.098,
+    "o2sat": 0.103,
+    "sbp": 0.098,
+    "dbp": 0.103,
+    "pain": 0.178,
+    "n_ed_30d": 0.0,
+    "n_ed_90d": 0.0,
+    "n_ed_365d": 0.0,
+    "n_hosp_30d": 0.0,
+    "n_hosp_90d": 0.0,
+    "n_hosp_365d": 0.0,
+    "n_icu_30d": 0.0,
+    "n_icu_90d": 0.0,
+    "n_icu_365d": 0.0,
+    "gender": 0.0,
+    "arrival_transport": 0.0,
+    "acuity": 0.061,
+    "arrival_hour_block": 0.0,
+    "pain_status": 0.0
+  },
+  "keyword_coverage": 0.2803738317757009,
+  "empty_chief_complaint": 0.0,
+  "unique_chief_complaints": 176
+}

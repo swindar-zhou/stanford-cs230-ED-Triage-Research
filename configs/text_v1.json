@@ -1,0 +1,36 @@
+{
+  "train_year": 2020,
+  "validation_year": 2021,
+  "test_policy": "2022 not read or evaluated",
+  "question": "Do frozen ClinicalBERT vectors of the official NHAMCS reason-for-visit text improve on learned code embeddings?",
+  "text_source": "Stata value labels RFVF of the 2020 and 2021 public files (code book only, no outcomes)",
+  "encoders": {"clinicalbert": "emilyalsentzer/Bio_ClinicalBERT", "bert": "bert-base-uncased"},
+  "pooling": "mean of last-layer token vectors, frozen",
+  "emb_dim": 16,
+  "seeds": [230, 231, 232, 233, 234],
+  "models": [
+    {"name": "no_reasons", "kind": "hier", "no_reasons": true},
+    {"name": "hier_emb", "kind": "hier"},
+    {"name": "bert_text", "kind": "text", "encoder": "bert", "mode": "text"},
+    {"name": "clinicalbert_text", "kind": "text", "encoder": "clinicalbert", "mode": "text"},
+    {"name": "clinicalbert_text+hier", "kind": "text", "encoder": "clinicalbert", "mode": "text+hier"},
+    {"name": "xgb_multihot", "kind": "xgb", "reasons": "multihot"},
+    {"name": "xgb_clinicalbert", "kind": "xgb", "reasons": "clinicalbert", "pca_dims": 32},
+    {"name": "xgb_multihot+clinicalbert", "kind": "xgb", "reasons": "multihot+clinicalbert", "pca_dims": 32}
+  ],
+  "comparisons": [
+    ["hier_emb", "no_reasons"],
+    ["clinicalbert_text", "hier_emb"],
+    ["clinicalbert_text+hier", "hier_emb"],
+    ["clinicalbert_text", "bert_text"],
+    ["xgb_clinicalbert", "xgb_multihot"],
+    ["xgb_multihot+clinicalbert", "xgb_multihot"],
+    ["clinicalbert_text+hier", "xgb_multihot"]
+  ],
+  "rare_code_max_train_count": 10,
+  "budget": 0.05,
+  "bootstrap_replicates": 500,
+  "bootstrap_seed": 2021,
+  "bootstrap_metrics": ["auprc", "recall_at_budget"],
+  "neighbour_probe_codes": [10501, 14150, 11100, 58201, 15451, 59050, 12100]
+}
