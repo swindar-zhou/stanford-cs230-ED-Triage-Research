@@ -73,3 +73,32 @@ def test_prior_counts_use_only_events_before_arrival():
 def test_pain_status_keeps_non_reportable_signal():
     s = mimic_cohort.pain_status(pd.Series(['7', 'unable', None, '13', 'UA']))
     assert s.tolist() == ['numeric', 'not_reportable', 'missing', 'out_of_range', 'not_reportable']
+
+
+def test_charlson_codes_map_icd9_and_icd10():
+    from src import comorbidity
+    f = comorbidity.flag_codes(['4280', 'I509', 'E119', 'E1122', '1970', 'C787', 'K7030', 'V420', '2500'],
+                               [9, 10, 10, 10, 9, 10, 10, 9, 10])
+    assert f.chf.tolist()[:2] == [True, True]
+    assert f.diabetes[2] and f.diabetes_complicated[3] and not f.diabetes[3]
+    assert f.metastatic[4] and f.metastatic[5] and f.mild_liver[6] and f.renal[7]
+    assert not f.iloc[8].any()                       # ICD-9 code '2500' read as ICD-10 matches nothing
+
+
+def test_prior_comorbidity_uses_only_admissions_discharged_before_arrival():
+    from src import comorbidity
+    adm = pd.DataFrame({'subject_id': [1, 1, 1], 'hadm_id': [10, 11, 12],
+                        'dischtime': ['2140-01-01 00:00', '2150-01-01 09:00', '2150-01-02 00:00']})
+    dx = pd.DataFrame({'hadm_id': [10, 11, 11, 12], 'icd_code': ['4280', 'I509', 'C787', 'B20'],
+                       'icd_version': [9, 10, 10, 10]})
+    out = comorbidity.prior_comorbidity(np.array([1, 2]), ['2150-01-01 10:00', '2150-01-01 00:00'], adm, dx)
+    # hadm 10 is > 5 years old, hadm 12 is discharged after arrival: only hadm 11 counts
+    assert out.loc[0, 'cci_chf'] == 1 and out.loc[0, 'cci_metastatic'] == 1 and out.loc[0, 'cci_hiv'] == 0
+    assert out.loc[0, 'cci_score'] == 7 and out.loc[0, 'n_hosp_5y_discharged'] == 1
+    assert out.loc[1].sum() == 0
+
+
+def test_temporal_split_uses_anchor_year_group():
+    yr = mimic_cohort.approx_year([2150, 2152], [2150, 2150], ['2014 - 2016', '2014 - 2016'])
+    assert yr.tolist() == [2015, 2017]
+    assert mimic_cohort.temporal_split([2015, 2017, 2018]).tolist() == ['train', 'validation', 'test']

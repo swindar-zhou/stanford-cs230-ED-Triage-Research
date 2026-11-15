@@ -56,12 +56,26 @@ they show that an issue exists, not how large it is in the full data.
 8. **Report ESI alone.** The benchmark shows nurse triage (ESI) alone reaches AUROC 0.80 for critical
    outcome. Added an `acuity_only` arm so every model is compared with what the triage nurse already provides.
 
+## Added after the first review
+
+- **Charlson comorbidities** (`src/comorbidity.py`): 17 Quan (2005) categories from ICD-9-CM and ICD-10
+  codes, the weighted index with the usual hierarchy, and the number of admissions in the look-back.
+  Only admissions **discharged before** the ED arrival within 5 years are used (the benchmark's rule);
+  implemented from the published code lists, not from the benchmark's GPL code. Unit-tested for both
+  code systems and for the timing rule. Elixhauser is not implemented; Charlson covers the conditions
+  most tied to acute deterioration and keeps the feature count small.
+- **Temporal split** (`--split temporal`): MIMIC shifts each patient's dates, but `anchor_year_group`
+  gives the real 3-year window of `anchor_year`, so the stay's real year is known to about +-1 year.
+  Default cuts: train <= 2016, validation 2017, test 2018-2019. This mirrors Nguyen et al. (JAMIA 2021,
+  Stanford: train 2015-17, validate 2018, test 2019). Returning patients can appear in later splits,
+  as in deployment; report the test metrics on all stays and on patients unseen in training.
+
 ## Still to do when full access arrives
 
-- Comorbidity indices (Charlson / Elixhauser) from `hosp.diagnoses_icd` of admissions **discharged
-  before** the ED arrival (the benchmark uses the same rule). The benchmark code is GPL-3.0; implement
-  from Quan et al. (2005) mappings rather than copying it.
-- Report both splits and both label definitions in one table so differences from published numbers
-  are explained rather than hidden.
+- Report patient, temporal and benchmark splits and both label definitions in one table, so
+  differences from published numbers are explained rather than hidden.
 - Check the size of the `hadm_id` / observation discrepancy in the full data (`hadm_id_without_admission`
   in the audit JSON).
+- Optional sensitivity label: organ support or death within 24-48 h (vasopressor, invasive ventilation,
+  CRRT from `icu.inputevents` / `icu.procedureevents`), which depends less on ICU bed availability than
+  the first-unit label.

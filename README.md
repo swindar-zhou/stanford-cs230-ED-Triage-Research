@@ -140,8 +140,8 @@ Read the [text results](reports/text_results.md). Reproduce with `python -m src.
 ## MIMIC-IV-ED (pipeline ready)
 
 The open [MIMIC-IV-ED demo](https://physionet.org/content/mimic-iv-ed-demo/2.2/) plus the
-[MIMIC-IV demo](https://physionet.org/content/mimic-iv-demo/2.2/) (`hosp/patients`, `hosp/transfers`,
-`icu/icustays`) under `data/mimic_demo/` exercise the full code path:
+[MIMIC-IV demo](https://physionet.org/content/mimic-iv-demo/2.2/) (`hosp/patients`, `hosp/admissions`,
+`hosp/transfers`, `hosp/diagnoses_icd`, `icu/icustays`) under `data/mimic_demo/` exercise the full code path:
 
 ```sh
 python -m src.mimic_cohort                                   # demo cohort + audit
@@ -153,11 +153,15 @@ With credentialed access (MIMIC-IV-ED 2.2 and MIMIC-IV hosp/icu both need a sign
 ```sh
 python -m src.mimic_cohort --ed PATH/mimic-iv-ed/2.2/ed --hosp PATH/mimic-iv/3.1 --name full
 python -m src.mimic_multimodal --data full                   # frozen-text arms, 5 seeds, validation only
+python -m src.mimic_multimodal --data full --split temporal   # train <=2016, select 2017, test 2018-19
 python -m src.mimic_multimodal --data full --arms fusion_finetune --device cuda
 ```
 
 Label mapping, leakage exclusions and the patient-level split are documented in `src/mimic_cohort.py`.
 Differences from the Xie et al. (2022) MIMIC-IV-ED benchmark, and what we adopted from it (prior
-utilisation, keyword and acuity-only baselines, a benchmark-split option), are in
+utilisation, Charlson comorbidities, keyword and acuity-only baselines, temporal and benchmark-split options), are in
 [benchmark alignment](reports/mimic_benchmark_alignment.md).
 The test split is scored only with `--evaluate-test`. Demo numbers are not results.
+
+Preparation notes for the Stanford EM conversation (related work by C. Rose and colleagues, how
+this project relates, questions, data-access options): [meeting prep](reports/meeting_prep_christian_rose.md).

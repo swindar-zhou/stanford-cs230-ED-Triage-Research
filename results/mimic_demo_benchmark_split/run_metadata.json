@@ -3,7 +3,13 @@
   "split_scheme": "benchmark",
   "arms": [
     "acuity_only",
-    "xgb_keywords"
+    "xgb_tabular",
+    "xgb_keywords",
+    "xgb_text",
+    "tabular",
+    "text",
+    "fusion",
+    "fusion_bert"
   ],
   "seeds": [
     230

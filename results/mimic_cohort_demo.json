@@ -35,6 +35,70 @@
       "hospital_transfer": 2
     }
   },
+  "classes_by_temporal_split": {
+    "train": {
+      "community_discharge": 36,
+      "critical_care": 41,
+      "other_inpatient": 64,
+      "hospital_transfer": 2
+    },
+    "validation": {
+      "community_discharge": 5,
+      "critical_care": 7,
+      "other_inpatient": 10,
+      "hospital_transfer": 1
+    },
+    "test": {
+      "community_discharge": 19,
+      "critical_care": 4,
+      "other_inpatient": 23,
+      "hospital_transfer": 2
+    }
+  },
+  "temporal_cuts": [
+    2016,
+    2017
+  ],
+  "stays_by_approx_year": {
+    "2012": 23,
+    "2013": 14,
+    "2014": 14,
+    "2015": 62,
+    "2016": 30,
+    "2017": 23,
+    "2018": 21,
+    "2019": 18,
+    "2020": 7,
+    "2021": 2
+  },
+  "comorbidity": {
+    "any_prior_admission_5y": 0.7710280373831776,
+    "mean_cci_by_class": {
+      "community_discharge": 4.4,
+      "critical_care": 1.38,
+      "hospital_transfer": 5.4,
+      "other_inpatient": 4.37
+    },
+    "prevalence": {
+      "cci_mi": 0.224,
+      "cci_chf": 0.318,
+      "cci_pvd": 0.121,
+      "cci_cerebrovascular": 0.126,
+      "cci_dementia": 0.089,
+      "cci_chronic_pulmonary": 0.341,
+      "cci_rheumatic": 0.042,
+      "cci_peptic_ulcer": 0.056,
+      "cci_mild_liver": 0.178,
+      "cci_diabetes": 0.416,
+      "cci_diabetes_complicated": 0.196,
+      "cci_hemiplegia": 0.093,
+      "cci_renal": 0.304,
+      "cci_malignancy": 0.196,
+      "cci_severe_liver": 0.107,
+      "cci_metastatic": 0.005,
+      "cci_hiv": 0.019
+    }
+  },
   "first_units": {
     "Medicine": 25,
     "Transplant": 13,
@@ -143,6 +207,25 @@
     "n_icu_30d": 0.0,
     "n_icu_90d": 0.0,
     "n_icu_365d": 0.0,
+    "cci_mi": 0.0,
+    "cci_chf": 0.0,
+    "cci_pvd": 0.0,
+    "cci_cerebrovascular": 0.0,
+    "cci_dementia": 0.0,
+    "cci_chronic_pulmonary": 0.0,
+    "cci_rheumatic": 0.0,
+    "cci_peptic_ulcer": 0.0,
+    "cci_mild_liver": 0.0,
+    "cci_diabetes": 0.0,
+    "cci_diabetes_complicated": 0.0,
+    "cci_hemiplegia": 0.0,
+    "cci_renal": 0.0,
+    "cci_malignancy": 0.0,
+    "cci_severe_liver": 0.0,
+    "cci_metastatic": 0.0,
+    "cci_hiv": 0.0,
+    "cci_score": 0.0,
+    "n_hosp_5y_discharged": 0.0,
     "gender": 0.0,
     "arrival_transport": 0.0,
     "acuity": 0.061,

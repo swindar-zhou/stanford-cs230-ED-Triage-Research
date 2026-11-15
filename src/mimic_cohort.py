@@ -21,7 +21,11 @@ get one. The Xie et al. (2022) benchmark defines hospitalization as hadm_id pres
 those as hospitalised; its outcomes are exported as bench_* columns for comparison only.
 
 Leakage guard: features come only from what exists at triage - edstays arrival fields, the triage
-table, age, and counts of ED visits / admissions / ICU stays that *started before* this ED arrival.
+table, age, counts of ED visits / admissions / ICU stays that *started before* this ED arrival, and
+Charlson comorbidities coded on admissions *discharged before* it (src/comorbidity.py).
+
+Splits: `split` is patient-level (primary); `temporal_split` is by approximate real calendar year
+(train <= 2016, validation 2017, test >= 2018 by default) for temporal validation.
 Excluded by design: race (also excluded in NHAMCS), disposition, ED out-time / length of stay,
 hadm_id, ed.diagnosis, ed.medrecon, ed.pyxis and ed.vitalsign (recorded after triage).
 """
@@ -29,6 +33,7 @@ import argparse, json, re, zlib
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from . import comorbidity
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO = ROOT / 'data' / 'mimic_demo'
@@ -40,7 +45,8 @@ VITALS = {'temperature': (90, 110), 'heartrate': (20, 250), 'resprate': (4, 60),
           'sbp': (40, 300), 'dbp': (20, 200), 'pain': (0, 10)}
 HISTORY_WINDOWS = (30, 90, 365)
 HISTORY = [f'n_{kind}_{d}d' for kind in ('ed', 'hosp', 'icu') for d in HISTORY_WINDOWS]
-NUMERIC = ['age'] + list(VITALS) + HISTORY
+COMORBIDITY = comorbidity.FEATURES
+NUMERIC = ['age'] + list(VITALS) + HISTORY + COMORBIDITY
 CATEGORICAL = ['gender', 'arrival_transport', 'acuity', 'arrival_hour_block', 'pain_status']
 TEXT = 'chiefcomplaint'
 # The ten keyword flags of the Xie et al. benchmark (regex on the chief complaint), kept as a baseline.
@@ -125,12 +131,33 @@ def subject_split(subject_id, fractions=(0.8, 0.1)):
     return 'train' if u < fractions[0] else 'validation' if u < sum(fractions) else 'test'
 
 
-def build(ed_dir, hosp_dir, icu_dir):
+TEMPORAL_CUTS = (2016, 2017)          # train <= 2016, validation 2017, test >= 2018 (MIMIC-IV-ED spans 2011-2019)
+
+
+def approx_year(stay_year, anchor_year, anchor_year_group):
+    """Real calendar year of a stay, to +-1 year.
+
+    MIMIC shifts each patient's dates by a constant; anchor_year (shifted) falls in the real 3-year
+    anchor_year_group ('2014 - 2016'). The middle year of that group plus the shifted offset from
+    anchor_year gives the real year with at most one year of error."""
+    start = pd.to_numeric(pd.Series(anchor_year_group).astype(str).str[:4], errors='coerce').to_numpy()
+    return start + 1 + (np.asarray(stay_year) - np.asarray(anchor_year))
+
+
+def temporal_split(year, cuts=TEMPORAL_CUTS):
+    """Stay-level split by approximate calendar year. A returning patient can appear in a later split,
+    as in prospective deployment; prior-visit information enters only through triage-time features."""
+    year = np.asarray(year)
+    return np.where(year <= cuts[0], 'train', np.where(year <= cuts[1], 'validation', 'test'))
+
+
+def build(ed_dir, hosp_dir, icu_dir, temporal_cuts=TEMPORAL_CUTS):
     stays = read(ed_dir, 'edstays'); triage = read(ed_dir, 'triage')
     patients = read(hosp_dir, 'patients'); admissions = read(hosp_dir, 'admissions')
     transfers = read(hosp_dir, 'transfers'); icustays = read(icu_dir, 'icustays')
+    diagnoses = read(hosp_dir, 'diagnoses_icd')
     df = stays.merge(triage.drop(columns='subject_id'), on='stay_id', how='left', validate='one_to_one')
-    df = df.merge(patients[['subject_id', 'anchor_age', 'anchor_year']], on='subject_id', how='left')
+    df = df.merge(patients[['subject_id', 'anchor_age', 'anchor_year', 'anchor_year_group']], on='subject_id', how='left')
     df = df.merge(admissions[['hadm_id', 'admission_type', 'hospital_expire_flag']], on='hadm_id', how='left')
     intime = pd.to_datetime(df.intime)
     labels = label_stays(df, transfers, icustays)
@@ -152,7 +179,9 @@ def build(ed_dir, hosp_dir, icu_dir):
                          'icu': (icustays.subject_id, icustays.intime)}.items():
         for d, v in prior_counts(df.subject_id.to_numpy(), df.intime, s, t).items():
             x[f'n_{kind}_{d}d'] = v
-    x = pd.concat([x, labels], axis=1)
+    # Charlson comorbidities from admissions discharged before this arrival (5-year look-back).
+    cci = comorbidity.prior_comorbidity(df.subject_id.to_numpy(), df.intime, admissions, diagnoses)
+    x = pd.concat([x, cci.set_index(x.index), labels], axis=1)
     # Benchmark-comparable outcomes (Xie et al. 2022), for side-by-side reporting only.
     x['bench_hospitalization'] = df.hadm_id.notna().to_numpy()
     x['bench_critical'] = (x.bench_icu_12h | (df.hospital_expire_flag == 1)).to_numpy()
@@ -160,6 +189,8 @@ def build(ed_dir, hosp_dir, icu_dir):
     adult = x.age >= 18
     x.loc[~adult & (x.label >= 0), ['label', 'exclusion']] = [-1, 'under18_or_unknown_age']
     x['split'] = x.subject_id.map(subject_split)
+    x['approx_year'] = approx_year(intime.dt.year, df.anchor_year, df.anchor_year_group)
+    x['temporal_split'] = temporal_split(x.approx_year, temporal_cuts)
     assert not FORBIDDEN & set(x.columns), 'post-triage or excluded column leaked into features'
     kept = x[x.label >= 0].reset_index(drop=True)
     audit = {'raw_stays': len(x), 'included': len(kept), 'patients': int(kept.subject_id.nunique()),
@@ -167,6 +198,14 @@ def build(ed_dir, hosp_dir, icu_dir):
              'classes': {n: int((kept.label == i).sum()) for i, n in enumerate(CLASSES)},
              'classes_by_split': {s: {n: int(((kept.split == s) & (kept.label == i)).sum()) for i, n in enumerate(CLASSES)}
                                   for s in ('train', 'validation', 'test')},
+             'classes_by_temporal_split': {s: {n: int(((kept.temporal_split == s) & (kept.label == i)).sum())
+                                               for i, n in enumerate(CLASSES)} for s in ('train', 'validation', 'test')},
+             'temporal_cuts': list(temporal_cuts),
+             'stays_by_approx_year': kept.approx_year.value_counts().sort_index().astype(int).to_dict(),
+             'comorbidity': {'any_prior_admission_5y': float((kept.n_hosp_5y_discharged > 0).mean()),
+                             'mean_cci_by_class': kept.cci_score.groupby(kept.label.map(dict(enumerate(CLASSES))))
+                                 .mean().round(2).to_dict(),
+                             'prevalence': kept[[f'cci_{c}' for c in comorbidity.CATEGORIES]].mean().round(3).to_dict()},
              'first_units': kept.first_unit.value_counts().head(25).to_dict(),
              'critical_vs_icu24_agreement': float(((kept.label == 1) == kept.icu_within_24h)[kept.label.isin([1, 2])].mean())
              if kept.label.isin([1, 2]).any() else None,
@@ -195,14 +234,17 @@ def main():
     ap.add_argument('--ed', default=DEMO / 'mimic-iv-ed-demo/2.2/ed', type=Path, help='directory with edstays/triage')
     ap.add_argument('--hosp', default=DEMO / 'mimic-iv-demo/2.2', type=Path, help='MIMIC-IV root with hosp/ and icu/')
     ap.add_argument('--name', default='demo')
+    ap.add_argument('--temporal-cuts', nargs=2, type=int, default=list(TEMPORAL_CUTS),
+                    help='last train year, last validation year (approximate real years)')
     a = ap.parse_args()
-    kept, audit = build(a.ed, a.hosp / 'hosp', a.hosp / 'icu')
+    kept, audit = build(a.ed, a.hosp / 'hosp', a.hosp / 'icu', tuple(a.temporal_cuts))
     out = ROOT / 'data' / 'mimic_processed'; out.mkdir(parents=True, exist_ok=True)
     kept.to_csv(out / f'{a.name}.csv', index=False)
     (ROOT / 'results').mkdir(exist_ok=True)
     (ROOT / 'results' / f'mimic_cohort_{a.name}.json').write_text(json.dumps(audit, indent=2, default=str))
     print(json.dumps({k: audit[k] for k in ('raw_stays', 'included', 'classes', 'excluded', 'hadm_id_without_admission',
-                                            'informative_missingness', 'keyword_coverage')}, indent=2, default=str))
+                                            'informative_missingness', 'keyword_coverage',
+                                            'classes_by_temporal_split', 'comorbidity')}, indent=2, default=str))
 
 
 if __name__ == '__main__':

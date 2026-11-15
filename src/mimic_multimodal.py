@@ -6,7 +6,7 @@
 
 Arms (identical tabular preprocessing, seeds, early stopping and metrics):
   acuity_only       logistic regression on triage acuity (ESI) alone - the nurse-triage reference
-  xgb_tabular       XGBoost on triage vitals, pain status, acuity, age, sex, arrival, prior utilisation
+  xgb_tabular       XGBoost on triage vitals, pain status, acuity, age, sex, arrival, prior utilisation, Charlson
   xgb_keywords      + the 10 chief-complaint keyword flags of the Xie et al. (2022) benchmark
   xgb_text          + 32 PCA dims of frozen ClinicalBERT complaint vectors
   tabular           MLP on the tabular block only
@@ -18,6 +18,8 @@ The test split is never scored unless --evaluate-test is passed; select everythi
 --split benchmark reproduces the benchmark's visit-level random 80/20 split (seed 10; 1/8 of train held out
 for validation). It lets one patient appear in train and test, so the default patient-level split is
 the primary analysis and the benchmark split is for comparison with published numbers only.
+--split temporal trains on stays up to 2016, selects on 2017 and tests on 2018-2019 (approximate real years
+from anchor_year_group; cuts set in src.mimic_cohort --temporal-cuts).
 """
 import argparse, copy, json
 from pathlib import Path
@@ -136,7 +138,7 @@ def main():
     ap.add_argument('--seeds', nargs='+', type=int, default=[230, 231, 232, 233, 234])
     ap.add_argument('--budget', type=float, default=0.05)
     ap.add_argument('--device', default=text_encoder.device())
-    ap.add_argument('--split', default='patient', choices=['patient', 'benchmark'])
+    ap.add_argument('--split', default='patient', choices=['patient', 'temporal', 'benchmark'])
     ap.add_argument('--smoke', action='store_true', help='few epochs, one seed: checks the code path only')
     ap.add_argument('--evaluate-test', action='store_true', help='score the locked test split (do once, at the end)')
     a = ap.parse_args()
@@ -151,6 +153,8 @@ def main():
         rest = df.index.difference(test_idx)
         val_idx = df.loc[rest].sample(frac=0.125, random_state=10).index
         df['split'] = 'train'; df.loc[val_idx, 'split'] = 'validation'; df.loc[test_idx, 'split'] = 'test'
+    elif a.split == 'temporal':
+        df['split'] = df.temporal_split
     tr, va, ev = (df[df.split == s].reset_index(drop=True) for s in ('train', 'validation', eval_split))
     y, yv, ye = (d.label.to_numpy(int) for d in (tr, va, ev))
     prep = tabular_preprocessor()
@@ -163,7 +167,7 @@ def main():
             text_cache[encoder] = tuple(complaint_vectors(d[TEXT], encoder) for d in (tr, va, ev))
         return text_cache[encoder]
 
-    out_dir = ROOT / 'results' / (f'mimic_{a.data}' + ('_benchmark_split' if a.split == 'benchmark' else '')); out_dir.mkdir(parents=True, exist_ok=True)
+    out_dir = ROOT / 'results' / (f'mimic_{a.data}' + ('' if a.split == 'patient' else f'_{a.split}_split')); out_dir.mkdir(parents=True, exist_ok=True)
     k = max(1, int(round(a.budget * len(ye))))
     rows, histories = [], []
     for arm in a.arms:
@@ -203,8 +207,12 @@ def main():
                 histories += [{'arm': arm, 'seed': seed, **h} for h in hist]
                 p = predict(xe, te)
             probs.append(p / p.sum(1, keepdims=True))
-        rows += [{'arm': arm, 'split': eval_split, **r} for r in score(ye, probs, k)]
-        np.savez_compressed(ROOT / 'data' / 'mimic_processed' / f'{a.data}_{arm}_{eval_split}.npz', y=ye, p=np.stack(probs))
+        rows += [{'arm': arm, 'split': eval_split, 'subset': 'all', **r} for r in score(ye, probs, k)]
+        if a.split == 'temporal':                            # as Nguyen et al. 2021: also report patients unseen in training
+            new = ~ev.subject_id.isin(tr.subject_id).to_numpy()
+            rows += [{'arm': arm, 'split': eval_split, 'subset': 'unseen_patients', **r}
+                     for r in score(ye[new], [q[new] for q in probs], max(1, int(round(a.budget * new.sum()))))]
+        np.savez_compressed(ROOT / 'data' / 'mimic_processed' / f'{a.data}_{a.split}_{arm}_{eval_split}.npz', y=ye, p=np.stack(probs))
         print(f'{arm}: done ({len(a.seeds)} seeds)', flush=True)
     metrics = pd.DataFrame(rows)
     metrics.to_csv(out_dir / f'metrics_{eval_split}.csv', index=False)
@@ -213,7 +221,7 @@ def main():
             'n': {'train': len(tr), 'validation': len(va), eval_split: len(ye)}, 'alerts_at_budget': k,
             'classes_scored': {c: int((ye == i).sum()) for i, c in enumerate(CLASSES)}}
     (out_dir / 'run_metadata.json').write_text(json.dumps(meta, indent=2))
-    view = metrics[metrics.metric.isin(['auroc', 'recall_at_budget'])].pivot_table(index='arm', columns=['target', 'metric'], values='value')
+    view = metrics[metrics.metric.isin(['auroc', 'recall_at_budget']) & (metrics.subset == 'all')].pivot_table(index='arm', columns=['target', 'metric'], values='value')
     print(view.round(3).to_string())
     if a.data == 'demo':
         print('\nDemo has ~200 ICU-enriched stays: these numbers check the code path and are not results.')
