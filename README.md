@@ -125,3 +125,39 @@ cross-validation, hospital-cluster bootstrap, survey-weighted metrics, temperatu
 decision curves. The confirmatory test is locked in `configs/final_test_protocol.json` and has not
 been run. Reproduce with `python -m src.transfer_types`, `python -m src.rigor_eval` and
 `python -m src.figures_rigor`.
+
+## ClinicalBERT text representations (section 5)
+
+Train/validation only; 2022 not read. Each NHAMCS reason code's official label text (Stata value
+labels) is encoded by frozen ClinicalBERT and projected into the network in place of learned code
+embeddings. This improves the network on every target (AUPRC +0.015 critical care, +0.019 transfer,
++0.021 admission; critical recall @5% +2.8 points), with the largest gains on rarely seen complaints.
+General-domain BERT does equally well, so the gain comes from text-based sharing between related
+codes, not clinical pretraining. XGBoost with multi-hot codes remains best for transfer.
+Read the [text results](reports/text_results.md). Reproduce with `python -m src.text_eval` and
+`python -m src.figures_text` (needs `transformers`; first run downloads the two encoders).
+
+## MIMIC-IV-ED (pipeline ready)
+
+The open [MIMIC-IV-ED demo](https://physionet.org/content/mimic-iv-ed-demo/2.2/) plus the
+[MIMIC-IV demo](https://physionet.org/content/mimic-iv-demo/2.2/) (`hosp/patients`, `hosp/transfers`,
+`icu/icustays`) under `data/mimic_demo/` exercise the full code path:
+
+```sh
+python -m src.mimic_cohort                                   # demo cohort + audit
+python -m src.mimic_multimodal --data demo --smoke           # all arms, 1 seed, few epochs
+```
+
+With credentialed access (MIMIC-IV-ED 2.2 and MIMIC-IV hosp/icu both need a signed DUA):
+
+```sh
+python -m src.mimic_cohort --ed PATH/mimic-iv-ed/2.2/ed --hosp PATH/mimic-iv/3.1 --name full
+python -m src.mimic_multimodal --data full                   # frozen-text arms, 5 seeds, validation only
+python -m src.mimic_multimodal --data full --arms fusion_finetune --device cuda
+```
+
+Label mapping, leakage exclusions and the patient-level split are documented in `src/mimic_cohort.py`.
+Differences from the Xie et al. (2022) MIMIC-IV-ED benchmark, and what we adopted from it (prior
+utilisation, keyword and acuity-only baselines, a benchmark-split option), are in
+[benchmark alignment](reports/mimic_benchmark_alignment.md).
+The test split is scored only with `--evaluate-test`. Demo numbers are not results.

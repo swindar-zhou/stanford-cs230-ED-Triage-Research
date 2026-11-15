@@ -1,0 +1,160 @@
+{
+  "clinicalbert": [
+    {
+      "code": 10501,
+      "label": "Chest pain",
+      "neighbours": [
+        "Groin pain (0.82)",
+        "Heart pain (0.81)",
+        "Throat pain (0.72)",
+        "Rib pain (0.63)",
+        "Chest pain and related symptoms (0.61)"
+      ]
+    },
+    {
+      "code": 14150,
+      "label": "Shortness of breath",
+      "neighbours": [
+        "Chest discomfort, pressure, tightness (0.50)",
+        "Throat soreness (0.48)",
+        "Feeling cold (0.46)",
+        "Chest pain (0.46)",
+        "Pain or soreness of breast (0.46)"
+      ]
+    },
+    {
+      "code": 11100,
+      "label": "Depression",
+      "neighbours": [
+        "Marital problems (0.63)",
+        "Alcoholism (0.61)",
+        "Anger (0.60)",
+        "Elder abuse (0.60)",
+        "Drug dependence (0.58)"
+      ]
+    },
+    {
+      "code": 58201,
+      "label": "Overdose, intentional",
+      "neighbours": [
+        "Accidental poisoning (0.57)",
+        "Substance abuse, NOS (0.48)",
+        "Alcohol detoxification (0.48)",
+        "Adverse effect of alcohol (0.47)",
+        "Alcohol poisoning (0.47)"
+      ]
+    },
+    {
+      "code": 15451,
+      "label": "Abdominal pain, cramps, spasms, NOS",
+      "neighbours": [
+        "Upper abdominal pain, cramps, spasms (0.92)",
+        "Lower abdominal pain, cramps, spasms, (0.90)",
+        "Back cramps, contractures, spasms (0.81)",
+        "Low back cramps, contractures, spasms (0.81)",
+        "Neck cramps, contractures, spasms (0.80)"
+      ]
+    },
+    {
+      "code": 59050,
+      "label": "Adverse effect of medication",
+      "neighbours": [
+        "Adverse effect of drug abuse (0.75)",
+        "Adverse effect of alcohol (0.73)",
+        "Adverse effects of environment (0.70)",
+        "Adverse effects of secondhand smoke (0.49)",
+        "Adverse effects, other and unspecified (0.38)"
+      ]
+    },
+    {
+      "code": 12100,
+      "label": "Headache, pain in head",
+      "neighbours": [
+        "Burning sensation in the chest (0.57)",
+        "Weakness of neck (0.52)",
+        "Abnormal sensations of the eye (0.48)",
+        "Earache, pain (0.48)",
+        "Neck pain, ache, soreness, discomfort (0.48)"
+      ]
+    }
+  ],
+  "bert": [
+    {
+      "code": 10501,
+      "label": "Chest pain",
+      "neighbours": [
+        "Throat pain (0.75)",
+        "Eye pain (0.73)",
+        "Lung pain (0.70)",
+        "Heart pain (0.66)",
+        "Kidney pain (0.62)"
+      ]
+    },
+    {
+      "code": 14150,
+      "label": "Shortness of breath",
+      "neighbours": [
+        "Hoarseness, loss of voice (0.48)",
+        "Limitation of movement, stiffness of arm (0.42)",
+        "Limitation of movement, stiffness of leg (0.42)",
+        "Rapid breathing (hyperventilation) (0.41)",
+        "Incontinence of stool (0.38)"
+      ]
+    },
+    {
+      "code": 11100,
+      "label": "Depression",
+      "neighbours": [
+        "Alcoholism (0.86)",
+        "Vomiting (0.77)",
+        "Rape (0.77)",
+        "Asthma (0.76)",
+        "Chemotherapy (0.75)"
+      ]
+    },
+    {
+      "code": 58201,
+      "label": "Overdose, intentional",
+      "neighbours": [
+        "Transplant, rejection (0.48)",
+        "Accident, NOS (0.47)",
+        "Accidental poisoning (0.46)",
+        "Suicide attempt (0.46)",
+        "Substance abuse, NOS (0.45)"
+      ]
+    },
+    {
+      "code": 15451,
+      "label": "Abdominal pain, cramps, spasms, NOS",
+      "neighbours": [
+        "Upper abdominal pain, cramps, spasms (0.86)",
+        "Lower abdominal pain, cramps, spasms, (0.81)",
+        "Neck cramps, contractures, spasms (0.76)",
+        "Arm cramps, contractures, spasms (0.76)",
+        "Leg cramps, contractures, spasms (0.75)"
+      ]
+    },
+    {
+      "code": 59050,
+      "label": "Adverse effect of medication",
+      "neighbours": [
+        "Adverse effect of alcohol (0.86)",
+        "Adverse effect of drug abuse (0.75)",
+        "Adverse effects of secondhand smoke (0.59)",
+        "Adverse effects of environment (0.53)",
+        "Allergy medication (0.51)"
+      ]
+    },
+    {
+      "code": 12100,
+      "label": "Headache, pain in head",
+      "neighbours": [
+        "Neck pain, ache, soreness, discomfort (0.52)",
+        "Arm pain, ache, soreness, discomfort (0.50)",
+        "Elbow pain, ache, soreness, discomfort (0.50)",
+        "Wrist pain, ache, soreness, discomfort (0.50)",
+        "Leg pain, ache, soreness, discomfort (0.50)"
+      ]
+    }
+  ]
+}
