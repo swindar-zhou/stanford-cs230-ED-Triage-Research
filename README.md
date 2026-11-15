@@ -163,5 +163,21 @@ utilisation, Charlson comorbidities, keyword and acuity-only baselines, temporal
 [benchmark alignment](reports/mimic_benchmark_alignment.md).
 The test split is scored only with `--evaluate-test`. Demo numbers are not results.
 
+**MC-MED (Stanford ED, PhysioNet).** `src/mcmed_cohort.py` builds the same cohort format from MC-MED
+(`ED_dispo`: Discharge / ICU / Inpatient / Observation; no transfer class; Celsius temperatures; no pain
+score). Cross-site validation trains on one site and scores the other on shared core features:
+
+```sh
+python -m src.mcmed_cohort --root PATH/mc-med/1.0.1 --name mcmed        # --observation inpatient|discharge|exclude
+python -m src.mimic_multimodal --data full --external mcmed             # MIMIC-trained, scored on Stanford
+python -m src.mimic_multimodal --data mcmed --split temporal            # Stanford-only, MC-MED chrono split
+```
+
+**Figures relating this work to published studies** (`python -m src.figures_publication`): recall at
+alert budget vs triage level alone, acuity-only vs model AUROC across studies, prediction-time timeline,
+missingness by destination, and dataset coverage, all in `reports/figures/pub_*.png`.
+
+![Recall at alert budget](reports/figures/pub_alert_budget_recall.png)
+
 Preparation notes for the Stanford EM conversation (related work by C. Rose and colleagues, how
 this project relates, questions, data-access options): [meeting prep](reports/meeting_prep_christian_rose.md).

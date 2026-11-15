@@ -1,0 +1,16 @@
+{
+  "recall_at_5pct": {
+    "critical_care | XGBoost + ClinicalBERT": 0.4105,
+    "critical_care | Net + ClinicalBERT": 0.3783,
+    "critical_care | Net + code embeddings": 0.3502,
+    "critical_care | Triage level alone": 0.2116,
+    "hospital_transfer | XGBoost + ClinicalBERT": 0.3155,
+    "hospital_transfer | Net + ClinicalBERT": 0.2709,
+    "hospital_transfer | Net + code embeddings": 0.2557,
+    "hospital_transfer | Triage level alone": 0.1004
+  },
+  "critical_care_auroc": {
+    "tri": 0.736,
+    "model": 0.8754
+  }
+}
