@@ -13,3 +13,5 @@ data/
 *.fdb_latexmk
 *.fls
 results/mcmed_export.tar.gz
+results/mimic_external_export.tar.gz
+results/mcmed_export/
