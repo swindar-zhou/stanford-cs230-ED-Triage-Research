@@ -15,7 +15,11 @@ DEST="${MIMIC_ROOT:-$HOME/data/mimic}"
 fetch() {  # fetch <physionet path, e.g. mimic-iv-ed/2.2> <regex of wanted files>
   local base="https://physionet.org/files/$1/" dir="$DEST/$1"
   mkdir -p "$dir"; cd "$dir"
-  [ -s SHA256SUMS.txt ] || wget -q -c --user "$USER_NAME" --ask-password "${base}SHA256SUMS.txt"
+  if [ ! -s SHA256SUMS.txt ]; then
+    echo "Fetching the $1 checksum list..."
+    wget -nv -c --user "$USER_NAME" --ask-password "${base}SHA256SUMS.txt" || {
+      echo "Download failed. 401 = wrong username or password; 403 = this dataset's DUA is not signed yet: https://physionet.org/content/$1/" >&2; exit 1; }
+  fi
   P="$2" awk '$2 ~ ENVIRON["P"]' SHA256SUMS.txt > selected.sha256 || true
   [ -s selected.sha256 ] || { echo "No matching files in $1/SHA256SUMS.txt" >&2; head -20 SHA256SUMS.txt >&2; exit 1; }
   echo "$1: $(wc -l < selected.sha256) files"; awk '{print "  " $2}' selected.sha256
