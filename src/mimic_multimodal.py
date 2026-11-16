@@ -32,6 +32,8 @@ import torch
 from torch import nn
 import torch.nn.functional as F
 from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import FunctionTransformer, OneHotEncoder
 from sklearn.decomposition import PCA
 from sklearn.linear_model import LogisticRegression
 from xgboost import XGBClassifier
@@ -53,8 +55,17 @@ def feature_columns(external=False):
     return [c for c in NUMERIC if keep(c)], [c for c in CATEGORICAL if keep(c)]
 
 
+def categories_as_text(X):
+    """One text type per column, missing as 'missing'. A text column with gaps (e.g. MC-MED gender outside F/M)
+    would otherwise be filled with the number -1 and mix types, which the one-hot encoder rejects."""
+    X = pd.DataFrame(X)
+    return X.astype(object).where(X.notna(), 'missing').astype(str)
+
+
 def tabular_preprocessor(numeric=NUMERIC, categorical=CATEGORICAL):
-    return ColumnTransformer([('num', numeric_pipe(), numeric), ('cat', onehot_pipe(), categorical)])
+    cat = Pipeline([('text', FunctionTransformer(categories_as_text, feature_names_out='one-to-one')),
+                    ('encode', OneHotEncoder(sparse_output=False, handle_unknown='ignore'))])
+    return ColumnTransformer([('num', numeric_pipe(), numeric), ('cat', cat, categorical)])
 
 
 def complaint_vectors(texts, encoder):
