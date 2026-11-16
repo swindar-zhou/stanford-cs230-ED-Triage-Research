@@ -59,3 +59,18 @@ def test_profile_never_needs_post_triage_columns_as_features():
     kept, audit = build(fake_visits(500))
     assert 'ED_dispo' not in kept.columns and 'Hours_to_next_visit' not in kept.columns
     assert audit['raw_visits'] == 500
+
+
+def test_shifted_mcmed_dates_beyond_2262_are_rebased_exactly():
+    import datetime as dt
+    from src.mcmed_cohort import rebase_years
+    raw = ['2283-03-02T07:36:59Z', '2296-02-29T23:00:00Z', '2152-01-01T00:00:00Z', None, '2340-06-01']
+    t = rebase_years(pd.Series(raw))
+    assert t[0] == pd.Timestamp('1883-03-02 07:36:59')
+    assert t[1] == pd.Timestamp('1896-02-29 23:00:00')                 # leap day survives (2296 and 1896 are leap years)
+    assert pd.isna(t[3]) and t[4] == pd.Timestamp('1940-06-01')
+    for r, x in zip(raw, t):                                          # weekday unchanged (400-year cycle)
+        if r:
+            assert dt.date.fromisoformat(r[:10]).weekday() == x.dayofweek
+    gap = rebase_years(pd.Series(['2300-01-01T00:00:00Z', '2300-03-01T00:00:00Z']))
+    assert (gap[1] - gap[0]).days == 59                              # 2300 is not a leap year, and neither is 1900
