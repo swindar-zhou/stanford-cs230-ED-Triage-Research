@@ -74,3 +74,13 @@ def test_shifted_mcmed_dates_beyond_2262_are_rebased_exactly():
             assert dt.date.fromisoformat(r[:10]).weekday() == x.dayofweek
     gap = rebase_years(pd.Series(['2300-01-01T00:00:00Z', '2300-03-01T00:00:00Z']))
     assert (gap[1] - gap[0]).days == 59                              # 2300 is not a leap year, and neither is 1900
+
+
+def test_tabular_preprocessor_accepts_missing_text_categories():
+    import pytest
+    pytest.importorskip('torch')
+    from src.mimic_multimodal import tabular_preprocessor
+    d = pd.DataFrame({'age': [40, 50, 60], 'gender': ['F', np.nan, 'M'], 'acuity': [3.0, np.nan, 1.0]})
+    x = tabular_preprocessor(['age'], ['gender', 'acuity']).fit_transform(d)
+    assert x.shape == (3, 1 + 3 + 3)                                # F/M/missing and 1.0/3.0/missing
+    assert np.isfinite(x).all()
