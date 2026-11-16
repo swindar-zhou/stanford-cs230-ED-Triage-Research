@@ -12,3 +12,4 @@ data/
 *.blg
 *.fdb_latexmk
 *.fls
+results/mcmed_export.tar.gz
