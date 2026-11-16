@@ -49,6 +49,16 @@ VITAL_COLUMNS = {'temperature': 'Triage_Temp', 'heartrate': 'Triage_HR', 'respra
                  'o2sat': 'Triage_SpO2', 'sbp': 'Triage_SBP', 'dbp': 'Triage_DBP'}
 
 
+def rebase_years(times):
+    """MC-MED shifts each patient's dates into 2150-2350, past pandas' nanosecond limit (2262-04-11).
+    Move every timestamp back exactly 400 years: the Gregorian calendar repeats every 400 years, so weekday,
+    leap days, time of day, season and all within-patient intervals are unchanged. Only the year label moves."""
+    s = times.astype('string').str.strip()
+    year = s.str.extract(r'^(\d{4})', expand=False).astype('Float64')
+    shifted = (year - 400).astype('Int64').astype('string').str.zfill(4) + s.str.slice(4)
+    return pd.to_datetime(shifted.where(year.notna()), utc=True, format='ISO8601').dt.tz_localize(None)
+
+
 def read(root, table):
     for suffix in ('.csv.gz', '.csv'):
         path = Path(root) / f'{table}{suffix}'
@@ -83,7 +93,7 @@ def pmh_comorbidity(subject, arrival, pmh):
     p = pmh.assign(icd_version=version, icd_code=pmh.Code.astype(str)).dropna(subset=['icd_version'])
     p = p.reset_index(drop=True).assign(hadm_id=lambda f: f.index, subject_id=lambda f: f.MRN,
                                         # treat each entry as known from the end of its noted day
-                                        dischtime=lambda f: pd.to_datetime(f.Noted_date).dt.normalize() + pd.Timedelta(days=1))
+                                        dischtime=lambda f: rebase_years(f.Noted_date).dt.normalize() + pd.Timedelta(days=1))
     out = comorbidity.prior_comorbidity(subject, arrival, p[['subject_id', 'hadm_id', 'dischtime']],
                                         p[['hadm_id', 'icd_code', 'icd_version']])
     return out.drop(columns='n_hosp_5y_discharged')
@@ -103,7 +113,7 @@ def read_splits(root, kind):
 
 def build(visits, pmh=None, random_split=None, chrono_split=None, observation='inpatient'):
     v = visits.copy()
-    arrival = pd.to_datetime(v.Arrival_time, utc=True).dt.tz_localize(None)
+    arrival = rebase_years(v.Arrival_time)                     # see rebase_years: years shifted by -400
     x = pd.DataFrame({'stay_id': v.CSN, 'subject_id': v.MRN, 'intime': arrival.astype(str)})
     x['age'] = pd.to_numeric(v.Age, errors='coerce')
     for c, src in VITAL_COLUMNS.items():
