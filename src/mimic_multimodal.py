@@ -49,12 +49,14 @@ DEFAULT_ARMS = ARMS[:-1]
 
 # Cross-site validation uses only fields defined the same way in MIMIC-IV-ED and MC-MED: no pain (absent in
 # MC-MED), no prior-utilisation or comorbidity counts (different look-back sources and definitions).
-EXTERNAL_DROP = set(HISTORY) | set(COMORBIDITY) | {'pain', 'pain_status'}
+DROP_GROUPS = {'history': set(HISTORY), 'comorbidity': set(COMORBIDITY), 'pain': {'pain', 'pain_status'}}
+EXTERNAL_DROP = set().union(*DROP_GROUPS.values())
 
 
-def feature_columns(external=False):
-    keep = (lambda c: c not in EXTERNAL_DROP) if external else (lambda c: True)
-    return [c for c in NUMERIC if keep(c)], [c for c in CATEGORICAL if keep(c)]
+def feature_columns(external=False, drop=()):
+    """external=True drops every site-specific group; drop names a subset of DROP_GROUPS (within-site ablation)."""
+    dropped = EXTERNAL_DROP if external else set().union(set(), *(DROP_GROUPS[g] for g in drop))
+    return [c for c in NUMERIC if c not in dropped], [c for c in CATEGORICAL if c not in dropped]
 
 
 def categories_as_text(X):
@@ -169,6 +171,8 @@ def main():
     ap.add_argument('--core-features', action='store_true',
                     help='use only the features both sites share (as in --external), without scoring another site; '
                          'the within-site control for external validation')
+    ap.add_argument('--drop-groups', nargs='+', default=[], choices=sorted(DROP_GROUPS),
+                    help='drop these site-specific feature groups (within-site ablation for the feature-loss Shapley split)')
     ap.add_argument('--smoke', action='store_true', help='few epochs, one seed: checks the code path only')
     ap.add_argument('--evaluate-test', action='store_true', help='score the locked test split (do once, at the end)')
     a = ap.parse_args()
@@ -195,7 +199,7 @@ def main():
     if a.external:
         ext = load(a.external)
         targets['external'] = ext[ext.split == eval_split].reset_index(drop=True)
-    num_cols, cat_cols = feature_columns(external=bool(a.external) or a.core_features)
+    num_cols, cat_cols = feature_columns(external=bool(a.external) or a.core_features, drop=a.drop_groups)
     y, yv = tr.label.to_numpy(int), va.label.to_numpy(int)
     prep = tabular_preprocessor(num_cols, cat_cols)
     x = prep.fit_transform(tr[num_cols + cat_cols]).astype(np.float32)
@@ -213,6 +217,7 @@ def main():
     suffix = '' if a.split == 'patient' else f'_{a.split}_split'
     suffix += f'_external_{a.external}' if a.external else ''
     suffix += '_core_features' if a.core_features and not a.external else ''
+    suffix += f'_drop_{"_".join(sorted(a.drop_groups))}' if a.drop_groups and not (a.external or a.core_features) else ''
     out_dir = ROOT / 'results' / f'mimic_{a.data}{suffix}'; out_dir.mkdir(parents=True, exist_ok=True)
     rows, histories = [], []
     for arm in a.arms:
@@ -279,7 +284,7 @@ def main():
     tag = '' if eval_split == 'validation' else f'_{eval_split}'          # keep the validation files when scoring test
     pd.DataFrame(histories).to_csv(out_dir / f'training_curves{tag}.csv', index=False)
     meta = {'data': a.data, 'external': a.external, 'split_scheme': a.split, 'arms': a.arms, 'seeds': a.seeds,
-            'smoke': a.smoke, 'core_features': a.core_features, 'split_scored': eval_split, 'features': {'numeric': num_cols, 'categorical': cat_cols},
+            'smoke': a.smoke, 'core_features': a.core_features, 'drop_groups': a.drop_groups, 'split_scored': eval_split, 'features': {'numeric': num_cols, 'categorical': cat_cols},
             'n': {'train': len(tr), 'validation': len(va), **{f'{k}_{eval_split}': len(d) for k, d in targets.items()}},
             'classes_scored': {k: {c: int((ys[k] == i).sum()) for i, c in enumerate(CLASSES)} for k in targets}}
     (out_dir / f'run_metadata{tag}.json').write_text(json.dumps(meta, indent=2))
