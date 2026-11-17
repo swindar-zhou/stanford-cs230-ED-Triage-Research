@@ -21,6 +21,8 @@ the primary analysis and the benchmark split is for comparison with published nu
 --external NAME additionally scores every arm, trained and selected on --data, on another site's cohort
 (e.g. MC-MED, Stanford): its validation split by default, its test split with --evaluate-test. Only the
 shared core features are used in that mode (see EXTERNAL_DROP).
+--core-features trains and scores within one site on that same shared feature set, so an external result can be
+split into feature loss (internal full vs internal core) and site shift (internal core vs external).
 --split temporal trains on stays up to 2016, selects on 2017 and tests on 2018-2019 (approximate real years
 from anchor_year_group; cuts set in src.mimic_cohort --temporal-cuts).
 """
@@ -164,6 +166,9 @@ def main():
     ap.add_argument('--budget', type=float, default=0.05)
     ap.add_argument('--device', default=text_encoder.device())
     ap.add_argument('--split', default='patient', choices=['patient', 'temporal', 'benchmark'])
+    ap.add_argument('--core-features', action='store_true',
+                    help='use only the features both sites share (as in --external), without scoring another site; '
+                         'the within-site control for external validation')
     ap.add_argument('--smoke', action='store_true', help='few epochs, one seed: checks the code path only')
     ap.add_argument('--evaluate-test', action='store_true', help='score the locked test split (do once, at the end)')
     a = ap.parse_args()
@@ -190,7 +195,7 @@ def main():
     if a.external:
         ext = load(a.external)
         targets['external'] = ext[ext.split == eval_split].reset_index(drop=True)
-    num_cols, cat_cols = feature_columns(external=bool(a.external))
+    num_cols, cat_cols = feature_columns(external=bool(a.external) or a.core_features)
     y, yv = tr.label.to_numpy(int), va.label.to_numpy(int)
     prep = tabular_preprocessor(num_cols, cat_cols)
     x = prep.fit_transform(tr[num_cols + cat_cols]).astype(np.float32)
@@ -207,6 +212,7 @@ def main():
 
     suffix = '' if a.split == 'patient' else f'_{a.split}_split'
     suffix += f'_external_{a.external}' if a.external else ''
+    suffix += '_core_features' if a.core_features and not a.external else ''
     out_dir = ROOT / 'results' / f'mimic_{a.data}{suffix}'; out_dir.mkdir(parents=True, exist_ok=True)
     rows, histories = [], []
     for arm in a.arms:
@@ -272,7 +278,7 @@ def main():
     metrics.to_csv(out_dir / f'metrics_{eval_split}.csv', index=False)
     pd.DataFrame(histories).to_csv(out_dir / 'training_curves.csv', index=False)
     meta = {'data': a.data, 'external': a.external, 'split_scheme': a.split, 'arms': a.arms, 'seeds': a.seeds,
-            'smoke': a.smoke, 'split_scored': eval_split, 'features': {'numeric': num_cols, 'categorical': cat_cols},
+            'smoke': a.smoke, 'core_features': a.core_features, 'split_scored': eval_split, 'features': {'numeric': num_cols, 'categorical': cat_cols},
             'n': {'train': len(tr), 'validation': len(va), **{f'{k}_{eval_split}': len(d) for k, d in targets.items()}},
             'classes_scored': {k: {c: int((ys[k] == i).sum()) for i, c in enumerate(CLASSES)} for k in targets}}
     (out_dir / 'run_metadata.json').write_text(json.dumps(meta, indent=2))
