@@ -16,3 +16,5 @@ results/mcmed_export.tar.gz
 results/mimic_external_export.tar.gz
 results/mcmed_export/
 results/mimic_external_export/
+results/core_control_export.tar.gz
+results/core_control_export/
