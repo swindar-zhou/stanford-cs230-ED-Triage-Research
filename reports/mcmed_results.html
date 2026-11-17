@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MC-MED Triage Results</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column (~760px) with wide figure plates; summary tiles up top, one section per figure. */
+:root {
+  --bg: #fbfafc; --surface: #ffffff; --fg: #1e0f2b; --fg2: #4a3d58; --muted: #8a8094;
+  --line: #ddd5e6; --band: #f3eff8; --accent: #6f4fa3; --accent-strong: #5b3f8f; --coral: #c8603a;
+  --plate: #ffffff;
+  --display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --body: "Inter", -apple-system, "Segoe UI", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #15101c; --surface: #1d1726; --fg: #efeaf5; --fg2: #c9bfd6; --muted: #9a90a6;
+  --line: #352b42; --band: #221a2d; --accent: #b79be0; --accent-strong: #cdb6ef; --coral: #f0a07c;
+  --plate: #ffffff; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #15101c; --surface: #1d1726; --fg: #efeaf5; --fg2: #c9bfd6; --muted: #9a90a6;
+  --line: #352b42; --band: #221a2d; --accent: #b79be0; --accent-strong: #cdb6ef; --coral: #f0a07c;
+  --plate: #ffffff; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.6; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 48px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.col { max-width: 720px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(28px, 5vw, 40px); font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 22px; font-weight: 600; }
+h3 { font-size: 15px; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+header { display: grid; gap: 14px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+.lede { color: var(--fg2); font-size: 16px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--band); color: var(--fg2); }
+.chip strong { color: var(--fg); font-weight: 600; }
+section { display: grid; gap: 16px; padding-top: 44px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 4px; }
+.tile .k { font-size: 12px; color: var(--muted); }
+.tile .v { font-family: var(--display); font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tile .v .from { color: var(--muted); font-weight: 500; font-size: 18px; }
+.tile .note { font-size: 12px; color: var(--fg2); }
+ol.findings, ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+ol.findings li::marker { color: var(--accent); font-weight: 600; }
+li strong { color: var(--fg); }
+.fig { margin: 0; display: grid; gap: 10px; }
+.plate { background: var(--plate); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.plate img { display: block; width: 100%; height: auto; }
+figcaption { font-size: 13.5px; color: var(--fg2); max-width: 760px; }
+figcaption b { color: var(--fg); }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { text-align: left; }
+thead th { font-weight: 600; color: var(--fg2); background: var(--band); font-size: 12px; }
+tbody tr:last-child td { border-bottom: 0; }
+tr.hl td { font-weight: 600; }
+td.wrap-cell { white-space: normal; text-align: left; min-width: 180px; }
+.callout { background: var(--band); border-radius: 8px; padding: 14px 16px; display: grid; gap: 6px; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
+code, pre { font-family: var(--mono); font-size: 12.5px; }
+pre { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: 0; }
+.small { font-size: 13px; color: var(--fg2); }
+a { color: var(--accent); }
+footer { padding-top: 48px; font-size: 12px; color: var(--muted); }
+</style>
+</head><body>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">CS230 · ED triage · results of 16–17 Nov 2026</div>
+  <h1>Predicting ED disposition at triage: Stanford results and MIMIC → Stanford transfer</h1>
+  <p class="lede col">Triage-time models trained on Stanford's MC-MED beat the nurse's ESI level on every outcome. A model trained in Boston (MIMIC-IV-ED) still helps at Stanford, and a control run shows how much of its accuracy loss comes from missing features and how much from the hospital itself.</p>
+  <div class="meta">
+    <span class="chip"><strong>118,385</strong> Stanford ED visits</span>
+    <span class="chip"><strong>8</strong> model arms × <strong>5</strong> seeds</span>
+    <span class="chip">validation splits only; locked test sets not scored</span>
+    <span class="chip">aggregate exports only; counts &lt; 11 suppressed</span>
+  </div>
+</header>
+
+<section>
+  <h2>Headline numbers</h2>
+  <div class="tiles">
+    <div class="tile"><span class="k">Admission AUROC, Stanford</span><span class="v"><span class="from">0.674 →</span> 0.842</span><span class="note">ESI only → fusion (tabular + ClinicalBERT)</span></div>
+    <div class="tile"><span class="k">ICU AUPRC, Stanford</span><span class="v"><span class="from">0.190 →</span> 0.410</span><span class="note">ICU prevalence 2.3%</span></div>
+    <div class="tile"><span class="k">ICU recall, 5% of visits alerted</span><span class="v"><span class="from">37% →</span> 60%</span><span class="note">same alert budget for both</span></div>
+    <div class="tile"><span class="k">ICU AUROC, MIMIC model at Stanford</span><span class="v"><span class="from">0.930 →</span> 0.885</span><span class="note">Boston validation → Stanford, unchanged model</span></div>
+  </div>
+</section>
+
+<section class="col">
+  <h2>Findings</h2>
+  <ol class="findings">
+    <li><strong>Stanford is a high-acuity ED.</strong> 40.6% of visits end in admission, observation or ICU, against 17.4% in the national NHAMCS sample. Thresholds tuned on national data will not carry over.</li>
+    <li><strong>ESI alone misses much of the signal.</strong> 16.9% of ICU patients were triaged ESI 3–5, and 33.6% of ESI 1–2 patients went home.</li>
+    <li><strong>Triage-time models add a lot.</strong> Admission AUROC 0.674 → 0.842, ICU AUPRC roughly doubles, ICU recall at a 5% alert budget 37% → 60%.</li>
+    <li><strong>Results hold over time.</strong> The temporal split gives the same ranking and nearly the same AUROC.</li>
+    <li><strong>Observation stays are the grey zone.</strong> Excluding them raises admission AUROC to 0.871.</li>
+    <li><strong>A MIMIC-trained model still helps at Stanford but loses accuracy.</strong> Fusion: admission 0.866 → 0.799, ICU 0.930 → 0.885, ICU AUPRC 0.571 → 0.265.</li>
+    <li><strong>Complaint text transfers worst.</strong> Text-only AUROC drops 0.10 (admission) and 0.09 (ICU).</li>
+    <li><strong>Admission gap: about half is missing features. ICU gap: almost all is the hospital.</strong> Prior utilisation and comorbidities matter for admission; the text branch is what breaks for ICU.</li>
+    <li><strong>Clinical pretraining does not matter here.</strong> ClinicalBERT and general BERT differ by ≤ 0.003 AUROC in every setting.</li>
+  </ol>
+</section>
+
+<section>
+  <div class="col" style="display:grid;gap:6px"><span class="eyebrow">Figure 1</span><h2>The Stanford data before any model</h2></div>
+  <figure class="fig">
+    <div class="plate"><img src="figures/mcmed_fig1_profile.png" alt="Six panels: Stanford vs national disposition mix, disposition by ESI level, triage mismatch rates, ESI-only AUROC vs published values, 72-hour returns by ESI, and missing vitals by disposition." loading="lazy"></div>
+    <figcaption><b>a</b> Disposition mix, Stanford vs NHAMCS 2020–21. <b>b</b> Disposition within each ESI level. <b>c</b> Where triage level and disposition disagree. <b>d</b> ESI-only AUROC against published values (populations differ; read as direction). <b>e</b> Discharges that return within 72 h and are admitted, by ESI (dashed: all discharges, 1.7%). <b>f</b> Visits with any triage vital missing, by disposition.</figcaption>
+  </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>Measure</th><th>MC-MED</th><th style="text-align:left">Comparison</th></tr></thead>
+    <tbody>
+      <tr><td>Discharged home</td><td>59.3%</td><td style="text-align:left">NHAMCS 82.6%</td></tr>
+      <tr><td>Admitted (inpatient)</td><td>24.9%</td><td style="text-align:left">NHAMCS 11.5%</td></tr>
+      <tr><td>Observation</td><td>13.4%</td><td style="text-align:left">not separate in NHAMCS</td></tr>
+      <tr><td>ICU</td><td>2.3%</td><td style="text-align:left">NHAMCS 2.6% (critical care)</td></tr>
+      <tr><td>ICU patients triaged ESI 3–5</td><td>16.9%</td><td></td></tr>
+      <tr><td>ESI 1–2 discharged home</td><td>33.6%</td><td></td></tr>
+      <tr><td>ESI-only AUROC, ICU vs all</td><td>0.83</td><td style="text-align:left">Xie 2022 (MIMIC, critical outcome) 0.80</td></tr>
+      <tr><td>ESI-only AUROC, ICU among admitted</td><td>0.76</td><td style="text-align:left">Nguyen 2021 (Stanford, ICU ≤ 24 h) 0.67</td></tr>
+      <tr><td>Discharged, back within 72 h</td><td>5.5%</td><td style="text-align:left">1.7% admitted, observed or ICU on return</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="col" style="display:grid;gap:6px"><span class="eyebrow">Figure 2</span><h2>Models trained and validated at Stanford</h2></div>
+  <figure class="fig">
+    <div class="plate"><img src="figures/mcmed_fig2_stanford_models.png" alt="Dot plots of admission AUROC, ICU AUROC and ICU AUPRC for eight model arms on the patient split, temporal split and observation-excluded cohort." loading="lazy"></div>
+    <figcaption>Dots are the mean of 5 seeds; bars are the seed SD. <b>Patient split</b>: MC-MED's patient-level split. <b>Temporal split</b>: chronological. <b>Observation excluded</b>: observation stays removed. Dashed line in <b>c</b>: ICU prevalence.</figcaption>
+  </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>Model (patient split)</th><th>Adm AUROC</th><th>Adm AUPRC</th><th>ICU AUROC</th><th>ICU AUPRC</th><th>ICU recall @5%</th></tr></thead>
+    <tbody>
+      <tr><td>ESI only (nurse triage)</td><td>0.674</td><td>0.532</td><td>0.838</td><td>0.190</td><td>0.37</td></tr>
+      <tr><td>MLP, complaint text only</td><td>0.724</td><td>0.619</td><td>0.803</td><td>0.136</td><td>0.28</td></tr>
+      <tr><td>XGBoost, tabular</td><td>0.818</td><td>0.747</td><td>0.913</td><td>0.398</td><td>0.56</td></tr>
+      <tr><td>XGBoost + complaint keywords</td><td>0.821</td><td>0.752</td><td>0.914</td><td>0.397</td><td>0.56</td></tr>
+      <tr><td>MLP, tabular</td><td>0.821</td><td>0.751</td><td>0.913</td><td>0.396</td><td>0.57</td></tr>
+      <tr><td>XGBoost + ClinicalBERT text</td><td>0.832</td><td>0.764</td><td>0.918</td><td>0.392</td><td>0.58</td></tr>
+      <tr><td>Fusion, general BERT</td><td>0.841</td><td>0.778</td><td>0.924</td><td>0.408</td><td>0.59</td></tr>
+      <tr class="hl"><td>Fusion, ClinicalBERT</td><td>0.842</td><td>0.780</td><td>0.924</td><td>0.410</td><td>0.60</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Fusion (ClinicalBERT), cohort / split</th><th>Adm AUROC</th><th>Adm AUPRC</th><th>ICU AUROC</th><th>ICU AUPRC</th></tr></thead>
+    <tbody>
+      <tr><td>Observation → inpatient, patient split (primary)</td><td>0.842</td><td>0.780</td><td>0.924</td><td>0.410</td></tr>
+      <tr><td>Observation → inpatient, temporal split</td><td>0.837</td><td>0.782</td><td>0.923</td><td>0.441</td></tr>
+      <tr><td>Observation → discharge</td><td>0.835</td><td>0.658</td><td>0.925</td><td>0.406</td></tr>
+      <tr><td>Observation excluded</td><td>0.871</td><td>0.764</td><td>0.929</td><td>0.439</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="col" style="display:grid;gap:6px"><span class="eyebrow">Figure 3</span><h2>Trained in Boston, tested at Stanford</h2></div>
+  <figure class="fig">
+    <div class="plate"><img src="figures/mcmed_fig3_cross_site.png" alt="Per-model AUROC and AUPRC: MIMIC internal validation, the same model scored at Stanford, and Stanford-trained references with shared and all features." loading="lazy"></div>
+    <figcaption>Each row is one model trained and selected on MIMIC-IV-ED. <b>Grey dot</b>: MIMIC validation. <b>Purple dot</b>: the same model, unchanged, on Stanford's validation split. <b>Coral ring</b>: the same model type trained at Stanford on the shared features only (the fair comparison). <b>Violet tick</b>: trained at Stanford on all features.</figcaption>
+  </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>Model</th><th>Adm AUROC<br>MIMIC</th><th>Adm AUROC<br>Stanford</th><th>ICU AUROC<br>MIMIC</th><th>ICU AUROC<br>Stanford</th><th>ICU AUPRC<br>MIMIC</th><th>ICU AUPRC<br>Stanford</th></tr></thead>
+    <tbody>
+      <tr><td>ESI only (nurse triage)</td><td>0.706</td><td>0.673</td><td>0.843</td><td>0.838</td><td>0.243</td><td>0.152</td></tr>
+      <tr><td>MLP, complaint text only</td><td>0.796</td><td>0.696</td><td>0.864</td><td>0.770</td><td>0.374</td><td>0.102</td></tr>
+      <tr><td>XGBoost, tabular</td><td>0.813</td><td>0.776</td><td>0.907</td><td>0.896</td><td>0.471</td><td>0.288</td></tr>
+      <tr><td>XGBoost + complaint keywords</td><td>0.823</td><td>0.774</td><td>0.907</td><td>0.897</td><td>0.472</td><td>0.289</td></tr>
+      <tr><td>MLP, tabular</td><td>0.814</td><td>0.777</td><td>0.910</td><td>0.895</td><td>0.477</td><td>0.289</td></tr>
+      <tr><td>XGBoost + ClinicalBERT text</td><td>0.850</td><td>0.793</td><td>0.917</td><td>0.896</td><td>0.514</td><td>0.283</td></tr>
+      <tr><td>Fusion, general BERT</td><td>0.864</td><td>0.796</td><td>0.929</td><td>0.885</td><td>0.566</td><td>0.264</td></tr>
+      <tr class="hl"><td>Fusion, ClinicalBERT</td><td>0.866</td><td>0.799</td><td>0.930</td><td>0.885</td><td>0.571</td><td>0.265</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="col" style="display:grid;gap:6px"><span class="eyebrow">Figure 4</span><h2>Which inputs lose the most in transfer</h2></div>
+  <figure class="fig" style="max-width:560px">
+    <div class="plate"><img src="figures/mcmed_fig4_transfer_gap.png" alt="Stanford AUROC minus MIMIC AUROC by input type: ESI only, tabular, tabular plus text, and text only." loading="lazy"></div>
+    <figcaption>Stanford AUROC minus MIMIC AUROC for the same MIMIC-trained model.</figcaption>
+  </figure>
+  <div class="col"><ul>
+    <li><strong>ESI only:</strong> −0.03 admission, −0.005 ICU.</li>
+    <li><strong>Tabular (XGBoost):</strong> −0.04 admission, −0.01 ICU.</li>
+    <li><strong>Tabular + text (fusion):</strong> −0.07 admission, −0.05 ICU.</li>
+    <li><strong>Text only:</strong> −0.10 admission, −0.09 ICU. MIMIC complaints are typed free text; MC-MED's look closer to a pick list.</li>
+  </ul></div>
+</section>
+
+<section>
+  <div class="col" style="display:grid;gap:6px"><span class="eyebrow">Figure 5 · new</span><h2>Feature loss vs site shift</h2>
+  <p class="small">The external model sees fewer features than Stanford's own model, so the gap has two parts. The control run trains at Stanford on exactly the shared feature set (no prior utilisation, no comorbidities, no pain score).</p></div>
+  <figure class="fig">
+    <div class="plate"><img src="figures/mcmed_fig5_gap_decomposition.png" alt="Stacked bars per model: feature loss in purple and site shift in coral, for admission and ICU AUROC." loading="lazy"></div>
+    <figcaption><span class="sw" style="background:#8e6bbf"></span><b>Feature loss</b> = Stanford all features − Stanford shared features. <span class="sw" style="background:#eb8457"></span><b>Site shift</b> = Stanford shared features − MIMIC model scored at Stanford. Bar total = full gap.</figcaption>
+  </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>Model</th><th>Adm<br>all</th><th>Adm<br>shared</th><th>Adm<br>MIMIC→Stan.</th><th>ICU<br>all</th><th>ICU<br>shared</th><th>ICU<br>MIMIC→Stan.</th></tr></thead>
+    <tbody>
+      <tr><td>ESI only (nurse triage)</td><td>0.674</td><td>0.674</td><td>0.673</td><td>0.838</td><td>0.838</td><td>0.838</td></tr>
+      <tr><td>MLP, complaint text only</td><td>0.724</td><td>0.724</td><td>0.696</td><td>0.803</td><td>0.804</td><td>0.770</td></tr>
+      <tr><td>XGBoost, tabular</td><td>0.818</td><td>0.785</td><td>0.776</td><td>0.913</td><td>0.909</td><td>0.896</td></tr>
+      <tr><td>XGBoost + complaint keywords</td><td>0.821</td><td>0.791</td><td>0.774</td><td>0.914</td><td>0.909</td><td>0.897</td></tr>
+      <tr><td>MLP, tabular</td><td>0.821</td><td>0.787</td><td>0.777</td><td>0.913</td><td>0.908</td><td>0.895</td></tr>
+      <tr><td>XGBoost + ClinicalBERT text</td><td>0.832</td><td>0.810</td><td>0.793</td><td>0.918</td><td>0.915</td><td>0.896</td></tr>
+      <tr><td>Fusion, general BERT</td><td>0.841</td><td>0.818</td><td>0.796</td><td>0.924</td><td>0.921</td><td>0.885</td></tr>
+      <tr class="hl"><td>Fusion, ClinicalBERT</td><td>0.842</td><td>0.819</td><td>0.799</td><td>0.924</td><td>0.920</td><td>0.885</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout col">
+    <h3>What the split shows</h3>
+    <ul>
+      <li><strong>Admission:</strong> for XGBoost tabular, 0.033 of the 0.042 gap is feature loss. For fusion it splits evenly: 0.023 features, 0.020 site.</li>
+      <li><strong>ICU:</strong> feature loss ≤ 0.005. Site shift is 0.035 for fusion, 0.033 for text only, 0.013 for XGBoost tabular.</li>
+      <li><strong>ICU AUPRC</strong> (fusion) 0.410 → 0.389 → 0.265; ICU recall at 5% alerted 60% → 57% → 47%.</li>
+      <li><strong>In practice:</strong> a model moved to a new hospital keeps most of its ICU ranking. Add local utilisation history where available, and retrain or recalibrate the text branch locally.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>How this relates to prior work</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Study</th><th style="text-align:left">Setting</th><th style="text-align:left">Reported AUROC</th><th style="text-align:left">What this project adds</th></tr></thead>
+    <tbody>
+      <tr><td>Xie 2022 (Sci Data)</td><td class="wrap-cell">MIMIC-IV-ED, triage; hospitalisation and critical outcome</td><td class="wrap-cell">GB 0.819 / 0.880; ESI 0.711 / 0.804</td><td class="wrap-cell">same benchmark features, trained in Boston and tested at Stanford</td></tr>
+      <tr><td>Nguyen 2021</td><td class="wrap-cell">Stanford, at admission order (~4.9 h, with labs); ICU ≤ 24 h among admitted</td><td class="wrap-cell">full GB 0.88; vitals + ESI 0.82; ESI 0.67</td><td class="wrap-cell">triage time only, no labs; ICU vs all visits 0.92</td></tr>
+      <tr><td>Chiacchia 2026 (preprint)</td><td class="wrap-cell">Stanford medical admissions; organ support or death ≤ 48 h</td><td class="wrap-cell">0.84 (AUPRC 0.20)</td><td class="wrap-cell">alert-budget view of ICU recall (37% → 60% at 5%)</td></tr>
+      <tr><td>Raita 2019; Hong 2018</td><td class="wrap-cell">NHAMCS 2007–15; Yale, 3 EDs</td><td class="wrap-cell">different endpoints, not comparable</td><td class="wrap-cell">measured ESI over- and under-triage, a second site</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small col">Populations, prediction times and outcome definitions differ, so read this as context, not a ranking.</p>
+</section>
+
+<section class="col">
+  <h2>Caveats</h2>
+  <ul>
+    <li><strong>Validation splits only.</strong> The locked MC-MED and MIMIC test sets have not been scored.</li>
+    <li><strong>No confidence intervals yet.</strong> ± values are seed SDs, not patient-level bootstrap CIs.</li>
+    <li><strong>Different label definitions.</strong> Stanford counts observation as admission; MIMIC labels come from the hospital record. MC-MED has no transfer class.</li>
+    <li><strong>ESI-only ICU AUPRC differs (0.152 vs 0.190)</strong> with identical AUROC: the two logistic fits score tied ESI levels differently.</li>
+    <li><strong>One academic ED</strong>, adult monitored beds only.</li>
+  </ul>
+</section>
+
+<section class="col">
+  <h2>Reproduce</h2>
+  <p class="small">On the AWS instance:</p>
+<pre>bash cloud/aws/download_mcmed.sh core &amp;&amp; bash cloud/aws/run_mcmed.sh
+bash cloud/aws/download_mimic.sh &amp;&amp; bash cloud/aws/run_mimic_external.sh
+bash cloud/aws/run_core_control.sh</pre>
+  <p class="small">On a laptop, from the aggregate exports: <code>python -m src.figures_mcmed</code>. Full text: <code>reports/mcmed_results.md</code>.</p>
+</section>
+
+<footer>MC-MED 1.0.1 and MIMIC-IV-ED 2.2 / MIMIC-IV 3.1 under PhysioNet credentialed-access agreements. This page holds aggregate metrics only.</footer>
+</div>
+</body></html>

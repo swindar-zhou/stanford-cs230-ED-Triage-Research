@@ -317,12 +317,18 @@ def fig5_gap_decomposition():
         v = lambda t, a: t.loc[a, ('value', tg, 'auroc')]
         feat = np.array([v(t_full, a) - v(t_core, a) for a, _ in groups])     # lost by dropping history/comorbidity/pain
         site = np.array([v(t_core, a) - v(t_ext, a) for a, _ in groups])      # lost by training in Boston
-        ax.bar(x, -feat, .6, color=PRIMARY, label='Fewer features (Stanford, all \u2192 shared features)')
-        ax.bar(x, -site, .6, bottom=-feat, color=ACCENT, edgecolor='white', linewidth=.4,
-               label='Different hospital (Stanford-trained \u2192 MIMIC-trained)')
-        for xi, fv, sv in zip(x, feat, site):
-            ax.text(xi, -(fv + sv) - .004, f'{-(fv + sv):+.3f}'.replace('-', '\u2212'), ha='center', va='top',
-                    fontsize=5)
+        # Diverging stack: losses stack down from zero, the rare small gains (e.g. text only, where dropping
+        # history changes nothing) stack up from zero, so no segment crosses the baseline.
+        down, up = np.zeros(len(x)), np.zeros(len(x))
+        for part, colour, label in [(-feat, PRIMARY, 'Fewer features (Stanford, all \u2192 shared features)'),
+                                    (-site, ACCENT, 'Different hospital (Stanford-trained \u2192 MIMIC-trained)')]:
+            bottom = np.where(part < 0, down, up)
+            ax.bar(x, part, .6, bottom=bottom, color=colour, edgecolor='white', linewidth=.4, label=label)
+            down, up = np.where(part < 0, down + part, down), np.where(part < 0, up, up + part)
+        for xi, fv, sv, lo in zip(x, feat, site, down):
+            net = -(fv + sv)
+            txt = '0.000' if abs(net) < .0005 else f'{net:+.3f}'.replace('-', '\u2212')
+            ax.text(xi, lo - .004, txt, ha='center', va='top', fontsize=5)
         ax.axhline(0, color=INK, lw=.5)
         ax.set_xticks(x, [g[1] for g in groups]); ax.tick_params(axis='x', length=0)
         ax.spines['bottom'].set_visible(False)
