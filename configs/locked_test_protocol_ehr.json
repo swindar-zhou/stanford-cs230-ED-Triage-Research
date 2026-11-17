@@ -1,0 +1,16 @@
+{
+  "status": "locked before any MC-MED or MIMIC test evaluation; written 2026-11-17",
+  "purpose": "One-time confirmatory evaluation of the MC-MED (Stanford) and MIMIC-IV-ED models. No model, feature, hyperparameter, seed, threshold, target or metric may change after test labels are read.",
+  "code": "the git tag locked-test-ehr-v1; src/mimic_multimodal.py is unchanged from the validation runs except that test runs write run_metadata_test.json and training_curves_test.csv",
+  "models": "the 8 arms of src/mimic_multimodal.py DEFAULT_ARMS, seeds 230-234, trained on train and early-stopped on validation exactly as in the validation runs; retrained in the test run with the same seeds",
+  "test_sets": {
+    "primary": "MC-MED patient-level test split (cohort mcmed: observation counted as admission)",
+    "primary_external": "MIMIC-IV-ED patient-level test split (internal) and MC-MED test split scored by the MIMIC-trained models",
+    "secondary": ["MC-MED chronological test split", "MC-MED observation-as-discharge and observation-excluded cohorts", "MC-MED shared-feature control (--core-features) for the feature-loss / site-shift split"]
+  },
+  "targets": ["admission (any non-discharge class)", "ICU (critical_care)"],
+  "metrics": ["AUROC", "AUPRC", "recall and PPV at a 5% alert budget"],
+  "uncertainty": "patient-level cluster bootstrap, 1,000 replicates, percentile 95% CI (src/bootstrap_ci.py); paired differences for runs on the same visits",
+  "export": "aggregate metrics only; per-visit probabilities stay on the encrypted instance",
+  "success_criteria": "Descriptive. Report whatever the test shows, including results worse than validation."
+}

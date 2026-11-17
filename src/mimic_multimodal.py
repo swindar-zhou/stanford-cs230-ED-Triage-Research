@@ -276,12 +276,13 @@ def main():
         print(f'{arm}: done ({len(a.seeds)} seeds)', flush=True)
     metrics = pd.DataFrame(rows)
     metrics.to_csv(out_dir / f'metrics_{eval_split}.csv', index=False)
-    pd.DataFrame(histories).to_csv(out_dir / 'training_curves.csv', index=False)
+    tag = '' if eval_split == 'validation' else f'_{eval_split}'          # keep the validation files when scoring test
+    pd.DataFrame(histories).to_csv(out_dir / f'training_curves{tag}.csv', index=False)
     meta = {'data': a.data, 'external': a.external, 'split_scheme': a.split, 'arms': a.arms, 'seeds': a.seeds,
             'smoke': a.smoke, 'core_features': a.core_features, 'split_scored': eval_split, 'features': {'numeric': num_cols, 'categorical': cat_cols},
             'n': {'train': len(tr), 'validation': len(va), **{f'{k}_{eval_split}': len(d) for k, d in targets.items()}},
             'classes_scored': {k: {c: int((ys[k] == i).sum()) for i, c in enumerate(CLASSES)} for k in targets}}
-    (out_dir / 'run_metadata.json').write_text(json.dumps(meta, indent=2))
+    (out_dir / f'run_metadata{tag}.json').write_text(json.dumps(meta, indent=2))
     view = metrics[metrics.metric.isin(['auroc', 'recall_at_budget']) & (metrics.subset == 'all')]
     print(view.pivot_table(index=['site', 'arm'], columns=['target', 'metric'], values='value').round(3).to_string())
     if 'demo' in (a.data, a.external) or 'fake' in str(a.external):
