@@ -1,6 +1,6 @@
 # Stanford ED (MC-MED) results and MIMIC → Stanford external validation
 
-Runs of 2026-11-16 on AWS (m7i-flex.large, CPU). Code at `main` 0b12074. Five seeds per neural model, early
+Runs of 2026-11-16 on AWS (m7i-flex.large, CPU). Code at `main` (PRs #4-#6). Five seeds per neural model, early
 stopping on validation. **Validation splits only: the locked MC-MED and MIMIC test splits were not scored.**
 Every number here comes from the aggregate exports copied back from AWS:
 
@@ -116,7 +116,7 @@ Sensitivity cohorts, fusion with ClinicalBERT:
 Each row is one model, trained and selected on MIMIC-IV-ED (patient split):
 
 - **Grey dot:** MIMIC validation.
-- **Blue dot:** the same model scored unchanged on Stanford's validation split.
+- **Purple dot:** the same model scored unchanged on Stanford's validation split.
 - **Coral ring:** the same model type trained at Stanford on the same shared features (the fair
   comparison).
 - **Violet tick:** the same model type trained at Stanford on all features (Figure 2).
