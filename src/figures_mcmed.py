@@ -1,16 +1,19 @@
 """Nature-style figures for the MC-MED (Stanford) and MIMIC -> Stanford results. Writes reports/figures/mcmed_fig*.{pdf,png}.
 
-    python -m src.figures_mcmed
+    python -m src.figures_mcmed                 # validation figures (dots: seed mean, bars: seed SD)
+    python -m src.figures_mcmed --split test    # locked test figures, *_test.{pdf,png} (bars: patient bootstrap 95% CI)
 
 Reads only the aggregate exports copied back from AWS (no visit-level data):
   results/mcmed_export/results/            mcmed_profile.json, mimic_mcmed*/metrics_validation.csv
   results/mimic_external_export/results/   mimic_full_external_mcmed/metrics_validation.csv
-Validation splits only; the locked test splits are never read.
+  results/locked_test_export/results/      bootstrap_test/{ci,contrasts}.csv (test mode only; scored once under
+                                           the locked protocol, tag locked-test-ehr-v1)
 
 Style follows Nature's figure guide: Arial, 5-7 pt text, bold lowercase panel letters, 0.5 pt axes,
 single (89 mm) or double (183 mm) column width, vector PDF with embedded fonts. Colours are the Alora brand colours
 (purple, coral, deep violet) plus a neutral grey, checked for colour-blind separation.
 """
+import argparse
 import json
 from pathlib import Path
 import numpy as np
@@ -24,6 +27,16 @@ FIG = ROOT / 'reports' / 'figures'
 MC = ROOT / 'results' / 'mcmed_export' / 'results'
 EXT = ROOT / 'results' / 'mimic_external_export' / 'results'
 CORE = ROOT / 'results' / 'core_control_export' / 'results' / 'mimic_mcmed_core_features' / 'metrics_validation.csv'
+TEST = ROOT / 'results' / 'locked_test_export' / 'results' / 'bootstrap_test'
+SPLIT = 'validation'
+VALIDATION_SOURCES = {  # bootstrap run name -> (metrics file, site filter)
+    'stanford_patient': (MC / 'mimic_mcmed' / 'metrics_validation.csv', None),
+    'stanford_temporal': (MC / 'mimic_mcmed_temporal_split' / 'metrics_validation.csv', None),
+    'stanford_obs_exclude': (MC / 'mimic_mcmed_obs_exclude' / 'metrics_validation.csv', None),
+    'stanford_core_features': (CORE, None),
+    'mimic_internal': (EXT / 'mimic_full_external_mcmed' / 'metrics_validation.csv', 'full'),
+    'mimic_to_stanford': (EXT / 'mimic_full_external_mcmed' / 'metrics_validation.csv', 'mcmed'),
+}
 MM = 1 / 25.4
 SINGLE, DOUBLE = 89 * MM, 183 * MM
 
@@ -64,6 +77,7 @@ def panel(ax, letter, x=-0.02, y=1.0):
 
 def save(fig, name):
     FIG.mkdir(parents=True, exist_ok=True)
+    name += '_test' if SPLIT == 'test' else ''
     for ext in ('pdf', 'png'):
         fig.savefig(FIG / f'{name}.{ext}', bbox_inches='tight', pad_inches=.02)
     plt.close(fig)
@@ -76,6 +90,23 @@ def metrics(path, site=None):
     if site:
         m = m[m.site == site]
     return m.pivot_table(index='arm', columns=['target', 'metric'], values=['value', 'seed_sd'])
+
+
+def table(run):
+    """Per-arm metrics for one evaluation set. Validation: seed means (+ seed SD). Test: estimate on seed-mean
+    probabilities with patient-bootstrap 95% CI (columns value, lo, hi)."""
+    if SPLIT == 'validation':
+        return metrics(*VALIDATION_SOURCES[run])
+    c = pd.read_csv(TEST / 'ci.csv')
+    c = c[c.run == run].rename(columns={'estimate': 'value', 'ci_low': 'lo', 'ci_high': 'hi'})
+    return c.pivot_table(index='arm', columns=['target', 'metric'], values=['value', 'lo', 'hi'])
+
+
+def xerr(t, arms, target, metric):
+    v = t[('value', target, metric)].reindex(arms).values
+    if ('lo', target, metric) in t.columns:
+        return np.vstack([v - t[('lo', target, metric)].reindex(arms).values, t[('hi', target, metric)].reindex(arms).values - v])
+    return t[('seed_sd', target, metric)].reindex(arms).fillna(0).values
 
 
 def fig1_profile():
@@ -196,8 +227,7 @@ def dotplot(ax, tables, target, metric, colours, labels, xlim, ref=None):
     offs = np.linspace(-.22, .22, n) if n > 1 else [0]
     for t, c, lab, off in zip(tables, colours, labels, offs):
         v = t[('value', target, metric)].reindex(arms).values
-        sd = t[('seed_sd', target, metric)].reindex(arms).fillna(0).values
-        ax.errorbar(v, yy + off, xerr=sd, fmt='o', ms=2.6, color=c, mec='white', mew=.3, elinewidth=.5,
+        ax.errorbar(v, yy + off, xerr=xerr(t, arms, target, metric), fmt='o', ms=2.6, color=c, mec='white', mew=.3, elinewidth=.5,
                     capsize=0, label=lab)
     for yi in yy[::2]:
         ax.axhspan(yi - .5, yi + .5, color=BAND, zorder=0, lw=0)
@@ -208,10 +238,10 @@ def dotplot(ax, tables, target, metric, colours, labels, xlim, ref=None):
 
 
 def fig2_stanford_models():
-    settings = [('mimic_mcmed', 'Patient split (primary)', PRIMARY),
-                ('mimic_mcmed_temporal_split', 'Temporal split', ACCENT),
-                ('mimic_mcmed_obs_exclude', 'Observation stays excluded', DEEP)]
-    tabs = [metrics(MC / d / 'metrics_validation.csv') for d, _, _ in settings]
+    settings = [('stanford_patient', 'Patient split (primary)', PRIMARY),
+                ('stanford_temporal', 'Temporal split', ACCENT),
+                ('stanford_obs_exclude', 'Observation stays excluded', DEEP)]
+    tabs = [table(r) for r, _, _ in settings]
     fig, axes = plt.subplots(1, 3, figsize=(DOUBLE, 62 * MM), sharey=True, gridspec_kw={'wspace': .2})
     spec = [('admission_or_transfer', 'auroc', 'Admission AUROC', (.65, .9)),
             ('critical_care', 'auroc', 'ICU AUROC', (.75, .95)),
@@ -237,11 +267,10 @@ def p_icu():
 
 
 def fig3_cross_site():
-    ext = EXT / 'mimic_full_external_mcmed' / 'metrics_validation.csv'
-    t_mimic = metrics(ext, 'full')
-    t_ext = metrics(ext, 'mcmed')
-    t_full = metrics(MC / 'mimic_mcmed' / 'metrics_validation.csv')
-    t_stan = metrics(CORE) if CORE.exists() else t_full          # same shared features as the external run
+    t_mimic = table('mimic_internal')
+    t_ext = table('mimic_to_stanford')
+    t_full = table('stanford_patient')
+    t_stan = table('stanford_core_features') if CORE.exists() else t_full          # same shared features as the external run
     ref_label = ('Trained and tested on Stanford, same features' if CORE.exists()
                  else 'Trained and tested on Stanford (reference)')
     fig, axes = plt.subplots(1, 3, figsize=(DOUBLE, 62 * MM), sharey=True, gridspec_kw={'wspace': .2})
@@ -283,8 +312,7 @@ def fig3_cross_site():
 
 def fig4_transfer_gap():
     """Single-column summary: AUROC lost moving MIMIC -> Stanford, by input type."""
-    ext = EXT / 'mimic_full_external_mcmed' / 'metrics_validation.csv'
-    t_mimic, t_ext = metrics(ext, 'full'), metrics(ext, 'mcmed')
+    t_mimic, t_ext = table('mimic_internal'), table('mimic_to_stanford')
     groups = [('acuity_only', 'ESI only'), ('xgb_tabular', 'Tabular'), ('fusion', 'Tabular + text'),
               ('text', 'Text only')]
     fig, ax = plt.subplots(figsize=(SINGLE, 52 * MM))
@@ -306,8 +334,10 @@ def fig5_gap_decomposition():
     """Split the Stanford-internal (all features) vs MIMIC-external gap into feature loss and site shift."""
     if not CORE.exists():
         return
-    ext = EXT / 'mimic_full_external_mcmed' / 'metrics_validation.csv'
-    t_full, t_core, t_ext = metrics(MC / 'mimic_mcmed' / 'metrics_validation.csv'), metrics(CORE), metrics(ext, 'mcmed')
+    t_full, t_core, t_ext = table('stanford_patient'), table('stanford_core_features'), table('mimic_to_stanford')
+    gap = None
+    if SPLIT == 'test':  # paired bootstrap CI of the full gap (same Stanford test visits for all three models)
+        gap = pd.read_csv(TEST / 'contrasts.csv').set_index(['contrast', 'target', 'metric'])
     groups = [('acuity_only', 'ESI only'), ('xgb_tabular', 'XGBoost,\ntabular'), ('tabular', 'MLP,\ntabular'),
               ('xgb_text', 'XGBoost +\ntext'), ('fusion', 'Fusion,\nClinicalBERT'), ('text', 'Text only')]
     fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 58 * MM), sharey=True, gridspec_kw={'wspace': .08})
@@ -325,8 +355,13 @@ def fig5_gap_decomposition():
             bottom = np.where(part < 0, down, up)
             ax.bar(x, part, .6, bottom=bottom, color=colour, edgecolor='white', linewidth=.4, label=label)
             down, up = np.where(part < 0, down + part, down), np.where(part < 0, up, up + part)
-        for xi, fv, sv, lo in zip(x, feat, site, down):
+        for xi, fv, sv, lo, (a, _) in zip(x, feat, site, down, groups):
             net = -(fv + sv)
+            if gap is not None:  # contrast is (Stanford all features - MIMIC model): flip sign to "change"
+                g = gap.loc[(f'full gap: {a}', tg, 'auroc')]
+                ax.errorbar(xi, net, yerr=[[net + g.ci_high], [-g.ci_low - net]], fmt='none', ecolor=INK,
+                            elinewidth=.5, capsize=1.2, capthick=.5, zorder=5)
+                lo = min(lo, -g.ci_high)
             txt = '0.000' if abs(net) < .0005 else f'{net:+.3f}'.replace('-', '\u2212')
             ax.text(xi, lo - .004, txt, ha='center', va='top', fontsize=5)
         ax.axhline(0, color=INK, lw=.5)
@@ -343,7 +378,11 @@ def fig5_gap_decomposition():
 
 
 if __name__ == '__main__':
-    fig1_profile()
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--split', choices=['validation', 'test'], default='validation')
+    SPLIT = ap.parse_args().split
+    if SPLIT == 'validation':
+        fig1_profile()  # cohort profile does not depend on the split
     fig2_stanford_models()
     fig3_cross_site()
     fig4_transfer_gap()
