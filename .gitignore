@@ -22,3 +22,5 @@ results/locked_test_export.tar.gz
 results/locked_test_export/
 results/secondary_export.tar.gz
 results/secondary_export/
+results/transport_export.tar.gz
+results/transport_export/

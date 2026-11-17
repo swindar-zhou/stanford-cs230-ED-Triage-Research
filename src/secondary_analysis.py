@@ -40,14 +40,14 @@ def fit_logistic(x, y, offset_only=False, iters=50):
         p = sigmoid(a + b * x)
         w = np.maximum(p * (1 - p), 1e-12)
         if offset_only:
-            step = np.sum(y - p) / np.sum(w)
+            step = np.clip(np.sum(y - p) / np.sum(w), -5, 5)
             a += step
             if abs(step) < 1e-10:
                 break
         else:
             g = np.array([np.sum(y - p), np.sum((y - p) * x)])
             H = np.array([[np.sum(w), np.sum(w * x)], [np.sum(w * x), np.sum(w * x * x)]])
-            d = np.linalg.solve(H + 1e-9 * np.eye(2), g)
+            d = np.clip(np.linalg.solve(H + 1e-9 * np.eye(2), g), -5, 5)
             a, b = a + d[0], b + d[1]
             if np.abs(d).max() < 1e-10:
                 break
