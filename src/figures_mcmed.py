@@ -8,8 +8,8 @@ Reads only the aggregate exports copied back from AWS (no visit-level data):
 Validation splits only; the locked test splits are never read.
 
 Style follows Nature's figure guide: Arial, 5-7 pt text, bold lowercase panel letters, 0.5 pt axes,
-single (89 mm) or double (183 mm) column width, vector PDF with embedded fonts. Colours are the first three
-slots of the colour-blind-checked categorical palette (blue, orange, aqua) plus neutral grey.
+single (89 mm) or double (183 mm) column width, vector PDF with embedded fonts. Colours are the Alora brand colours
+(purple, coral, deep violet) plus a neutral grey, checked for colour-blind separation.
 """
 import json
 from pathlib import Path
@@ -23,12 +23,17 @@ ROOT = Path(__file__).resolve().parents[1]
 FIG = ROOT / 'reports' / 'figures'
 MC = ROOT / 'results' / 'mcmed_export' / 'results'
 EXT = ROOT / 'results' / 'mimic_external_export' / 'results'
+CORE = ROOT / 'results' / 'core_control_export' / 'results' / 'mimic_mcmed_core_features' / 'metrics_validation.csv'
 MM = 1 / 25.4
 SINGLE, DOUBLE = 89 * MM, 183 * MM
 
-INK, INK2, MUTED, LIGHT = '#0b0b0b', '#52514e', '#8a8984', '#d9d8d4'
-BLUE, ORANGE, AQUA, GREY = '#2a78d6', '#eb6834', '#1baf7a', '#9a9993'
-BLUES = ['#d3e3f7', '#8fb8ec', '#2a78d6', '#163f73']        # one-hue ramp, light -> dark, for ordered destinations
+# Colours follow the Alora AI site (call-alora.com): purple #8e6bbf primary, coral #eb8457 accent, plum ink
+# #1e0f2b. The three categorical slots pass the colour-blind checks all-pairs (worst CVD dE 15.5, normal dE 15.9);
+# coral is below 3:1 contrast on white, so every coral mark carries a value label or a table row.
+INK, INK2, MUTED, LIGHT = '#1e0f2b', '#4a3d58', '#8a8094', '#ddd5e6'
+PRIMARY, ACCENT, DEEP, GREY = '#8e6bbf', '#eb8457', '#5b3f8f', '#a59fae'
+RAMP = ['#ece4f6', '#c3aee0', '#8e6bbf', '#3b2560']          # one-hue ramp, light -> dark, for ordered destinations
+BAND = '#f7f4fa'
 
 plt.rcParams.update({
     'font.family': 'sans-serif', 'font.sans-serif': ['Arial', 'Helvetica', 'DejaVu Sans'],
@@ -85,7 +90,7 @@ def fig1_profile():
     nh = [nh_s['community_discharge'], np.nan, nh_s['other_inpatient'], nh_s['critical_care'], nh_s['hospital_transfer']]
     y = np.arange(len(dest))[::-1]
     h = .36
-    ax.barh(y + h / 2, np.array(mc) * 100, h, color=BLUE, label='Stanford (MC-MED)')
+    ax.barh(y + h / 2, np.array(mc) * 100, h, color=PRIMARY, label='Stanford (MC-MED)')
     ax.barh(y - h / 2, np.array(nh) * 100, h, color=GREY, label='US national (NHAMCS 2020-21)')
     for yi, a, b in zip(y, mc, nh):
         for off, v in ((h / 2, a), (-h / 2, b)):
@@ -104,7 +109,7 @@ def fig1_profile():
     tab = pd.DataFrame({lv: [p['esi_by_destination'][lv][d] or 0 for d in order] for lv in levels}, index=order).T
     shares = tab.div(tab.sum(1), axis=0) * 100
     left = np.zeros(len(levels)); yy = np.arange(len(levels))[::-1]
-    for d, c in zip(order, BLUES):
+    for d, c in zip(order, RAMP):
         ax.barh(yy, shares[d], left=left, color=c, edgecolor='white', linewidth=.4, label=d, height=.7)
         left += shares[d].values
     ax.set_yticks(yy, [f'{lv}\n(n={tab.loc[lv].sum():,})' for lv in levels])
@@ -121,7 +126,7 @@ def fig1_profile():
               'ESI 3 patients admitted,\nobserved or to ICU']
     vals = [tm['icu_triaged_esi_3_to_5'], tm['esi_1_2_discharged'], tm['esi_3_admitted_or_icu']]
     yy = np.arange(3)[::-1]
-    ax.barh(yy, np.array(vals) * 100, .55, color=BLUE)
+    ax.barh(yy, np.array(vals) * 100, .55, color=PRIMARY)
     for yi, v in zip(yy, vals):
         ax.text(v * 100 + 1.5, yi, f'{v * 100:.1f}%', va='center', fontsize=5.5)
     ax.set_yticks(yy, labels); ax.set_xlim(0, 50); ax.set_xlabel('Share (%)')
@@ -140,12 +145,12 @@ def fig1_profile():
     for yi, (lab, ours, pub, src) in zip(yy, rows):
         if not np.isnan(pub):
             ax.plot([pub, ours], [yi, yi], color=LIGHT, lw=1.2, zorder=1)
-            ax.scatter(pub, yi, s=14, color=ORANGE, zorder=2, edgecolor='white', linewidth=.4)
+            ax.scatter(pub, yi, s=14, color=ACCENT, zorder=2, edgecolor='white', linewidth=.4)
             ax.text(pub, yi - .25, src, ha='center', va='top', fontsize=4.8, color=INK2)
-        ax.scatter(ours, yi, s=14, color=BLUE, zorder=3, edgecolor='white', linewidth=.4)
+        ax.scatter(ours, yi, s=14, color=PRIMARY, zorder=3, edgecolor='white', linewidth=.4)
         ax.text(max(ours, 0 if np.isnan(pub) else pub) + .008, yi, f'{ours:.2f}', ha='left', va='center', fontsize=5, color=INK2)
-    ax.scatter([], [], s=14, color=BLUE, label='MC-MED (this study)')
-    ax.scatter([], [], s=14, color=ORANGE, label='Published')
+    ax.scatter([], [], s=14, color=PRIMARY, label='MC-MED (this study)')
+    ax.scatter([], [], s=14, color=ACCENT, label='Published')
     ax.set_yticks(yy, [r[0] for r in rows]); ax.set_ylim(-.8, 2.6)
     ax.set_xlim(.5, .9); ax.set_xlabel('AUROC of ESI alone')
     ax.legend(loc='lower right', handletextpad=.2, borderaxespad=0, bbox_to_anchor=(1.02, 0))
@@ -157,7 +162,7 @@ def fig1_profile():
     bb = p['bounce_back_after_discharge']
     lv = ['ESI 2', 'ESI 3', 'ESI 4']
     v = [bb['by_esi_returned_72h_admitted'][l] * 100 for l in lv]
-    ax.bar(np.arange(3), v, .55, color=BLUE)
+    ax.bar(np.arange(3), v, .55, color=PRIMARY)
     for i, x in enumerate(v):
         ax.text(i, x + .08, f'{x:.1f}', ha='center', va='bottom', fontsize=5.5)
     ax.axhline(bb['returned_within_72h_and_admitted'] * 100, color=MUTED, lw=.5, ls=(0, (2, 2)))
@@ -172,7 +177,7 @@ def fig1_profile():
     ax = axes[1, 2]
     md = p['missingness_by_destination']
     v = [md[d]['any_triage_vital_missing'] * 100 for d in order]
-    ax.bar(np.arange(4), v, .55, color=BLUES)
+    ax.bar(np.arange(4), v, .55, color=RAMP)
     for i, x in enumerate(v):
         ax.text(i, x + .2, f'{x:.1f}', ha='center', va='bottom', fontsize=5.5)
     ax.set_xticks(np.arange(4), ['Disch.', 'Obs.', 'Inpatient', 'ICU']); ax.set_ylim(0, 13)
@@ -195,7 +200,7 @@ def dotplot(ax, tables, target, metric, colours, labels, xlim, ref=None):
         ax.errorbar(v, yy + off, xerr=sd, fmt='o', ms=2.6, color=c, mec='white', mew=.3, elinewidth=.5,
                     capsize=0, label=lab)
     for yi in yy[::2]:
-        ax.axhspan(yi - .5, yi + .5, color='#f4f4f2', zorder=0, lw=0)
+        ax.axhspan(yi - .5, yi + .5, color=BAND, zorder=0, lw=0)
     if ref is not None:
         ax.axvline(ref, color=MUTED, lw=.5, ls=(0, (2, 2)))
     ax.set_xlim(*xlim); ax.set_ylim(-.6, len(arms) - .4)
@@ -203,9 +208,9 @@ def dotplot(ax, tables, target, metric, colours, labels, xlim, ref=None):
 
 
 def fig2_stanford_models():
-    settings = [('mimic_mcmed', 'Patient split (primary)', BLUE),
-                ('mimic_mcmed_temporal_split', 'Temporal split', ORANGE),
-                ('mimic_mcmed_obs_exclude', 'Observation stays excluded', AQUA)]
+    settings = [('mimic_mcmed', 'Patient split (primary)', PRIMARY),
+                ('mimic_mcmed_temporal_split', 'Temporal split', ACCENT),
+                ('mimic_mcmed_obs_exclude', 'Observation stays excluded', DEEP)]
     tabs = [metrics(MC / d / 'metrics_validation.csv') for d, _, _ in settings]
     fig, axes = plt.subplots(1, 3, figsize=(DOUBLE, 62 * MM), sharey=True, gridspec_kw={'wspace': .2})
     spec = [('admission_or_transfer', 'auroc', 'Admission AUROC', (.65, .9)),
@@ -235,7 +240,10 @@ def fig3_cross_site():
     ext = EXT / 'mimic_full_external_mcmed' / 'metrics_validation.csv'
     t_mimic = metrics(ext, 'full')
     t_ext = metrics(ext, 'mcmed')
-    t_stan = metrics(MC / 'mimic_mcmed' / 'metrics_validation.csv')
+    t_full = metrics(MC / 'mimic_mcmed' / 'metrics_validation.csv')
+    t_stan = metrics(CORE) if CORE.exists() else t_full          # same shared features as the external run
+    ref_label = ('Trained and tested on Stanford, same features' if CORE.exists()
+                 else 'Trained and tested on Stanford (reference)')
     fig, axes = plt.subplots(1, 3, figsize=(DOUBLE, 62 * MM), sharey=True, gridspec_kw={'wspace': .2})
     spec = [('admission_or_transfer', 'auroc', 'Admission AUROC', (.65, .9)),
             ('critical_care', 'auroc', 'ICU AUROC', (.75, .95)),
@@ -246,16 +254,20 @@ def fig3_cross_site():
         b = t_ext[('value', tg, mt)].reindex(arms).values
         s = t_stan[('value', tg, mt)].reindex(arms).values
         for yi in yy[::2]:
-            ax.axhspan(yi - .5, yi + .5, color='#f4f4f2', zorder=0, lw=0)
+            ax.axhspan(yi - .5, yi + .5, color=BAND, zorder=0, lw=0)
         for yi, x0, x1 in zip(yy, a, b):
             ax.annotate('', xy=(x1, yi), xytext=(x0, yi),
                         arrowprops=dict(arrowstyle='-|>', color=LIGHT, lw=.8, mutation_scale=5, shrinkA=2, shrinkB=2))
         ax.scatter(a, yy, s=11, color=GREY, zorder=3, edgecolor='white', linewidth=.3,
                    label='Trained and tested on MIMIC (Boston)')
-        ax.scatter(b, yy, s=11, color=BLUE, zorder=4, edgecolor='white', linewidth=.3,
+        ax.scatter(b, yy, s=11, color=PRIMARY, zorder=4, edgecolor='white', linewidth=.3,
                    label='Trained on MIMIC, tested on Stanford')
-        ax.scatter(s, yy, s=13, facecolor='none', edgecolor=ORANGE, linewidth=.7, zorder=5,
-                   label='Trained and tested on Stanford (reference)')
+        ax.scatter(s, yy, s=13, facecolor='none', edgecolor=ACCENT, linewidth=.7, zorder=5,
+                   label=ref_label)
+        if CORE.exists():
+            f = t_full[('value', tg, mt)].reindex(arms).values
+            ax.scatter(f, yy, s=14, marker='|', color=DEEP, linewidth=.8, zorder=6,
+                       label='Trained and tested on Stanford, all features')
         if mt == 'auprc':
             ax.axvline(p_icu(), color=MUTED, lw=.5, ls=(0, (2, 2)))
             ax.text(p_icu() + .01, 7.35, 'Stanford prevalence', fontsize=5, color=MUTED, va='center')
@@ -265,7 +277,7 @@ def fig3_cross_site():
         if i:
             ax.tick_params(axis='y', length=0)
     h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc='upper center', bbox_to_anchor=(.55, -0.02), ncol=3, handletextpad=.1, columnspacing=1.5)
+    fig.legend(h, l, loc='upper center', bbox_to_anchor=(.55, -0.02), ncol=2, handletextpad=.1, columnspacing=1.5)
     save(fig, 'mcmed_fig3_cross_site')
 
 
@@ -277,7 +289,7 @@ def fig4_transfer_gap():
               ('text', 'Text only')]
     fig, ax = plt.subplots(figsize=(SINGLE, 52 * MM))
     x = np.arange(len(groups)); w = .36
-    for off, tg, lab, c in ((-w / 2, 'admission_or_transfer', 'Admission', BLUE), (w / 2, 'critical_care', 'ICU', ORANGE)):
+    for off, tg, lab, c in ((-w / 2, 'admission_or_transfer', 'Admission', PRIMARY), (w / 2, 'critical_care', 'ICU', ACCENT)):
         d = [t_ext.loc[a, ('value', tg, 'auroc')] - t_mimic.loc[a, ('value', tg, 'auroc')] for a, _ in groups]
         ax.bar(x + off, d, w, color=c, label=lab)
         for xi, v in zip(x + off, d):
@@ -290,8 +302,43 @@ def fig4_transfer_gap():
     save(fig, 'mcmed_fig4_transfer_gap')
 
 
+def fig5_gap_decomposition():
+    """Split the Stanford-internal (all features) vs MIMIC-external gap into feature loss and site shift."""
+    if not CORE.exists():
+        return
+    ext = EXT / 'mimic_full_external_mcmed' / 'metrics_validation.csv'
+    t_full, t_core, t_ext = metrics(MC / 'mimic_mcmed' / 'metrics_validation.csv'), metrics(CORE), metrics(ext, 'mcmed')
+    groups = [('acuity_only', 'ESI only'), ('xgb_tabular', 'XGBoost,\ntabular'), ('tabular', 'MLP,\ntabular'),
+              ('xgb_text', 'XGBoost +\ntext'), ('fusion', 'Fusion,\nClinicalBERT'), ('text', 'Text only')]
+    fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 58 * MM), sharey=True, gridspec_kw={'wspace': .08})
+    x = np.arange(len(groups))
+    for i, (ax, (tg, title)) in enumerate(zip(axes, [('admission_or_transfer', 'Admission AUROC'),
+                                                     ('critical_care', 'ICU AUROC')])):
+        v = lambda t, a: t.loc[a, ('value', tg, 'auroc')]
+        feat = np.array([v(t_full, a) - v(t_core, a) for a, _ in groups])     # lost by dropping history/comorbidity/pain
+        site = np.array([v(t_core, a) - v(t_ext, a) for a, _ in groups])      # lost by training in Boston
+        ax.bar(x, -feat, .6, color=PRIMARY, label='Fewer features (Stanford, all \u2192 shared features)')
+        ax.bar(x, -site, .6, bottom=-feat, color=ACCENT, edgecolor='white', linewidth=.4,
+               label='Different hospital (Stanford-trained \u2192 MIMIC-trained)')
+        for xi, fv, sv in zip(x, feat, site):
+            ax.text(xi, -(fv + sv) - .004, f'{-(fv + sv):+.3f}'.replace('-', '\u2212'), ha='center', va='top',
+                    fontsize=5)
+        ax.axhline(0, color=INK, lw=.5)
+        ax.set_xticks(x, [g[1] for g in groups]); ax.tick_params(axis='x', length=0)
+        ax.spines['bottom'].set_visible(False)
+        ax.set_title(title, pad=4)
+        panel(ax, 'ab'[i], x=-0.02 if i else -0.16)
+    axes[0].set_ylabel('AUROC change vs Stanford model\nwith all features')
+    lo = min(ax.get_ylim()[0] for ax in axes)
+    axes[0].set_ylim(lo - .01, .01)
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc='upper center', bbox_to_anchor=(.5, -0.02), ncol=2, handlelength=.8)
+    save(fig, 'mcmed_fig5_gap_decomposition')
+
+
 if __name__ == '__main__':
     fig1_profile()
     fig2_stanford_models()
     fig3_cross_site()
     fig4_transfer_gap()
+    fig5_gap_decomposition()
