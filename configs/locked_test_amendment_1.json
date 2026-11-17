@@ -1,0 +1,38 @@
+{
+  "status": "amendment 1 to configs/locked_test_protocol_ehr.json; written 2026-11-17 while the locked test predictions were being generated and before any test metric was viewed",
+  "scope": "secondary, descriptive analyses of the locked predictions; no model, feature, seed or primary metric changes",
+  "predictions": "the 5-seed mean probability per visit (seed ensemble) from the locked runs",
+  "runs": ["stanford_patient", "stanford_temporal", "mimic_internal", "mimic_to_stanford"],
+  "arms": ["acuity_only (ESI)", "xgb_tabular", "fusion (ClinicalBERT)"],
+  "targets": ["admission (any non-discharge class)", "ICU (critical_care)"],
+  "analyses": {
+    "subgroups": {
+      "groups": {
+        "age": ["18-44", "45-64", "65-79", "80+"],
+        "sex": "recorded gender",
+        "esi": ["1", "2", "3", "4", "5", "unknown"],
+        "arrival": ["ambulance or helicopter", "other"],
+        "time": ["night 00:00-05:59", "day 06:00-23:59"],
+        "race_ethnicity": ["Hispanic/Latino", "White", "Black", "Asian", "Other", "Unknown or declined"],
+        "payer (MC-MED only)": ["Medicare", "Medicaid", "other or not recorded"]
+      },
+      "race_ethnicity_mapping": "Hispanic/Latino if MC-MED Ethnicity is Hispanic/Latino or the MIMIC race string starts with HISPANIC or is SOUTH AMERICAN; otherwise by race: WHITE*, PORTUGUESE -> White; BLACK* -> Black; ASIAN* -> Asian; AIAN, NHPI, Other, multiple -> Other; unknown, declined, unable, missing -> Unknown or declined. Race, ethnicity and payer are used only to define subgroups, never as model inputs.",
+      "metrics": ["AUROC and AUPRC within the subgroup", "model minus ESI AUROC within the subgroup (paired)", "alert rate and recall at the overall 5% alert threshold (one threshold for everyone)"],
+      "suppression": "a subgroup row is withheld if it has fewer than 11 visits, positives or negatives"
+    },
+    "calibration": ["observed vs mean predicted risk", "calibration intercept (offset logistic) and slope", "ECE over 10 equal-frequency bins", "Brier score", "decile reliability table"],
+    "recalibration": {
+      "model": "MIMIC-trained xgb_tabular and fusion scored at Stanford",
+      "methods": ["intercept-only update", "Platt (logistic on logit p)"],
+      "fit_on": "random patient-level subsamples of Stanford validation visits: 100, 250, 500, 1000, 2500, 5000 and all; 50 repeats each",
+      "evaluate_on": "Stanford test split (for the validation-only dry run: fit on half of validation patients, evaluate on the other half)",
+      "metrics": ["calibration intercept and slope", "ECE", "Brier", "net benefit at 10% (ICU) and 30% (admission) risk thresholds"]
+    },
+    "decision_curves": {
+      "thresholds": {"admission": "0.05 to 0.80 by 0.05", "icu": "0.005, 0.01, 0.02 to 0.30 by 0.02"},
+      "strategies": ["treat all", "ESI-only model", "xgb_tabular", "fusion", "MIMIC fusion raw and Platt-recalibrated on all Stanford validation (Stanford sets only)"],
+      "uncertainty": "patient-level bootstrap, 1000 replicates"
+    }
+  },
+  "export": "aggregate tables only; counts under 11 withheld"
+}
