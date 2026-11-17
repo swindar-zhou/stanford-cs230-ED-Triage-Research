@@ -6,10 +6,13 @@ Every number here comes from the aggregate exports copied back from AWS:
 
 - `results/mcmed_export/`: profile, three cohorts, models on the patient and temporal splits
 - `results/mimic_external_export/`: MIMIC-trained models scored on MIMIC and on Stanford
+- `results/core_control_export/`: Stanford-trained models restricted to the features both sites share
+  (`--core-features`, run on 2026-11-17)
 
 Exported counts under 11 visits are suppressed (—). Figures: `python -m src.figures_mcmed` writes
 `reports/figures/mcmed_fig*.{pdf,png}`. The PDFs use Arial with embedded fonts and Nature column widths
-(183 mm double, 89 mm single).
+(183 mm double, 89 mm single). Colours follow the Alora AI site: purple `#8e6bbf`, coral `#eb8457`,
+deep violet `#5b3f8f`, ink `#1e0f2b`. All three were checked for colour-blind separation.
 
 ## Summary
 
@@ -32,7 +35,11 @@ Exported counts under 11 visits are suppressed (—). Figures: `python -m src.fi
    still beats ESI everywhere except ICU AUROC.
 7. **Complaint text transfers worst.** Text-only AUROC drops by 0.10 for admission and 0.09 for ICU.
    For ICU at Stanford, the MIMIC fusion model (0.885) ranks below MIMIC tabular-only models (0.895-0.897).
-8. **Clinical pretraining does not matter here.** ClinicalBERT and general-domain BERT give the same
+8. **Half the admission gap is missing features, not the hospital.** Restricting Stanford's own model
+   to the shared features costs 0.023 admission AUROC (fusion) and 0.033 (XGBoost tabular). Prior
+   utilisation and comorbidity carry real signal for admission. For ICU, almost the whole gap is the
+   hospital: feature loss costs ≤ 0.005, site shift costs 0.013-0.035 (Figure 5).
+9. **Clinical pretraining does not matter here.** ClinicalBERT and general-domain BERT give the same
    results in every setting (difference ≤ 0.003 AUROC).
 
 ## Figure 1. What the Stanford data shows before any model
@@ -110,8 +117,9 @@ Each row is one model, trained and selected on MIMIC-IV-ED (patient split):
 
 - **Grey dot:** MIMIC validation.
 - **Blue dot:** the same model scored unchanged on Stanford's validation split.
-- **Orange ring:** the same model type trained at Stanford (Figure 2), shown as the ceiling for local
-  training.
+- **Coral ring:** the same model type trained at Stanford on the same shared features (the fair
+  comparison).
+- **Violet tick:** the same model type trained at Stanford on all features (Figure 2).
 
 | Model | MIMIC Adm AUROC | Stanford Adm AUROC | MIMIC ICU AUROC | Stanford ICU AUROC | MIMIC ICU AUPRC | Stanford ICU AUPRC |
 |---|---|---|---|---|---|---|
@@ -142,6 +150,46 @@ Triage vitals and ESI transfer well. Free-text complaints do not.
 Admission is also defined differently at the two sites. Stanford counts observation stays as admissions;
 MIMIC labels come from the hospital record.
 
+## Figure 5. Feature loss vs site shift
+
+![Figure 5](figures/mcmed_fig5_gap_decomposition.png)
+
+The external model sees fewer features than Stanford's own model, so the gap between them has two parts.
+The control run trains at Stanford on exactly the external feature set:
+
+- **Feature loss** (violet) = Stanford, all features − Stanford, shared features.
+- **Site shift** (coral) = Stanford, shared features − MIMIC-trained model scored at Stanford.
+
+The bar total is the full gap. AUROC, validation split, 5 seeds:
+
+| Model | Adm: all | Adm: shared | Adm: MIMIC→Stanford | ICU: all | ICU: shared | ICU: MIMIC→Stanford |
+|---|---|---|---|---|---|---|
+| ESI only (nurse triage) | 0.674 | 0.674 | 0.673 | 0.838 | 0.838 | 0.838 |
+| MLP, complaint text only | 0.724 | 0.724 | 0.696 | 0.803 | 0.804 | 0.770 |
+| XGBoost, tabular | 0.818 | 0.785 | 0.776 | 0.913 | 0.909 | 0.896 |
+| XGBoost + complaint keywords | 0.821 | 0.791 | 0.774 | 0.914 | 0.909 | 0.897 |
+| MLP, tabular | 0.821 | 0.787 | 0.777 | 0.913 | 0.908 | 0.895 |
+| XGBoost + ClinicalBERT text | 0.832 | 0.810 | 0.793 | 0.918 | 0.915 | 0.896 |
+| Fusion, general BERT | 0.841 | 0.818 | 0.796 | 0.924 | 0.921 | 0.885 |
+| Fusion, ClinicalBERT | 0.842 | 0.819 | 0.799 | 0.924 | 0.920 | 0.885 |
+
+ICU AUPRC for fusion (ClinicalBERT) is 0.410 with all features, 0.389 with shared features and 0.265
+after transfer. With 5% of visits alerted, ICU recall is 60%, 57% and 47%.
+
+What the split shows:
+
+- **Admission.** For tabular models, most of the gap is feature loss: 0.033 of 0.042 for XGBoost. Prior
+  ED and hospital use and comorbidities, which MIMIC cannot supply in the same form, matter for
+  predicting admission. For fusion the gap splits about evenly: 0.023 feature loss, 0.020 site shift.
+- **ICU.** Almost all of the gap is site shift. It is largest for models that use complaint text: 0.035
+  for fusion, 0.033 for text only, and 0.013 for XGBoost tabular. Vital signs and ESI predict ICU need
+  in much the same way in both hospitals. Complaint text does not.
+- **ICU AUPRC** is hit harder than AUROC (0.389 → 0.265 for fusion). Ranking moves a little, but the top
+  of the list holds fewer ICU patients, consistent with a different case mix and ICU rate.
+- **Practical reading.** A model moved to a new hospital keeps most of its ICU ranking, but local
+  utilisation history is worth including where available, and the text branch should be retrained or
+  recalibrated locally.
+
 ## How this relates to prior work
 
 | Study | Data and timing | Outcome | Reported AUROC | What this project adds |
@@ -166,11 +214,9 @@ Three things are new here:
 
 ## Caveats
 
-- **The external comparison changes features as well as site.** In `--external` mode,
-  `src/mimic_multimodal.py` uses only features both sites share (`EXTERNAL_DROP`: no prior utilisation,
-  no Charlson comorbidities, no pain). The Stanford-trained reference (orange rings) uses the full
-  feature set. The Stanford-internal vs external gap therefore mixes site shift with feature loss.
-  - Next run: train at Stanford on the shared features only, to separate the two.
+- **Shared features in the external comparison.** `--external` and `--core-features` use only features
+  both sites share (`EXTERNAL_DROP`: no prior utilisation, no Charlson comorbidities, no pain). Figure 5
+  separates that feature loss from site shift.
 - **ESI only, ICU AUPRC, external (0.152) vs internal (0.190).** AUROC is identical (0.838). The two
   logistic fits differ only in how they score tied ESI levels, which moves AUPRC, not ranking.
 - **MC-MED has no hospital-transfer class.** The transfer metrics are empty, and the "No positive
@@ -185,9 +231,10 @@ On the AWS instance (see `cloud/aws/README.md`):
 ```sh
 bash cloud/aws/download_mcmed.sh core && bash cloud/aws/run_mcmed.sh
 bash cloud/aws/download_mimic.sh && bash cloud/aws/run_mimic_external.sh
+bash cloud/aws/run_core_control.sh
 ```
 
-On a laptop, from the two aggregate exports only:
+On a laptop, from the three aggregate exports only:
 
 ```sh
 python -m src.figures_mcmed
