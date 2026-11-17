@@ -137,6 +137,14 @@ codes, not clinical pretraining. XGBoost with multi-hot codes remains best for t
 Read the [text results](reports/text_results.md). Reproduce with `python -m src.text_eval` and
 `python -m src.figures_text` (needs `transformers`; first run downloads the two encoders).
 
+## Stanford ED (MC-MED) and MIMIC → Stanford external validation
+
+Run on AWS on 2026-11-16, validation splits only. Fusion (triage tabular + ClinicalBERT complaint) reaches
+admission AUROC 0.842 and ICU AUROC 0.924 at Stanford, against 0.674 and 0.838 for ESI alone. A model
+trained on MIMIC and tested unchanged at Stanford reaches 0.799 and 0.885. Complaint text is the part that
+transfers worst. Read the [MC-MED results](reports/mcmed_results.md) (Nature-style figures in
+`reports/figures/mcmed_fig*.pdf`, `python -m src.figures_mcmed`).
+
 ## MIMIC-IV-ED (pipeline ready)
 
 The open [MIMIC-IV-ED demo](https://physionet.org/content/mimic-iv-ed-demo/2.2/) plus the
