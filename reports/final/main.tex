@@ -23,7 +23,7 @@
 % Marks author-owned interpretation. Set to \newcommand{\yourwords}{} once rewritten.
 \newcommand{\yourwords}{\textcolor{blue}{$\triangleright$}~}
 
-\title{Predicting Emergency Department Disposition at Triage:\\ From a National Survey to Two Academic EDs}
+\title{Deep Learning for ED Triage Destination Prediction}
 
 \author{%
   Swindar Zhou \\
@@ -256,7 +256,8 @@ recalibrating the text branch locally. With more time we would run the reverse d
 (Stanford$\to$Boston), fine-tune the text encoder at the target site, and test NHAMCS 2019 and 2023 under the
 locked protocol in \texttt{configs/final\_test\_protocol.json}.
 
-Code is available at: \url{https://github.com/swindar-zhou/stanford-cs230-ED-Triage-Research}.
+{\raggedright Code is available at:
+\url{https://github.com/swindar-zhou/stanford-cs230-ED-Triage-Research}.\par}
 \todo{The repository is private; make it public or add the course staff before submission.}
 
 \section{Contributions}
@@ -265,15 +266,23 @@ experiments and analyses. \todo{Add any collaborators, and acknowledge mentors o
 on the project (e.g.\ the Stanford ED meeting), with their permission.}
 
 \section{AI Disclosure}
-\todo{Check this against what you actually did, and edit it in your own words.}
-We used Anthropic's Claude (via Claude Code) as a coding assistant. It was used for: writing and debugging
-data-processing, training and evaluation code (including unit tests for leakage checks) and figure
-scripts; technical explanations and troubleshooting of the AWS setup and LaTeX; literature search for
-related work, with every cited paper checked by the author; and drafting, reorganising and copy-editing
-report text, including turning result tables into prose. Claude never received row-level MC-MED or MIMIC
-data; it saw only aggregate metrics exported under the PhysioNet data use agreement. The study design,
-choice of experiments, interpretation of results and conclusions are the author's own, and all reported
-numbers were checked against the exported result files.
+\textbf{Tool used:} Anthropic Claude, through Claude Code (a coding assistant in the terminal).
+
+\textbf{How it was used:}
+\begin{itemize}
+\item \emph{Coding and debugging:} data-processing, training and evaluation code, unit tests for
+  feature leakage, and figure scripts.
+\item \emph{Technical troubleshooting:} the encrypted AWS setup used for the restricted data, and LaTeX.
+\item \emph{Literature search:} finding related work; every cited paper was read and checked by the author.
+\item \emph{Writing support:} outlining, reorganising the report into the course template, turning result
+  tables into prose, and copy-editing for grammar and clarity.
+\end{itemize}
+
+\textbf{Data handling.} Claude never received row-level MC-MED or MIMIC data. It saw only aggregate
+metrics exported under the PhysioNet data use agreement, with counts under 11 suppressed.
+
+\textbf{Original work.} The study design, choice of experiments, analysis, interpretation of results and
+conclusions are the author's own. All reported numbers were checked against the exported result files.
 
 \section*{References}
 \renewcommand{\bibsection}{}
