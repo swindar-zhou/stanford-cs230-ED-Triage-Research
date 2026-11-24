@@ -1,249 +1,295 @@
-% CS230 final report: DRAFT. Every number comes from an aggregate report in reports/ (cited in the
-% margin comments). Validation splits only, unless marked "test". Items marked TODO must be resolved
-% before submission; see the list at the end of this file.
+% CS230 final report. Every number comes from an aggregate export in results/ (no row-level data).
+% MC-MED / MIMIC numbers are from the locked TEST splits (results/locked_test_export.tar.gz, scored
+% once on 2026-11-17) unless marked "validation". The previous validation-only draft is
+% main_validation_draft.tex.
+% Paragraphs marked \yourwords{} are interpretation/conclusions: per the course AI policy these must be
+% rewritten by the author in their own words before submission.
 \documentclass{article}
 \PassOptionsToPackage{numbers,compress}{natbib}
 \usepackage[final]{neurips_2026}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{hyperref,booktabs,amsmath,graphicx,microtype,xcolor}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts,amsmath}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
 \graphicspath{{../figures/}}
+\newcommand{\pagelimit}{5}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+% Marks author-owned interpretation. Set to \newcommand{\yourwords}{} once rewritten.
+\newcommand{\yourwords}{\textcolor{blue}{$\triangleright$}~}
+
 \title{Predicting Emergency Department Disposition at Triage:\\ From a National Survey to Two Academic EDs}
-\author{Swindar Zhou \\ \texttt{swindar@stanford.edu}}
+
+\author{%
+  Swindar Zhou \\
+  \texttt{swindar@stanford.edu} \\
+}
+
 \begin{document}
 \maketitle
 
 \begin{abstract}
-At triage, an emergency department (ED) nurse assigns an Emergency Severity Index (ESI) level, but not
-where the patient will end up. We predict disposition (discharge, admission, intensive care, transfer) from
-triage-time information in three data sources: the US national NHAMCS survey (34,142 adult visits,
-2020--2022), Stanford's MC-MED (118,385 visits) and Boston's MIMIC-IV-ED. Four findings recur. First,
-rare destinations are a ranking problem, not a decision-rule problem: an MLP that never predicts critical
-care under argmax ranks it with AUROC 0.84, and at a fixed 5\% alert budget, class weighting and focal
-loss do not beat simply thresholding a cross-entropy model. Second, on coded tabular inputs, gradient
-boosting matches or beats neural networks; the neural model wins once free-text chief complaints are
-available (Stanford admission AUROC 0.842 for ClinicalBERT fusion vs 0.818 for XGBoost and 0.674 for ESI
-alone; ICU recall at a 5\% budget 60\% vs 37\% for ESI). Third, the gain from text comes from language
-representations, not clinical pretraining: ClinicalBERT and general BERT agree within 0.003 AUROC in every
-setting. Fourth, the hospital matters: hospital transfer is driven by the facility as much as the patient,
-and a model trained in Boston and tested at Stanford loses 0.043 admission AUROC, half from features
-Stanford has and Boston lacks and half from the site itself, while nearly all of its 0.039 ICU loss is
-site shift concentrated in the text branch.
+At triage, an emergency department (ED) nurse assigns an Emergency Severity Index (ESI) level but does not
+predict where the patient will go. We predict disposition (admission and intensive care, plus hospital
+transfer in national data) from information available at triage, using three sources: the US NHAMCS survey
+(34,142 adult visits, 2020--2022), Stanford's MC-MED (118,385 visits) and Boston's MIMIC-IV-ED (402,356
+stays). We compare ESI alone, logistic regression, XGBoost, tabular MLPs and a fusion network that joins
+tabular features with a frozen BERT encoding of the free-text chief complaint. On Stanford's held-out test
+patients, the fusion network reaches admission AUROC 0.848 (XGBoost 0.829, ESI 0.683) and catches 57\% of
+ICU admissions when alerting the top 5\% of visits (ESI 36\%). Clinical pretraining adds nothing over
+general BERT. Rare destinations are a ranking problem: loss reweighting does not beat thresholding a
+cross-entropy model at a matched alert budget. A model trained in Boston and tested at Stanford loses 0.041
+admission and 0.043 ICU AUROC; the ICU loss is almost entirely site shift in the text branch.
 \end{abstract}
 
 % ---------------------------------------------------------------------------------------------------
 \section{Introduction}
 ED crowding makes early knowledge of a patient's destination valuable: a bed request placed at triage
 instead of hours later shortens boarding, and a patient likely to need intensive care can be seen sooner.
-ESI is designed to order patients by urgency and resource use, not to predict disposition, and at
-Stanford 16.9\% of patients who went to the ICU were triaged ESI 3--5 while 33.6\% of ESI 1--2 patients
-went home (Section~\ref{sec:mcmed}).
+ESI orders patients by urgency and expected resource use; it is not designed to predict disposition. On
+Stanford data, 16.9\% of patients who went to the ICU were triaged ESI 3--5, while 33.6\% of ESI 1--2
+patients went home.
 
-\textbf{Task.} Input: a single adult ED visit's triage-time record (demographics, arrival mode, first vital
-signs, ESI or urgency level, chief complaint as code or free text, and, where available, prior utilisation
-and comorbidities). Output: probabilities for disposition classes. NHAMCS uses four classes (community
-discharge, critical care, other inpatient admission, hospital transfer); MC-MED and MIMIC use two binary
-targets, admission (inpatient, observation or ICU vs discharge) and ICU. Observed disposition reflects bed
-availability and local practice as well as illness, so we predict what happened, not what should happen.
+\textbf{Task.} The input is one adult ED visit's triage-time record: demographics, arrival mode, first
+vital signs, ESI (or NHAMCS urgency), the chief complaint as a code or free text, and, where available,
+prior ED/hospital use and comorbidities. We use XGBoost, MLPs, and a fusion network over tabular features
+and a BERT embedding of the complaint to output a predicted probability for each disposition. On NHAMCS the
+output is a 4-way distribution (community discharge, critical care, other inpatient admission, hospital
+transfer); on MC-MED and MIMIC it is two binary targets: \emph{admission} (inpatient, observation or ICU
+vs.\ discharge) and \emph{ICU}. Observed disposition reflects bed availability and local practice as well
+as illness, so we predict what happened, not what should have happened.
 
-\textbf{Change from the milestone.} The milestone used NHAMCS only, because EHR access was pending.
-Credentialed PhysioNet access to MC-MED and MIMIC-IV was granted afterwards, which made the text and
-cross-site experiments possible. All restricted-data computation ran on an encrypted AWS instance; only
-aggregate metrics left it, with counts under 11 suppressed.
+\textbf{Change from the milestone.} The milestone used NHAMCS only. Credentialed PhysioNet access to MC-MED
+and MIMIC-IV arrived afterwards, which enabled the free-text and cross-site experiments. All
+restricted-data computation ran on an encrypted AWS instance; only aggregate metrics left it, with counts
+under 11 suppressed.
 
 % ---------------------------------------------------------------------------------------------------
 \section{Related work}
-Hong et al.~\cite{hong2018} predicted admission at triage in three Yale EDs with gradient boosting and deep
-networks, and Raita et al.~\cite{raita2019} used NHAMCS 2007--15 to predict critical care and
-hospitalisation; both merge transfer into hospitalisation, which we separate. Xie et
-al.~\cite{xie2022} built the MIMIC-IV-ED benchmark (hospitalisation AUROC 0.819, critical outcome 0.880
-for gradient boosting; ESI alone 0.711 and 0.804); we reuse their feature definitions and test the
-resulting models at a second site. At Stanford, Nguyen et al.~\cite{nguyen2021} predicted ICU need within
-24 h among admitted patients at the time of the admission order, with labs (AUROC 0.88; ESI alone 0.67),
-and Chiacchia et al.~\cite{chiacchia2026} predicted organ support or death within 48 h among medical
-admissions (AUROC 0.84, AUPRC 0.20) and stressed alert burden at low prevalence. Our models use triage
-information only, hours earlier, and we evaluate rare outcomes at fixed alert budgets. Populations, timing
-and outcomes differ across these studies, so we compare within our own cohorts, not against published
-headlines. Methodologically we use XGBoost~\cite{chen2016}, focal loss~\cite{lin2017}, temperature
-scaling~\cite{guo2017}, decision curves~\cite{vickers2006}, ClinicalBERT~\cite{alsentzer2019} and
-BERT~\cite{devlin2019}, and follow TRIPOD+AI reporting~\cite{collins2024}.
+\textbf{Triage-time disposition models.} Hong et al.~\cite{hong2018} predicted admission at triage in three
+Yale EDs with gradient boosting and deep networks, and found that adding patient history helped more than
+model choice. Raita et al.~\cite{raita2019} used NHAMCS 2007--15 to predict critical care and
+hospitalisation. Both merge transfer into hospitalisation; we keep it separate because, as we show, it
+depends on the hospital. \textbf{Benchmarks.} Xie et al.~\cite{xie2022} built the MIMIC-IV-ED benchmark
+(hospitalisation AUROC 0.819 and critical outcome 0.880 for gradient boosting; ESI alone 0.711 and 0.804).
+We reuse their feature definitions and, unlike the benchmark, test the trained models at a second hospital.
+\textbf{Stanford ICU prediction.} Nguyen et al.~\cite{nguyen2021} predicted ICU need among admitted
+patients at the admission order, with labs (AUROC 0.88; ESI 0.67), and Chiacchia et
+al.~\cite{chiacchia2026} predicted organ support or death within 48\,h (AUROC 0.84, AUPRC 0.20) and
+stressed alert burden at low prevalence. Our models use triage information only, hours earlier.
+Cohorts, timing and outcomes differ across these studies, so we compare models within our own cohorts.
+\textbf{Methods we build on.} XGBoost~\cite{chen2016}, focal loss~\cite{lin2017}, temperature
+scaling~\cite{guo2017}, decision curves~\cite{vickers2006}, BERT~\cite{devlin2019} and
+ClinicalBERT~\cite{alsentzer2019}; reporting follows TRIPOD+AI~\cite{collins2024}.
 
 % ---------------------------------------------------------------------------------------------------
-\section{Datasets}
+\section{Dataset}
 \begin{table}[h]\centering\scriptsize
-\begin{tabular}{llrll}\toprule
-Source & Setting & Visits & Outcome prevalence & Splits used\\\midrule
-NHAMCS~\cite{cdc} & US national probability sample, 2020--22 & 34,142 & critical care 2.7\%, transfer 3.0\% & train 2020, val 2021, test 2022\\
-MC-MED~\cite{mcmed} & Stanford ED, adult monitored beds & 118,385 & admission 40.6\%, ICU 2.3\% & patient-level and temporal\\
-MIMIC-IV-ED~\cite{mimiced,mimiciv} & Beth Israel Deaconess, Boston & 361,528$^*$ & admission 39.6\%, ICU 5.3\%$^\dagger$ & patient-level\\
+\begin{tabular}{lllll}\toprule
+Source & Setting & Train / val / test visits & Prevalence (test) & Split\\\midrule
+NHAMCS~\cite{cdc} & US national sample & 11,066 / 11,912 / 11,164 & crit.\ care 2.7\%, transfer 3.0\%$^\ddagger$ & by year: 2020 / 2021 / 2022\\
+MC-MED~\cite{mcmed} & Stanford ED & 94,656 / 12,061 / 11,665 & admission 40.6\%, ICU 2.0\% & by patient (also temporal)\\
+MIMIC-IV-ED~\cite{mimiced,mimiciv} & BIDMC, Boston & 321,211 / 40,317 / 40,828 & admission 40.2\%, ICU 5.6\% & by patient\\
 \bottomrule\end{tabular}
-\caption{Data sources. NHAMCS counts are adults after the frozen exclusion rules (milestone Table 1).
-MC-MED and MIMIC test splits are locked and were not scored for this draft. $^*$Train (321,211) plus validation (40,317) stays. $^\dagger$In the validation split; admission includes transfer.}\label{tab:data}\end{table}
+\caption{Data sources (adults). Splits are patient-disjoint where patients repeat. $^\ddagger$Across all
+three years. MC-MED and MIMIC test splits were scored once, after all model selection on validation.}
+\label{tab:data}\end{table}
 
-\textbf{NHAMCS} is public and national, but complaints are retrospective reason-for-visit codes, urgency is
-missing for about a third of visits (32.8\% in 2021), and hospital identifiers change across years.
-\textbf{MC-MED} is a high-acuity academic ED: 40.6\% of visits end in admission, observation or ICU, against
-17.4\% nationally. It has no transfer class. \textbf{MIMIC-IV-ED} provides free-text nurse chief complaints;
+\textbf{NHAMCS} (public, CDC) is a national probability sample, but complaints are retrospective
+reason-for-visit codes, urgency is missing for about a third of visits (32.8\% in 2021), and hospital
+identifiers change across years. \textbf{MC-MED} (PhysioNet, credentialed DUA) is a high-acuity academic
+ED: 40.6\% of visits end in admission, observation or ICU, against 17.4\% nationally, and it has no transfer
+class. \textbf{MIMIC-IV-ED} (PhysioNet, credentialed DUA) provides nurse-typed chief complaints;
 dispositions come from \texttt{edstays} and ICU from the first inpatient unit in \texttt{transfers}.
 
-\textbf{Features.} Only triage-time fields. Diagnoses, treatments, later vitals, length of stay and the
-disposition itself are excluded and asserted absent by unit tests; race, ethnicity and payer are excluded
-for fairness. Cross-site experiments use only the features both sites share, which drops prior ED and
-hospital use, Charlson comorbidities and pain score.
+\textbf{Preprocessing.} We keep only fields known at triage. Diagnoses, treatments, later vitals, length
+of stay and the disposition itself are excluded, and unit tests assert they are absent. Race, ethnicity
+and payer are excluded. Missing numeric values are median-imputed with missingness indicators and numeric features standardised,
+both fitted on the training split; categorical fields are one-hot encoded with an explicit missing level. Prior utilisation
+(ED, hospital and ICU visits in the prior 30/90/365 days) and 17 Charlson comorbidity flags are computed
+only from encounters before the index visit. Cross-site experiments use only the 11 features both sites
+share (age, sex, 6 vitals, arrival mode, ESI, arrival hour), plus the complaint text.
 
 % ---------------------------------------------------------------------------------------------------
 \section{Methods}
-\textbf{Baselines.} ESI or urgency alone (logistic regression); logistic regression and XGBoost on all
-tabular features.
-\textbf{Tabular MLP.} 64$\to$32 ReLU MLP, cross-entropy, Adam, early stopping on validation NLL.
-\textbf{Code embeddings (NHAMCS).} Each 5-digit reason code is the sum of learned 16-d embeddings of its
-module, group, broad code and full code, so rare codes borrow strength from their prefixes.
-\textbf{Text.} Frozen ClinicalBERT~\cite{alsentzer2019} mean-pooled token vectors of the complaint (official
-code label in NHAMCS, free text in MIMIC and MC-MED), projected 768$\to$16 and concatenated with the tabular
-block (\emph{fusion}); a general-domain BERT fusion is the pretraining control; XGBoost receives 32 PCA
-dimensions of the same vectors.
-\textbf{Losses.} Cross-entropy; class-weighted cross-entropy with weights $(N/Kn_c)^\alpha$,
-$\alpha\in\{0.5,1\}$; focal loss with $\gamma=2$.
-\textbf{Evaluation.} AUROC and AUPRC per target, and recall and PPV when the top 1--10\% of visits by
-predicted risk are alerted (\emph{alert budget}). Neural models use 5 seeds. NHAMCS intervals come from
-paired bootstrap; Section~\ref{sec:hosp} also uses hospital-grouped cross-validation and cluster bootstrap.
+\textbf{Baselines.} Logistic regression on ESI alone; logistic regression and XGBoost on all tabular
+features. \textbf{Tabular MLP.} A 64-unit ReLU layer followed by a 32-unit head (dropout 0.15), trained with
+AdamW~\cite{kingma2015adam} (learning rate $10^{-3}$, weight decay $10^{-4}$, batch 256) and early stopping
+on validation loss (patience 6, at most 60 epochs). \textbf{Code embeddings (NHAMCS).} Each 5-digit reason-for-visit code
+$c$ is represented as $e(c)=E_\text{mod}[c_{1}]+E_\text{grp}[c_{1:2}]+E_\text{broad}[c_{1:4}]+E_\text{full}[c]$,
+a sum of learned 16-d embeddings of its prefixes, so rare codes borrow strength from their parents.
+
+\textbf{Text fusion.} The complaint (the official code label in NHAMCS, free text in MC-MED and MIMIC) is
+tokenised and passed through a frozen ClinicalBERT~\cite{alsentzer2019}; token vectors are mean-pooled to
+$h\in\mathbb{R}^{768}$. On MC-MED and MIMIC, $h$ passes through its own 64-unit ReLU branch, which is
+concatenated with the 64-unit tabular branch and fed to a 32-unit head with a 4-way softmax; admission is
+$1-p_\text{discharge}$ and ICU is $p_\text{ICU}$. On NHAMCS, $h$ for each code label is projected to 16
+dimensions and replaces the learned code embedding. Freezing the encoder keeps training cheap on 300k visits and lets us embed
+text once. A general-domain BERT~\cite{devlin2019} fusion is the pretraining control, and an XGBoost arm
+receives the first 32 PCA components of the same embeddings.
+
+\textbf{Losses.} For $K$ classes with logits $z$ and $p=\mathrm{softmax}(z)$ we use cross-entropy
+$\mathcal{L}=-\sum_k y_k\log p_k$, class-weighted cross-entropy with $w_c=(N/Kn_c)^\alpha$,
+$\alpha\in\{0.5,1\}$, and focal loss $-\sum_k y_k(1-p_k)^\gamma\log p_k$ with $\gamma=2$. All four-class models are trained with these losses; the binary targets are read off the softmax.
+
+\textbf{Evaluation.} AUROC and AUPRC per target, and recall and positive predictive value (PPV) when the
+top 5\% of visits by predicted risk are flagged (\emph{alert budget}). This fixes the clinical workload
+rather than a probability threshold. Neural arms are trained with 5 seeds and we report the mean metric over seeds. Test-set 95\% confidence intervals use 1,000 bootstrap replicates resampled by patient; NHAMCS
+intervals use visit bootstrap and, in Section~\ref{sec:hosp}, hospital-grouped cross-validation.
 
 % ---------------------------------------------------------------------------------------------------
-\section{Results}
+\section{Experiments and Results}
+XGBoost uses 250 trees of depth 3 (learning rate 0.05, row and column subsampling 0.8). All model and
+decision-rule choices were made on validation data; test splits were scored once. We report three experiments.
 
-\subsection{Rare destinations are a ranking problem (NHAMCS)}
-On the 2022 test year the full logistic regression had the highest macro-F1 (0.324; MLP 0.289), but every
-model rarely predicted the rare classes under argmax: the MLP predicted no critical-care or transfer visit
-at all. Figure~\ref{fig:budget} shows this is a decision-rule artifact. The same MLP ranks critical care
-with validation AUROC 0.839 [0.818, 0.858]; its highest predicted critical-care probability on any visit is
-0.31, so argmax never selects it. Alerting the top 5\% of visits catches 30\% of critical-care visits (PPV
-14\%). At a matched number of alerts, class weighting with $\alpha=1$ is no better than thresholding the
-unweighted model for critical care and worse for transfer (MLP $-9.4$ recall points [$-14.3$, $-4.7$]),
-and focal loss lowers transfer recall by 4.8 points [$-7.7$, $-1.5$]. Both reweighted losses worsen
-calibration 8--20-fold, and a single temperature cannot repair class-weighted probabilities (admission ECE
-0.405 $\to$ 0.384), because weighting shifts class priors rather than logit scale.
+\subsection{NHAMCS: rare destinations are a ranking problem}
+On the 2022 NHAMCS test year the full logistic regression had the best macro-F1 (0.324; MLP 0.289), but
+under argmax every model rarely predicted the rare classes, and the MLP predicted no critical-care or
+transfer visit at all. Figure~\ref{fig:budget} (2021 validation) shows that this is a decision-rule
+artifact: the same MLP ranks critical care with AUROC 0.839 [0.818, 0.858], but its largest critical-care
+probability on any visit is 0.31, so argmax never selects it. Flagging the top 5\% of visits catches 30\%
+of critical-care visits (PPV 14\%). At a matched number of alerts, class weighting ($\alpha=1$) is no
+better than thresholding the unweighted model for critical care and worse for transfer (MLP $-9.4$ recall
+points [$-14.3$, $-4.7$]); focal loss lowers transfer recall by 4.8 points [$-7.7$, $-1.5$]. Both reweighted
+losses worsen expected calibration error 8--20-fold, and temperature scaling cannot repair it (admission
+ECE 0.405$\to$0.384), because weighting shifts class priors rather than the logit scale.
+
+\yourwords Transfer splits into two problems. Psychiatric transfer is predicted almost entirely from the
+complaint (XGBoost AUROC 0.95). Medical transfer needs hospital characteristics: AUROC 0.74 from patient
+features, 0.79 with hospital features, since non-metro EDs transfer 6.5--6.7\% of adults for medical
+reasons vs.\ 1.5--1.6\% at metro EDs.\label{sec:hosp} Hospital-grouped cross-validation shows that half to
+two-thirds of this gain survives unseen hospitals, while an apparent hospital-feature gain for critical
+care was memorisation of individual hospitals. With coded complaints, the best neural model still trails
+XGBoost on transfer recall by 7.4 points; hierarchical code embeddings help (+2.9 points [+0.9, +4.8]
+over flat embeddings), and replacing them with BERT vectors of the code labels raises AUPRC on every target.
 
 \begin{figure}[h]\centering
-\includegraphics[width=.9\linewidth]{decision_rule.png}
-\caption{NHAMCS 2021 validation: argmax vs alert-budget decision rules for the same models.}\label{fig:budget}
+\includegraphics[width=.85\linewidth]{decision_rule.png}
+\caption{NHAMCS 2021 validation: argmax vs.\ alert-budget decision rules for the same models.}\label{fig:budget}
 \end{figure}
 
-\subsection{Transfer depends on the hospital}\label{sec:hosp}
-Splitting transfer into its two NHAMCS flags shows two different problems. Psychiatric transfer (median age
-37, 92\% mental-health complaints) is predicted almost entirely from the complaint (XGBoost AUROC 0.95,
-patient features only). Medical transfer (median age 64, 45\% from non-metro EDs) needs hospital
-characteristics: AUROC 0.74 from patient features, 0.79 with hospital features, and recall at 5\% rises
-from 19\% to 31\%. Non-metro EDs transfer 6.5--6.7\% of adults for medical reasons vs 1.5--1.6\% at metro
-EDs. Hospital-grouped cross-validation confirms that about half to two-thirds of the hospital-feature gain
-for medical transfer survives unseen hospitals (2021 AUPRC 0.114 vs 0.054), while the apparent gain for
-critical care was memorisation of individual hospitals and disappears. Cluster bootstrap widens 95\%
-intervals 1.4--1.9$\times$ relative to visit bootstrap.
-
-\subsection{Neural models need richer input (NHAMCS)}
-With coded inputs, the best neural model does not beat XGBoost: hierarchical code embeddings help the
-network on transfer (+2.9 recall points over flat embeddings [+0.9, +4.8]), but the network still trails
-XGBoost by 7.4 points. Replacing learned code embeddings with ClinicalBERT vectors of the code labels
-raises AUPRC on every target (e.g.\ transfer +0.019 [+0.005, +0.035]); general BERT gives the same gain,
-so the benefit comes from language representations, not clinical pretraining. A factorised
-``leave-ED, then where'' head changes nothing.
-
-\subsection{Stanford: models vs ESI (MC-MED)}\label{sec:mcmed}
+\subsection{Stanford: models vs.\ ESI on held-out patients}
 \begin{table}[h]\centering\scriptsize
 \begin{tabular}{lrrrrr}\toprule
-Model & Adm AUROC & Adm AUPRC & ICU AUROC & ICU AUPRC & ICU recall @5\%\\\midrule
-ESI only & 0.674 & 0.532 & 0.838 & 0.190 & 0.37\\
-MLP, complaint text only & 0.724 & 0.619 & 0.803 & 0.136 & 0.28\\
-XGBoost, tabular & 0.818 & 0.747 & 0.913 & 0.398 & 0.56\\
-MLP, tabular & 0.821 & 0.751 & 0.913 & 0.396 & 0.57\\
-XGBoost + ClinicalBERT PCA & 0.832 & 0.764 & 0.918 & 0.392 & 0.58\\
-Fusion, general BERT & 0.841 & 0.778 & 0.924 & 0.408 & 0.59\\
-\textbf{Fusion, ClinicalBERT} & \textbf{0.842} & \textbf{0.780} & \textbf{0.924} & \textbf{0.410} & \textbf{0.60}\\
+Model (MC-MED test, patient split) & Adm AUROC & Adm AUPRC & ICU AUROC & ICU AUPRC & ICU recall @5\%\\\midrule
+ESI only & 0.683 & 0.549 & 0.812 & 0.157 & 0.36\\
+MLP, complaint text only & 0.726 & 0.630 & 0.802 & 0.107 & 0.29\\
+XGBoost, tabular & 0.829 & 0.764 & 0.895 & 0.322 & 0.55\\
+MLP, tabular & 0.829 & 0.764 & 0.899 & 0.304 & 0.54\\
+XGBoost + ClinicalBERT PCA & 0.842 & 0.782 & 0.900 & \textbf{0.336} & \textbf{0.60}\\
+Fusion, general BERT & \textbf{0.848} & \textbf{0.789} & \textbf{0.908} & 0.326 & 0.59\\
+Fusion, ClinicalBERT & \textbf{0.848} & \textbf{0.789} & 0.906 & 0.318 & 0.57\\
 \bottomrule\end{tabular}
-\caption{MC-MED validation, patient split, mean of 5 seeds. ICU prevalence 2.3\%.}\label{tab:mcmed}\end{table}
+\caption{MC-MED locked test (11,665 visits, 7,054 patients; ICU prevalence 2.0\%). Neural arms: mean over 5 seeds.}
+\label{tab:mcmed}\end{table}
 
-Table~\ref{tab:mcmed} and Figure~\ref{fig:mcmed} show the Stanford results. With free-text complaints the
-fusion network is the best model, ahead of XGBoost by 0.024 admission AUROC, and it doubles ICU AUPRC over
-ESI. Results are stable on MC-MED's temporal split (fusion admission 0.837, ICU 0.923). Observation stays
-are the hardest group: excluding them raises admission AUROC to 0.871, and labelling them as discharges
-lowers admission AUPRC from 0.780 to 0.658. Among discharged patients, 5.5\% return within 72 h and 1.7\%
-are then admitted, which bounds how clean the discharge label can be.
+Table~\ref{tab:mcmed} and Figure~\ref{fig:mcmed} give the Stanford test results. Against ESI, fusion
+improves admission AUROC by 0.165 [0.156, 0.173] and ICU recall at a 5\% budget by 21.5 points [14.8, 27.7]
+(57\% vs.\ 36\%). Against XGBoost on the same tabular features, fusion improves admission AUROC by 0.019
+[0.016, 0.023] and AUPRC by 0.025 [0.019, 0.031]; for ICU the difference is small and uncertain (AUROC
++0.011 [0.000, 0.022], AUPRC $-0.005$ [$-0.028$, 0.020]). ClinicalBERT and general BERT fusion agree
+within 0.003 AUROC on both targets, with every interval covering zero. The ordering holds on the temporal
+split (fusion admission 0.831 vs.\ XGBoost 0.809; ICU 0.896 vs.\ 0.887). Observation stays are the hardest
+group: excluding them raises fusion admission AUROC to 0.876, and labelling them as discharges lowers
+admission AUPRC from 0.789 to 0.662.
 
 \begin{figure}[h]\centering
-\includegraphics[width=\linewidth]{mcmed_fig2_stanford_models.png}
-\caption{MC-MED validation AUROC/AUPRC by model on the patient split, temporal split and with
-observation stays excluded. Dots: mean of 5 seeds; bars: seed SD.}\label{fig:mcmed}
+\includegraphics[width=\linewidth]{mcmed_fig2_stanford_models_test.png}
+\caption{MC-MED test AUROC/AUPRC on the patient split, temporal split and with observation stays
+excluded. Bars: 95\% patient-bootstrap CIs.}\label{fig:mcmed}
 \end{figure}
 
 \subsection{Trained in Boston, tested at Stanford}
-Every arm was trained and selected on MIMIC-IV-ED and scored unchanged on MC-MED (Figure~\ref{fig:xsite}).
-Fusion keeps most of its value (admission 0.866 $\to$ 0.799; ICU 0.930 $\to$ 0.885) but ICU AUPRC halves
-(0.571 $\to$ 0.265). Losses grow with reliance on text: ESI only $-0.03$/$-0.005$ (admission/ICU),
-XGBoost tabular $-0.04$/$-0.01$, fusion $-0.07$/$-0.05$, text only $-0.10$/$-0.09$. At Stanford the MIMIC
-fusion model ranks ICU patients below MIMIC tabular models (0.885 vs 0.895--0.897).
+Every arm was trained and selected on MIMIC-IV-ED using only the shared features, then scored unchanged on
+the Stanford test patients. On MIMIC's own test split the fusion model is clearly best (admission 0.865,
+ICU 0.926, ICU AUPRC 0.569; XGBoost tabular 0.811, 0.901, 0.462). At Stanford it falls to 0.807 / 0.863 /
+0.222, and its ICU AUROC drops below MIMIC-trained XGBoost (0.886). The loss grows with reliance on text:
+the text-only model loses 0.10 admission and 0.09 ICU AUROC.
 
-To separate missing features from the site itself, we retrained every arm at Stanford on exactly the
-shared feature set (Figure~\ref{fig:decomp}). For admission, the fusion gap of 0.043 splits into 0.023
-feature loss and 0.020 site shift; for XGBoost tabular, 0.033 of 0.042 is feature loss, so prior
-utilisation and comorbidity carry real admission signal. For ICU, feature loss is at most 0.005 and site
-shift dominates: 0.035 for fusion, 0.033 for text only, 0.013 for XGBoost tabular. Vital signs and ESI
-relate to ICU need similarly in both hospitals; complaint text does not. MIMIC complaints are typed by
-the triage nurse, while MC-MED complaints look closer to pick-list entries.
-
-\begin{figure}[h]\centering
-\includegraphics[width=\linewidth]{mcmed_fig3_cross_site.png}
-\caption{MIMIC-trained models on MIMIC validation (grey) and on Stanford validation (purple), with
-Stanford-trained references on the shared features (coral ring) and on all features (tick).}\label{fig:xsite}
-\end{figure}
+To separate missing features from the hospital itself, we retrained every arm at Stanford on exactly the
+shared features (Figure~\ref{fig:decomp}). The gap between Stanford's full model and the MIMIC model at
+Stanford then splits into \emph{feature loss} (Stanford all features $\to$ Stanford shared features) and
+\emph{site shift} (Stanford-trained $\to$ MIMIC-trained, same features). For admission, the fusion gap of
+0.041 is 0.018 feature loss and 0.023 site shift; for XGBoost, 0.025 of 0.030 is feature loss, so prior
+utilisation and comorbidities carry real admission signal. For ICU, feature loss is at most 0.006 and site
+shift dominates: 0.038 for fusion and 0.034 for text only, against 0.006 for XGBoost.
 
 \begin{figure}[h]\centering
-\includegraphics[width=\linewidth]{mcmed_fig5_gap_decomposition.png}
-\caption{AUROC gap between Stanford's own model (all features) and the MIMIC-trained model at Stanford,
-split into feature loss and site shift.}\label{fig:decomp}
-\end{figure}
+\includegraphics[width=.92\linewidth]{mcmed_fig5_gap_decomposition_test.png}
+\caption{AUROC gap on the Stanford test split between Stanford's own model (all features) and the
+MIMIC-trained model, split into feature loss (purple) and site shift (orange). Bars: 95\% CIs of the total gap.}
+\label{fig:decomp}\end{figure}
+
+\yourwords\textbf{Analysis.} The alert-budget view changed our reading of the NHAMCS models: argmax recall
+suggested the MLP had learned nothing about critical care, while its ranking was as good as any model's.
+Reweighting the loss moves the argmax boundary but not the ranking, so at a fixed workload it gives no gain
+and damages calibration. On coded tabular inputs, gradient boosting matched or beat the neural networks;
+the neural model became best only once free-text complaints were available, and then mainly for
+admission. Because general BERT matched ClinicalBERT, we attribute the gain to having a pretrained
+language representation of the complaint, not to clinical pretraining; triage complaints are short and
+mostly everyday words. Across sites, vitals and ESI relate to ICU need similarly in Boston and Stanford,
+while complaint text does not: MIMIC complaints are typed by the nurse, whereas MC-MED complaints look
+closer to pick-list entries, so the text branch learns site-specific wording.
+
+\textbf{Limitations.} Label definitions differ across sources (Stanford counts observation as admission;
+NHAMCS urgency is often missing). MC-MED covers one academic ED. NHAMCS results are unweighted sample
+performance (survey weighting lowers critical-care recall at 5\% from 41.0\% to 34.5\%). Among Stanford
+discharges, 5.5\% return within 72\,h and 1.7\% are then admitted, which bounds how clean the discharge
+label can be. Observed disposition is not the clinically optimal destination.
 
 % ---------------------------------------------------------------------------------------------------
-\section{Discussion}
-\textbf{Evaluate at a workload.} Argmax recall told us the MLP had learned nothing about critical care; the
-alert-budget view showed it ranked as well as any model. Rare clinical outcomes should be reported as
-recall and PPV at a fixed number of alerts, and loss reweighting should be compared at matched workload,
-where it did not help and damaged calibration.
+\section{Conclusion, Future Work and Code}
+\yourwords Triage-time models identify admission and ICU need substantially better than ESI on held-out
+Stanford patients, and a fusion network over tabular features and a frozen BERT encoding of the complaint
+was the best admission model. For rare destinations, evaluating at a fixed alert budget mattered more than
+the choice of loss. The models transfer across the country with a predictable loss that is concentrated in
+the free-text branch, which suggests keeping vitals- and ESI-based components fixed while retraining or
+recalibrating the text branch locally. With more time we would run the reverse direction
+(Stanford$\to$Boston), fine-tune the text encoder at the target site, and test NHAMCS 2019 and 2023 under the
+locked protocol in \texttt{configs/final\_test\_protocol.json}.
 
-\textbf{Where deep learning pays.} On ~11k coded NHAMCS visits, gradient boosting stayed best. On 118k
-Stanford visits with free text, the fusion network was best. Language representations helped in both
-settings, but ClinicalBERT never beat general BERT, so domain pretraining was not the active ingredient for
-short triage complaints.
+Code is available at: \url{https://github.com/swindar-zhou/stanford-cs230-ED-Triage-Research}.
+\todo{The repository is private; make it public or add the course staff before submission.}
 
-\textbf{Sites differ.} Transfer depends on what the hospital can do, and cross-site loss concentrates in
-text. A model moved to a new hospital keeps most of its ICU ranking from vitals and ESI; local utilisation
-history should be included where available, and the text branch should be retrained or recalibrated
-locally.
+\section{Contributions}
+Swindar Zhou designed the study, obtained data access, built the cohorts, and wrote and ran all
+experiments and analyses. \todo{Add any collaborators, and acknowledge mentors or clinicians who advised
+on the project (e.g.\ the Stanford ED meeting), with their permission.}
 
-\textbf{Limitations.} All MC-MED and MIMIC numbers are from validation splits; the locked test splits are
-not yet scored. MC-MED intervals are seed SDs, not patient-level bootstrap CIs. Label definitions differ
-(Stanford counts observation as admission; NHAMCS urgency is often missing). MC-MED covers one academic ED,
-and NHAMCS performance is unweighted sample performance (survey weighting lowers critical-care recall at 5\%
-from 41.0\% to 34.5\%). Observed disposition is not the clinically optimal destination.
-
-\section{Conclusion and future work}
-Triage-time models identify admission and ICU need substantially better than ESI, and the gain survives a
-move across the country, though with a predictable loss concentrated in free text. Next steps: score the
-locked MC-MED and MIMIC test splits once with patient-level bootstrap CIs; run the reverse direction
-(Stanford $\to$ MIMIC); fine-tune the text encoder locally at the target site; and evaluate NHAMCS 2019 and
-2023 under the locked protocol in \texttt{configs/final\_test\_protocol.json}.
-
-\section*{Contributions}
-Swindar Zhou designed the study, obtained data access, and wrote and ran all experiments. \todo{Add
-collaborators and mentor acknowledgements, and disclose AI-assistant use as required by the course.}
+\section{AI Disclosure}
+\todo{Check this against what you actually did, and edit it in your own words.}
+We used Anthropic's Claude (via Claude Code) as a coding assistant. It was used for: writing and debugging
+data-processing, training and evaluation code (including unit tests for leakage checks) and figure
+scripts; technical explanations and troubleshooting of the AWS setup and LaTeX; literature search for
+related work, with every cited paper checked by the author; and drafting, reorganising and copy-editing
+report text, including turning result tables into prose. Claude never received row-level MC-MED or MIMIC
+data; it saw only aggregate metrics exported under the PhysioNet data use agreement. The study design,
+choice of experiments, interpretation of results and conclusions are the author's own, and all reported
+numbers were checked against the exported result files.
 
 \section*{References}
 \renewcommand{\bibsection}{}
+\medskip
+{\small
 \bibliographystyle{plainnat}
 \bibliography{references}
+}
 
-% TODO before submission
-% 1. Score locked test splits once (MC-MED patient + temporal, MIMIC) and replace validation tables.
-% 2. Patient-level bootstrap CIs for MC-MED / MIMIC metrics.
-% 4. Verify MC-MED, Nguyen 2021 and Chiacchia 2026 bibliography entries.
-% 5. Check the CS230 page limit and move figures to an appendix if needed.
+\appendix
+\section{Appendix}
+\label{sec:appendix}
+\todo{Full hyperparameter grid (from configs/*.json), the cross-site figure
+(mcmed\_fig3\_cross\_site\_test.png), and the NHAMCS calibration and subgroup figures.}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{mcmed_fig3_cross_site_test.png}
+\caption{MIMIC-trained models on MIMIC test and on the Stanford test split, with Stanford-trained
+references on the shared and on all features.}\label{fig:xsite}
+\end{figure}
+
 \end{document}
