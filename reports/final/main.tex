@@ -150,7 +150,7 @@ decision-rule choices were made on validation data; test splits were scored once
 \subsection{NHAMCS: rare destinations are a ranking problem}
 On the 2022 NHAMCS test year the full logistic regression had the best macro-F1 (0.324; MLP 0.289), but
 under argmax every model rarely predicted the rare classes, and the MLP predicted no critical-care or
-transfer visit at all. Figure~\ref{fig:budget} (2021 validation) shows that this is a decision-rule
+transfer visit at all. Figures~\ref{fig:flow} and~\ref{fig:budget} (2021 validation) show that this is a decision-rule
 artifact: the same MLP ranks critical care with AUROC 0.839 [0.818, 0.858], but its largest critical-care
 probability on any visit is 0.31, so argmax never selects it. Flagging the top 5\% of visits catches 30\%
 of critical-care visits (PPV 14\%). At a matched number of alerts, class weighting ($\alpha=1$) is no
@@ -169,8 +169,11 @@ XGBoost on transfer recall by 7.4 points; hierarchical code embeddings help (+2.
 over flat embeddings), and replacing them with BERT vectors of the code labels raises AUPRC on every target.
 
 \begin{figure}[h]\centering
-\includegraphics[width=.85\linewidth]{decision_rule.png}
-\caption{NHAMCS 2021 validation: argmax vs.\ alert-budget decision rules for the same models.}\label{fig:budget}
+\includegraphics[width=.8\linewidth]{flow_sankey.png}
+\caption{Patient flow under a 5\% alert budget (NHAMCS 2021 validation, logistic regression, transfer
+target). A third of visits have no recorded triage level. Of 596 alerts, 81 were real transfers (PPV
+14\%), catching 81 of 370 transfers (recall 22\%). The
+decision rules are compared schematically in Appendix Figure~\ref{fig:budget}.}\label{fig:flow}
 \end{figure}
 
 \subsection{Stanford: models vs.\ ESI on held-out patients}
@@ -285,6 +288,11 @@ numbers were checked against the exported result files.
 \label{sec:appendix}
 \todo{Full hyperparameter grid (from configs/*.json), the cross-site figure
 (mcmed\_fig3\_cross\_site\_test.png), and the NHAMCS calibration and subgroup figures.}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{decision_rule.png}
+\caption{Argmax vs.\ alert-budget decision rules for the same model outputs.}\label{fig:budget}
+\end{figure}
 
 \begin{figure}[h]\centering
 \includegraphics[width=\linewidth]{mcmed_fig3_cross_site_test.png}
