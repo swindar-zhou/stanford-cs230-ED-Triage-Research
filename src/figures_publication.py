@@ -9,7 +9,7 @@
 5. pub_data_sources          what each dataset records at triage and after
 
 Uses only the 2020 training and 2021 validation years; 2022 is not read. Published numbers are quoted
-from the papers (see reports/meeting_prep_christian_rose.md and reports/mimic_benchmark_alignment.md).
+from the papers (see reports/related_work.md and reports/mimic_benchmark_alignment.md).
 """
 import json
 import numpy as np

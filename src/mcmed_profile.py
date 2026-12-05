@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MIN_CELL = 11
 DISPO_ORDER = ['Discharge', 'Observation', 'Inpatient', 'ICU']
 ADMITTED = {'Observation', 'Inpatient', 'ICU'}
-# Published ESI-only AUROCs, as quoted in reports/meeting_prep_christian_rose.md.
+# Published ESI-only AUROCs, as quoted in the cited papers (see reports/related_work.md).
 PUBLISHED = {'xie_2022_all_visits_critical': 0.80, 'nguyen_2021_admitted_icu': 0.67}
 
 
