@@ -1,17 +1,77 @@
-# CS230: ED Triage Destination Prediction
+# Deep Learning for ED Triage Destination Prediction
 
-Research milestone for Swindar Zhou. This repository evaluates early ED disposition prediction;
-it is not a clinical decision system or a recommendation of where a patient should be transferred.
+Stanford CS230 final project (Fall 2026) by Swindar Zhou, supervised by
+[Prof. Alexander Ioannidis](https://profiles.stanford.edu/alexander-ioannidis).
+**[Read the final report (PDF)](reports/final/main.pdf).**
 
-## Current study
+This is research code. It is not a clinical decision system and does not recommend where a patient should go.
 
-Public NHAMCS ED data, 2020 training / 2021 validation / 2022 test. Four conservative destination
-proxies: community discharge, critical care, other inpatient admission, hospital transfer.
-The admission/transfer distinction extends a published combined hospitalization endpoint;
-we do not claim architectural novelty or first-ever destination prediction.
+## Summary
 
-Full MIMIC/MC-MED access is pending. No longitudinal or text-encoder results are claimed.
-NHAMCS reason-for-visit codes are retrospective proxies, not free-text chief complaints.
+At triage, an ED nurse assigns an Emergency Severity Index (ESI) level but does not predict where the patient
+will go. From information available at triage (demographics, arrival mode, first vitals, ESI, the chief
+complaint and prior utilisation), we predict disposition on three datasets:
+
+| Source | Setting | Visits | Targets |
+|---|---|---|---|
+| [NHAMCS](https://www.cdc.gov/nchs/nhamcs/) 2020-22 | US national sample (public) | 34,142 | discharge / critical care / inpatient / transfer |
+| [MC-MED](https://physionet.org/content/mc-med/) | Stanford ED (credentialed) | 118,385 | admission, ICU |
+| [MIMIC-IV-ED](https://physionet.org/content/mimic-iv-ed/) | BIDMC, Boston (credentialed) | 402,356 | admission, ICU |
+
+Models: ESI alone, logistic regression, XGBoost, tabular MLPs, and a fusion network that joins tabular
+features with a frozen BERT / ClinicalBERT encoding of the free-text chief complaint.
+
+**Stanford test set (11,665 visits, scored once after all model selection on validation):**
+
+| Model | Admission AUROC | ICU AUROC | ICU recall when alerting 5% of visits |
+|---|---|---|---|
+| ESI only | 0.683 | 0.812 | 36% |
+| XGBoost, tabular | 0.829 | 0.895 | 55% |
+| Fusion, general BERT | **0.848** | **0.908** | 59% |
+| Fusion, ClinicalBERT | **0.848** | 0.906 | 57% |
+
+Findings:
+
+1. **Triage-time models beat ESI by a wide margin**: +0.165 admission AUROC and +21 points of ICU recall at a fixed 5% alert budget.
+2. **Free text helps; clinical pretraining doesn't.** General BERT matches ClinicalBERT within 0.003 AUROC.
+3. **Rare destinations are a ranking problem.** Class weighting and focal loss don't beat thresholding a cross-entropy model at the same alert budget, and they make calibration worse.
+4. **Transport Boston to Stanford costs 0.04 AUROC.** For ICU this is almost entirely site shift in the text branch: the same complaint wording maps to different outcomes at the two hospitals.
+
+![Stanford test results](reports/figures/mcmed_fig2_stanford_models_test.png)
+
+![Gap decomposition: feature loss vs site shift](reports/figures/mcmed_fig5_gap_decomposition_test.png)
+
+![Why the text branch transfers badly: case mix vs concept shift](reports/figures/supp_fig3_site_shift_mechanism.png)
+
+![NHAMCS patient flow at a 5% alert budget](reports/figures/flow_sankey.png)
+
+<details><summary>Subgroup audit and decision curves (Stanford test)</summary>
+
+![Subgroups](reports/figures/supp_fig1_subgroups.png)
+
+![Decision curves](reports/figures/supp_fig2_decision_curves.png)
+
+</details>
+
+### Data handling
+
+MC-MED and MIMIC-IV are credentialed PhysioNet data. All computation on them ran on an encrypted AWS
+instance ([runbook](cloud/aws/README.md)); only aggregate metrics left it, with counts under 11 suppressed.
+No row-level restricted data is in this repository, and the aggregate exports are not committed either.
+NHAMCS is public and fully reproducible from this repo.
+
+### Report figures
+
+| Figure | Script |
+|---|---|
+| `reports/figures/mcmed_fig*_test.*` | `python -m src.figures_mcmed` |
+| `reports/figures/supp_fig*.*` | `python -m src.figures_supplementary` |
+| `reports/figures/pub_*.png` | `python -m src.figures_publication` |
+
+Compile the report with `cd reports/final && latexmk -pdf main.tex` (or `tectonic main.tex`).
+
+The sections below are the project log, from the NHAMCS milestone onward. Numbers in them come from the
+validation stage unless stated otherwise; the report uses the locked test results.
 
 ## Reproduce
 
@@ -42,8 +102,7 @@ The local experiment has completed. Read the [reviewed Markdown milestone](repor
 [complete results review](reports/complete_results_review.md), and [audit checks](results/review_checks.json).
 Full-feature LR has the highest observed test macro-F1 (0.3239); MLP is 0.2886 and predicts
 no critical-care or transfer labels under argmax. These are single-seed exploratory results.
-PDF compilation and three-page pagination have not been verified. The GitHub Actions run was
-blocked by account billing; these results came from the user-run local script.
+The GitHub Actions run was blocked by account billing; these results came from a local run.
 
 ## Protocol
 
@@ -71,11 +130,6 @@ additional rights to CDC data or the supplied NeurIPS template. Archive SHA-256 
 - Hong et al. (2018), [admission prediction](https://doi.org/10.1371/journal.pone.0201016).
 - Raita et al. (2019), [NHAMCS triage outcomes](https://doi.org/10.1186/s13054-019-2351-7).
 - Xie et al. (2022), [MIMIC-IV-ED benchmark](https://doi.org/10.1038/s41597-022-01782-9), relevant to the later EHR phase.
-
-## Before submission
-
-Review cohort exclusions, figures and generated prose. Confirm scope changes with course staff.
-The generated PDF is a research draft requiring author review, not an automatically submitted assignment.
 
 ## Class-weighting follow-up
 
@@ -139,7 +193,7 @@ Read the [text results](reports/text_results.md). Reproduce with `python -m src.
 
 ## Stanford ED (MC-MED) and MIMIC → Stanford external validation
 
-Run on AWS on 2026-11-16, validation splits only. Fusion (triage tabular + ClinicalBERT complaint) reaches
+Run on AWS on 2026-11-16, validation splits only (final test results are in the summary above). Fusion (triage tabular + ClinicalBERT complaint) reaches
 admission AUROC 0.842 and ICU AUROC 0.924 at Stanford, against 0.674 and 0.838 for ESI alone. A model
 trained on MIMIC and tested unchanged at Stanford reaches 0.799 and 0.885. Complaint text is the part that
 transfers worst. Read the [MC-MED results](reports/mcmed_results.md) (Nature-style figures in

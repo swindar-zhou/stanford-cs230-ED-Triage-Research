@@ -89,7 +89,7 @@ ClinicalBERT~\cite{alsentzer2019}; reporting follows TRIPOD+AI~\cite{collins2024
 
 % ---------------------------------------------------------------------------------------------------
 \section{Dataset}
-\begin{table}[h]\centering\scriptsize
+\begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lllll}\toprule
 Source & Setting & Train / val / test visits & Prevalence (test) & Split\\\midrule
 NHAMCS~\cite{cdc} & US national sample & 11,066 / 11,912 / 11,164 & crit.\ care 2.7\%, transfer 3.0\%$^\ddagger$ & by year: 2020 / 2021 / 2022\\
@@ -243,7 +243,9 @@ closer to pick-list entries, so the text branch learns site-specific wording.
 NHAMCS urgency is often missing). MC-MED covers one academic ED. NHAMCS results are unweighted sample
 performance (survey weighting lowers critical-care recall at 5\% from 41.0\% to 34.5\%). Among Stanford
 discharges, 5.5\% return within 72\,h and 1.7\% are then admitted, which bounds how clean the discharge
-label can be. Observed disposition is not the clinically optimal destination.
+label can be. Observed disposition is not the clinically optimal destination. At a hospital-wide 5\%
+threshold the Stanford fusion model flags under 10\% of ICU admissions triaged ESI 3, against 70\% of
+those arriving by ambulance (Appendix Figure~\ref{fig:subgroups}).
 
 % ---------------------------------------------------------------------------------------------------
 \section{Conclusion, Future Work and Code}
@@ -258,12 +260,11 @@ locked protocol in \texttt{configs/final\_test\_protocol.json}.
 
 {\raggedright Code is available at:
 \url{https://github.com/swindar-zhou/stanford-cs230-ED-Triage-Research}.\par}
-\todo{The repository is private; make it public or add the course staff before submission.}
 
 \section{Contributions}
 Swindar Zhou designed the study, obtained data access, built the cohorts, and wrote and ran all
-experiments and analyses. \todo{Add any collaborators, and acknowledge mentors or clinicians who advised
-on the project (e.g.\ the Stanford ED meeting), with their permission.}
+experiments and analyses. The project was supervised by Prof.\ Alexander Ioannidis (Stanford), who
+advised on study design and evaluation.
 
 \section{AI Disclosure}
 \textbf{Tool used:} Anthropic Claude, through Claude Code (a coding assistant in the terminal).
@@ -295,8 +296,22 @@ conclusions are the author's own. All reported numbers were checked against the 
 \appendix
 \section{Appendix}
 \label{sec:appendix}
-\todo{Full hyperparameter grid (from configs/*.json), the cross-site figure
-(mcmed\_fig3\_cross\_site\_test.png), and the NHAMCS calibration and subgroup figures.}
+\begin{table}[h]\centering\scriptsize
+\begin{tabular}{lp{.40\linewidth}p{.29\linewidth}}\toprule
+Component & Setting & Explored\\\midrule
+Tabular MLP & 64 ReLU $\to$ 32 head, dropout 0.15 & --\\
+Fusion text branch & dropout, 768 $\to$ 64 ReLU, frozen encoder, mean pooling, 32 tokens & ClinicalBERT vs.\ BERT-base\\
+Optimiser & AdamW, lr $10^{-3}$, weight decay $10^{-4}$, batch 256 & --\\
+Early stopping & validation loss, patience 6, max 60 epochs & --\\
+Code embeddings (NHAMCS) & 16-d, sum over 4 prefix levels & flat vs.\ hierarchical vs.\ factorised; BERT label vectors\\
+Loss & cross-entropy & class weights $\alpha\in\{0.5,1\}$; focal $\gamma=2$\\
+XGBoost & 250 trees, depth 3, lr 0.05, subsample 0.8 & + 32 PCA components of text embeddings\\
+Alert budget & 5\% of visits & 1, 2, 5, 10\%\\
+Seeds / bootstrap & 5 seeds (230--234) / 1,000 replicates by patient & --\\
+\bottomrule\end{tabular}
+\caption{Architecture and training choices (all from \texttt{configs/*.json} and
+\texttt{src/mimic\_multimodal.py}). Every choice was fixed on validation data.}
+\label{tab:hparams}\end{table}
 
 \begin{figure}[h]\centering
 \includegraphics[width=\linewidth]{decision_rule.png}
@@ -307,6 +322,28 @@ conclusions are the author's own. All reported numbers were checked against the 
 \includegraphics[width=\linewidth]{mcmed_fig3_cross_site_test.png}
 \caption{MIMIC-trained models on MIMIC test and on the Stanford test split, with Stanford-trained
 references on the shared and on all features.}\label{fig:xsite}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=.95\linewidth]{supp_fig3_site_shift_mechanism.png}
+\caption{Why MIMIC-trained models lose AUROC at Stanford (locked test, shared features). The change is
+split into case mix (different patients; grey) and concept shift (the same inputs map to a different
+outcome; orange). Text-based models lose accuracy almost entirely through concept shift.}\label{fig:mech}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{supp_fig1_subgroups.png}
+\caption{Fusion model on the Stanford test split by subgroup, trained at Stanford (purple) or at MIMIC
+(orange). Race, ethnicity and payer are not model inputs; they are used only for this audit. Panel c uses
+one hospital-wide threshold that flags 5\% of all visits. Cells with fewer than 11 visits or outcomes are
+withheld. Bars: 95\% patient-bootstrap CIs.}\label{fig:subgroups}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{supp_fig2_decision_curves.png}
+\caption{Decision curves on the Stanford test split. Net benefit weighs true alerts against false alerts
+at each risk threshold. Dashed: MIMIC fusion model after Platt recalibration on Stanford validation data.
+Shading: 95\% CI for the fusion model.}\label{fig:dca}
 \end{figure}
 
 \end{document}
