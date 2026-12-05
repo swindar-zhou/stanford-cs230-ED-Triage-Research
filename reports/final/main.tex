@@ -69,9 +69,9 @@ under 11 suppressed.
 \textbf{Triage-time disposition models.} Hong et al.~\cite{hong2018} predicted admission at triage in three
 Yale EDs with gradient boosting and deep networks, and found that adding patient history helped more than
 model choice. Raita et al.~\cite{raita2019} used NHAMCS 2007--15 to predict critical care and
-hospitalisation. Both merge transfer into hospitalisation; we keep it separate because, as we show, it
+hospitalization. Both merge transfer into hospitalization; we keep it separate because, as we show, it
 depends on the hospital. \textbf{Benchmarks.} Xie et al.~\cite{xie2022} built the MIMIC-IV-ED benchmark
-(hospitalisation AUROC 0.819 and critical outcome 0.880 for gradient boosting; ESI alone 0.711 and 0.804).
+(hospitalization AUROC 0.819 and critical outcome 0.880 for gradient boosting; ESI alone 0.711 and 0.804).
 We reuse their feature definitions and, unlike the benchmark, test the trained models at a second hospital.
 \textbf{Stanford ICU prediction.} Nguyen et al.~\cite{nguyen2021} predicted ICU need among admitted
 patients at the admission order, with labs (AUROC 0.88; ESI 0.67), and Chiacchia et
@@ -104,8 +104,8 @@ dispositions come from \texttt{edstays} and ICU from the first inpatient unit in
 
 \textbf{Preprocessing.} We keep only fields known at triage. Diagnoses, treatments, later vitals, length
 of stay and the disposition itself are excluded, and unit tests assert they are absent. Race, ethnicity
-and payer are excluded. Missing numeric values are median-imputed with missingness indicators and numeric features standardised,
-both fitted on the training split; categorical fields are one-hot encoded with an explicit missing level. Prior utilisation
+and payer are excluded. Missing numeric values are median-imputed with missingness indicators and numeric features standardized,
+both fitted on the training split; categorical fields are one-hot encoded with an explicit missing level. Prior utilization
 (ED, hospital and ICU visits in the prior 30/90/365 days) and 17 Charlson comorbidity flags are computed
 only from encounters before the index visit. Cross-site experiments use only the 11 features both sites
 share (age, sex, 6 vitals, arrival mode, ESI, arrival hour), plus the complaint text.
@@ -114,13 +114,13 @@ share (age, sex, 6 vitals, arrival mode, ESI, arrival hour), plus the complaint 
 \section{Methods}
 \textbf{Baselines.} Logistic regression on ESI alone; logistic regression and XGBoost on all tabular
 features. \textbf{Tabular MLP.} A 64-unit ReLU layer followed by a 32-unit head (dropout 0.15), trained with
-AdamW~\cite{kingma2015adam} (learning rate $10^{-3}$, weight decay $10^{-4}$, batch 256) and early stopping
+AdamW~\cite{loshchilov2019} (learning rate $10^{-3}$, weight decay $10^{-4}$, batch 256) and early stopping
 on validation loss (patience 6, at most 60 epochs). \textbf{Code embeddings (NHAMCS).} Each 5-digit reason-for-visit code
 $c$ is represented as $e(c)=E_\text{mod}[c_{1}]+E_\text{grp}[c_{1:2}]+E_\text{broad}[c_{1:4}]+E_\text{full}[c]$,
 a sum of learned 16-d embeddings of its prefixes, so rare codes borrow strength from their parents.
 
 \textbf{Text fusion.} The complaint (the official code label in NHAMCS, free text in MC-MED and MIMIC) is
-tokenised and passed through a frozen ClinicalBERT~\cite{alsentzer2019}; token vectors are mean-pooled to
+tokenized and passed through a frozen ClinicalBERT~\cite{alsentzer2019}; token vectors are mean-pooled to
 $h\in\mathbb{R}^{768}$. On MC-MED and MIMIC, $h$ passes through its own 64-unit ReLU branch, which is
 concatenated with the 64-unit tabular branch and fed to a 32-unit head with a 4-way softmax; admission is
 $1-p_\text{discharge}$ and ICU is $p_\text{ICU}$. On NHAMCS, $h$ for each code label is projected to 16
@@ -159,7 +159,7 @@ complaint (XGBoost AUROC 0.95). Medical transfer needs hospital characteristics:
 features, 0.79 with hospital features, since non-metro EDs transfer 6.5--6.7\% of adults for medical
 reasons vs.\ 1.5--1.6\% at metro EDs.\label{sec:hosp} Hospital-grouped cross-validation shows that half to
 two-thirds of this gain survives unseen hospitals, while an apparent hospital-feature gain for critical
-care was memorisation of individual hospitals. With coded complaints, the best neural model still trails
+care was memorization of individual hospitals. With coded complaints, the best neural model still trails
 XGBoost on transfer recall by 7.4 points; hierarchical code embeddings help (+2.9 points [+0.9, +4.8]
 over flat embeddings), and replacing them with BERT vectors of the code labels raises AUPRC on every target.
 
@@ -193,7 +193,7 @@ improves admission AUROC by 0.165 [0.156, 0.173] and ICU recall at a 5\% budget 
 +0.011 [0.000, 0.022], AUPRC $-0.005$ [$-0.028$, 0.020]). ClinicalBERT and general BERT fusion agree
 within 0.003 AUROC on both targets, with every interval covering zero. The ordering holds on the temporal
 split (fusion admission 0.831 vs.\ XGBoost 0.809; ICU 0.896 vs.\ 0.887). Observation stays are the hardest
-group: excluding them raises fusion admission AUROC to 0.876, and labelling them as discharges lowers
+group: excluding them raises fusion admission AUROC to 0.876, and labeling them as discharges lowers
 admission AUPRC from 0.789 to 0.662.
 
 \begin{figure}[h]\centering
@@ -214,7 +214,7 @@ shared features (Figure~\ref{fig:decomp}). The gap between Stanford's full model
 Stanford then splits into \emph{feature loss} (Stanford all features $\to$ Stanford shared features) and
 \emph{site shift} (Stanford-trained $\to$ MIMIC-trained, same features). For admission, the fusion gap of
 0.041 is 0.018 feature loss and 0.023 site shift; for XGBoost, 0.025 of 0.030 is feature loss, so prior
-utilisation and comorbidities carry real admission signal. For ICU, feature loss is at most 0.006 and site
+utilization and comorbidities carry real admission signal. For ICU, feature loss is at most 0.006 and site
 shift dominates: 0.038 for fusion and 0.034 for text only, against 0.006 for XGBoost.
 
 \begin{figure}[h]\centering
@@ -243,7 +243,7 @@ threshold the Stanford fusion model flags under 10\% of ICU admissions triaged E
 those arriving by ambulance (Appendix Figure~\ref{fig:subgroups}).
 
 % ---------------------------------------------------------------------------------------------------
-\section{Conclusion, Future Work and Code}
+\section{Conclusion and Future Work}
 On held-out Stanford patients, triage-time models predicted admission and ICU need much better than ESI
 alone. The best admission model was the fusion network, which combines tabular features with a frozen BERT
 embedding of the chief complaint: it reached an admission AUROC of 0.848 (ESI 0.683) and caught 57\% of ICU
@@ -253,9 +253,6 @@ Boston lost about 0.04 AUROC at Stanford, and most of the ICU loss came from the
 reusing the vitals- and ESI-based parts of the model across hospitals while retraining or recalibrating the
 text branch locally. In future work, we would test the reverse direction (Stanford to Boston), fine-tune the
 text encoder at the new site, and evaluate on additional NHAMCS years.
-
-{\raggedright Code is available at:
-\url{https://github.com/swindar-zhou/stanford-cs230-ED-Triage-Research}.\par}
 
 \section{Contributions}
 Swindar Zhou designed the study, obtained data access, built the cohorts, and ran all experiments and
@@ -272,7 +269,7 @@ Mathematical Engineering (ICME), Stanford University, who advised on study desig
   code, unit tests for feature leakage, and figure scripts.
 \item \emph{Technical troubleshooting:} the encrypted AWS setup used for the restricted data, and LaTeX.
 \item \emph{Literature search:} finding related work; every cited paper was read and checked by the author.
-\item \emph{Writing support:} outlining, reorganising the report into the course template, turning result
+\item \emph{Writing support:} outlining, reorganizing the report into the course template, turning result
   tables into prose, and copy-editing for grammar and clarity.
 \end{itemize}
 
@@ -293,21 +290,23 @@ conclusions are the author's own. All reported numbers were checked against the 
 \appendix
 \section{Appendix}
 \label{sec:appendix}
+{\raggedright\paragraph{Code.} Code is available at
+\url{https://github.com/swindar-zhou/stanford-cs230-ED-Triage-Research}.\par}
+
 \begin{table}[h]\centering\scriptsize
 \begin{tabular}{lp{.40\linewidth}p{.29\linewidth}}\toprule
 Component & Setting & Explored\\\midrule
 Tabular MLP & 64 ReLU $\to$ 32 head, dropout 0.15 & --\\
 Fusion text branch & dropout, 768 $\to$ 64 ReLU, frozen encoder, mean pooling, 32 tokens & ClinicalBERT vs.\ BERT-base\\
-Optimiser & AdamW, lr $10^{-3}$, weight decay $10^{-4}$, batch 256 & --\\
+Optimizer & AdamW, lr $10^{-3}$, weight decay $10^{-4}$, batch 256 & --\\
 Early stopping & validation loss, patience 6, max 60 epochs & --\\
-Code embeddings (NHAMCS) & 16-d, sum over 4 prefix levels & flat vs.\ hierarchical vs.\ factorised; BERT label vectors\\
-Loss & cross-entropy & class weights $\alpha\in\{0.5,1\}$; focal $\gamma=2$\\
+Code embeddings (NHAMCS) & 16-d, sum over 4 prefix levels & flat vs.\ hierarchical vs.\ factorized; BERT label vectors\\
+Loss & cross-entropy & class weights $\alpha\in\{0.5,1\}$; focal~$\gamma{=}2$\\
 XGBoost & 250 trees, depth 3, lr 0.05, subsample 0.8 & + 32 PCA components of text embeddings\\
 Alert budget & 5\% of visits & 1, 2, 5, 10\%\\
 Seeds / bootstrap & 5 seeds (230--234) / 1,000 replicates by patient & --\\
 \bottomrule\end{tabular}
-\caption{Architecture and training choices (all from \texttt{configs/*.json} and
-\texttt{src/mimic\_multimodal.py}). Every choice was fixed on validation data.}
+\caption{Architecture and training choices. Every choice was fixed on validation data.}
 \label{tab:hparams}\end{table}
 
 \begin{figure}[h]\centering
@@ -324,7 +323,7 @@ references on the shared and on all features.}\label{fig:xsite}
 \begin{figure}[h]\centering
 \includegraphics[width=.95\linewidth]{supp_fig3_site_shift_mechanism.png}
 \caption{Why MIMIC-trained models lose AUROC at Stanford (locked test, shared features). The change is
-split into case mix (different patients; grey) and concept shift (the same inputs map to a different
+split into case mix (different patients; gray) and concept shift (the same inputs map to a different
 outcome; orange). Text-based models lose accuracy almost entirely through concept shift.}\label{fig:mech}
 \end{figure}
 
