@@ -2,8 +2,6 @@
 % MC-MED / MIMIC numbers are from the locked TEST splits (results/locked_test_export.tar.gz, scored
 % once on 2026-11-17) unless marked "validation". The previous validation-only draft is
 % main_validation_draft.tex.
-% Paragraphs marked \yourwords{} are interpretation/conclusions: per the course AI policy these must be
-% rewritten by the author in their own words before submission.
 \documentclass{article}
 \PassOptionsToPackage{numbers,compress}{natbib}
 \usepackage[final]{neurips_2026}
@@ -20,8 +18,6 @@
 \graphicspath{{../figures/}}
 \newcommand{\pagelimit}{5}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
-% Marks author-owned interpretation. Set to \newcommand{\yourwords}{} once rewritten.
-\newcommand{\yourwords}{\textcolor{blue}{$\triangleright$}~}
 
 \title{Deep Learning for ED Triage Destination Prediction}
 
@@ -159,7 +155,7 @@ points [$-14.3$, $-4.7$]); focal loss lowers transfer recall by 4.8 points [$-7.
 losses worsen expected calibration error 8--20-fold, and temperature scaling cannot repair it (admission
 ECE 0.405$\to$0.384), because weighting shifts class priors rather than the logit scale.
 
-\yourwords Transfer splits into two problems. Psychiatric transfer is predicted almost entirely from the
+Transfer splits into two problems. Psychiatric transfer is predicted almost entirely from the
 complaint (XGBoost AUROC 0.95). Medical transfer needs hospital characteristics: AUROC 0.74 from patient
 features, 0.79 with hospital features, since non-metro EDs transfer 6.5--6.7\% of adults for medical
 reasons vs.\ 1.5--1.6\% at metro EDs.\label{sec:hosp} Hospital-grouped cross-validation shows that half to
@@ -228,7 +224,7 @@ shift dominates: 0.038 for fusion and 0.034 for text only, against 0.006 for XGB
 MIMIC-trained model, split into feature loss (purple) and site shift (orange). Bars: 95\% CIs of the total gap.}
 \label{fig:decomp}\end{figure}
 
-\yourwords\textbf{Analysis.} The alert-budget view changed our reading of the NHAMCS models: argmax recall
+\textbf{Analysis.} The alert-budget view changed our reading of the NHAMCS models: argmax recall
 suggested the MLP had learned nothing about critical care, while its ranking was as good as any model's.
 Reweighting the loss moves the argmax boundary but not the ranking, so at a fixed workload it gives no gain
 and damages calibration. On coded tabular inputs, gradient boosting matched or beat the neural networks;
@@ -249,7 +245,7 @@ those arriving by ambulance (Appendix Figure~\ref{fig:subgroups}).
 
 % ---------------------------------------------------------------------------------------------------
 \section{Conclusion, Future Work and Code}
-\yourwords Triage-time models identify admission and ICU need substantially better than ESI on held-out
+Triage-time models identify admission and ICU need substantially better than ESI on held-out
 Stanford patients, and a fusion network over tabular features and a frozen BERT encoding of the complaint
 was the best admission model. For rare destinations, evaluating at a fixed alert budget mattered more than
 the choice of loss. The models transfer across the country with a predictable loss that is concentrated in

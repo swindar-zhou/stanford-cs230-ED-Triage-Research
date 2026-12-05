@@ -246,6 +246,3 @@ alert budget vs triage level alone, acuity-only vs model AUROC across studies, p
 missingness by destination, and dataset coverage, all in `reports/figures/pub_*.png`.
 
 ![Recall at alert budget](reports/figures/pub_alert_budget_recall.png)
-
-Preparation notes for the Stanford EM conversation (related work by C. Rose and colleagues, how
-this project relates, questions, data-access options): [meeting prep](reports/meeting_prep_christian_rose.md).
