@@ -18,3 +18,10 @@ results/mcmed_export/
 results/mimic_external_export/
 results/core_control_export.tar.gz
 results/core_control_export/
+results/locked_test_export.tar.gz
+results/locked_test_export/
+results/secondary_export.tar.gz
+results/secondary_export/
+results/transport_export.tar.gz
+results/transport_export/
+results/bootstrap_validation/
