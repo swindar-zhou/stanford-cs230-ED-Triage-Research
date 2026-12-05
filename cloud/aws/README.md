@@ -56,5 +56,5 @@ Waveforms make up most of the 480 GB and are never downloaded.
 - The MC-MED files stay on the instance's encrypted volume. Do not copy them to a laptop, Git,
   a shared or public S3 bucket, or another person.
 - Do not paste rows, chief-complaint lists or any visit-level output into an online AI service
-  (ChatGPT, Claude, etc.). Share only the aggregate export, which suppresses counts under 11 visits.
+  (chatbots, coding assistants, etc.). Share only the aggregate export, which suppresses counts under 11 visits.
 - `.gitignore` already excludes `data/`. Model outputs saved as `.npz` stay under `data/` and are not exported.
