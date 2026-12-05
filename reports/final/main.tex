@@ -244,22 +244,24 @@ those arriving by ambulance (Appendix Figure~\ref{fig:subgroups}).
 
 % ---------------------------------------------------------------------------------------------------
 \section{Conclusion, Future Work and Code}
-Triage-time models identify admission and ICU need substantially better than ESI on held-out
-Stanford patients, and a fusion network over tabular features and a frozen BERT encoding of the complaint
-was the best admission model. For rare destinations, evaluating at a fixed alert budget mattered more than
-the choice of loss. The models transfer across the country with a predictable loss that is concentrated in
-the free-text branch, which suggests keeping vitals- and ESI-based components fixed while retraining or
-recalibrating the text branch locally. With more time we would run the reverse direction
-(Stanford$\to$Boston), fine-tune the text encoder at the target site, and test NHAMCS 2019 and 2023 under the
-locked protocol in \texttt{configs/final\_test\_protocol.json}.
+On held-out Stanford patients, triage-time models predicted admission and ICU need much better than ESI
+alone. The best admission model was the fusion network, which combines tabular features with a frozen BERT
+embedding of the chief complaint: it reached an admission AUROC of 0.848 (ESI 0.683) and caught 57\% of ICU
+admissions at a 5\% alert budget (ESI 36\%). For rare destinations, the evaluation rule mattered more than the
+loss function: at a fixed alert budget, reweighted losses did not beat plain cross-entropy. A model trained in
+Boston lost about 0.04 AUROC at Stanford, and most of the ICU loss came from the text branch. This suggests
+reusing the vitals- and ESI-based parts of the model across hospitals while retraining or recalibrating the
+text branch locally. In future work, we would test the reverse direction (Stanford to Boston), fine-tune the
+text encoder at the new site, and evaluate on additional NHAMCS years.
 
 {\raggedright Code is available at:
 \url{https://github.com/swindar-zhou/stanford-cs230-ED-Triage-Research}.\par}
 
 \section{Contributions}
-Swindar Zhou designed the study, obtained data access, built the cohorts, and wrote and ran all
-experiments and analyses. The project was supervised by Prof.\ Alexander Ioannidis (Stanford), who
-advised on study design and evaluation.
+Swindar Zhou designed the study, obtained data access, built the cohorts, and ran all experiments and
+analyses. The project was supervised by Prof.\ Alexander Ioannidis, Assistant Professor (Research) of
+Genetics and of Biomedical Data Science and Adjunct Professor at the Institute for Computational and
+Mathematical Engineering (ICME), Stanford University, who advised on study design and evaluation.
 
 \section{AI Disclosure}
 \textbf{Tool used:} Anthropic Claude, through Claude Code (a coding assistant in the terminal).
