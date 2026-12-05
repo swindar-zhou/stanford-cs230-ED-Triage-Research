@@ -200,7 +200,7 @@ What the split shows:
 | Raita 2019; Hong 2018 | NHAMCS 2007-15; Yale, 3 EDs | hospitalisation, critical care; admission | different endpoints, not numerically comparable (see `related_work.md`) | ESI over- and under-triage measured, plus a second site |
 
 Published values are quoted from `reports/mimic_benchmark_alignment.md` and
-`reports/meeting_prep_christian_rose.md`. Populations, prediction times and outcome definitions differ,
+the cited papers. Populations, prediction times and outcome definitions differ,
 so read this table as context, not as a ranking.
 
 Three things are new here:
