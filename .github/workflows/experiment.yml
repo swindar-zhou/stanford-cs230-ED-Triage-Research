@@ -1,9 +1,6 @@
 name: NHAMCS milestone experiment
 on:
-  push:
-    branches: [main]
-    paths: ['src/**', 'tests/**', 'configs/**', 'requirements.txt', '.github/workflows/**', 'reports/milestone/references.bib', 'reports/milestone/neurips_2026.sty']
-  workflow_dispatch:
+  workflow_dispatch:   # manual only; runs on push re-committed float-noise results
 permissions:
   contents: write
 concurrency:
