@@ -1,0 +1,26 @@
+{
+  "status": "amendment 2 to configs/locked_test_protocol_ehr.json; written 2026-11-17 before any test metric was viewed",
+  "scope": "exploratory analyses of why the MIMIC-trained models lose accuracy at Stanford; no change to locked models or primary metrics",
+  "A_site_shift_decomposition": {
+    "split": "test only (500 patient-level bootstrap replicates per site, resampled independently)",
+    "arms": ["acuity_only", "xgb_tabular", "text", "fusion"],
+    "case_mix_weights": "XGBoost domain classifier on shared triage fields (age, sex, six vitals, arrival mode, ESI, arrival hour block), fitted on the MIMIC and Stanford validation splits, applied to the test splits; density ratio clipped at its 99th percentile",
+    "terms": {"case_mix": "MIMIC - MIMIC re-weighted to Stanford case mix", "outcome_rate": "Stanford with outcome rate re-weighted to the re-weighted MIMIC rate - Stanford", "concept": "re-weighted MIMIC - rate-adjusted Stanford"},
+    "limits": "complaint text is not in the domain classifier, so differences in how complaints are written fall under concept"
+  },
+  "B_feature_loss_shapley": {
+    "split": "validation only; the test split is not used",
+    "models": "Stanford models trained without prior utilisation (src.mimic_multimodal --drop-groups history pain) and without comorbidity (--drop-groups comorbidity pain), arms xgb_tabular, tabular, xgb_text, fusion, seeds 230-234; pain is absent in MC-MED",
+    "players": ["prior utilisation", "comorbidity"],
+    "uncertainty": "patient-level bootstrap, 1000 replicates, paired across the four models"
+  },
+  "C_label_shift_without_target_labels": {
+    "split": "validation and test",
+    "methods": ["EM prior re-estimation (Saerens et al. 2002)", "soft black-box shift estimation (Lipton et al. 2018)"],
+    "formulation": "binary per target; source rates and confusion from MIMIC validation",
+    "checks": ["MIMIC validation against itself (no shift)", "MIMIC validation with 55% of positives removed (pure outcome-rate shift)"],
+    "comparators": ["no correction", "oracle with the true Stanford rate", "labelled recalibration curve from amendment 1"],
+    "metrics": ["estimated vs true rate", "calibration intercept and slope", "ECE", "Brier", "net benefit at 30% (admission) and 10% (ICU)"]
+  },
+  "export": "aggregate tables only"
+}
