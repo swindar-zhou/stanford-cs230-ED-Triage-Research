@@ -39,7 +39,7 @@
 \newcommand{\separatorcolumn}{\begin{column}{\sepwidth}\end{column}}
 
 \title{Deep Learning for ED Triage Destination Prediction}
-\author{Swindar Zhou}
+\author{Swindar Zhou \quad \href{mailto:swindar@stanford.edu}{swindar@stanford.edu}}
 \institute{Department of Bioengineering, Stanford University}
 
 \footercontent{
@@ -65,19 +65,15 @@
 % =============================== COLUMN 1 ===============================
 \begin{column}{\colwidth}
 
-\begin{block}{Problem}
+\begin{block}{Predicting}
   \begin{itemize}
-    \item At triage, the nurse assigns an \textbf{urgency level (ESI)}. ESI is not designed to predict
-      \hl{where the patient will go}.
-    \item At Stanford, \textbf{17\%} of ICU patients were triaged ESI 3--5, and \textbf{34\%} of ESI 1--2
-      patients went home.
-    \item \hl{Why it matters:} admitted patients often wait hours in the ED for a bed. Knowing the likely
-      destination at triage could start bed requests and ICU review earlier.
+    \item At triage, nurses assign an urgency level (ESI), but ESI is not built to predict \hl{where the
+      patient will go}. At Stanford, 17\% of ICU patients were triaged ESI 3--5.
+    \item Knowing the destination early could start bed requests and ICU review hours sooner.
+    \item We built a \textbf{fusion network} that combines triage vitals with the chief complaint text.
+    \item \textbf{Input:} the triage record of one adult ED visit. \textbf{Output:} P(admission) and P(ICU).
+    \item It beats ESI by \textbf{0.165 admission AUROC} on held-out Stanford patients.
   \end{itemize}
-  \vspace{0.4ex}
-  \textbf{Task.} From the triage record of one adult ED visit, we predict \emph{admission} (ward,
-  observation or ICU) and \emph{ICU}; in national data, also \emph{transfer} to another hospital. Earlier
-  models were tested at one hospital~\cite{hong2018,xie2022}; we also test across hospitals.
 \end{block}
 
 \begin{block}{Data}
@@ -86,53 +82,44 @@
     \toprule
     \textbf{Source} & \textbf{Setting} & \textbf{Visits} & \textbf{Split}\\
     \midrule
-    NHAMCS 2020--22~\cite{cdc} & US national sample & 34,142 & by year\\
     MC-MED~\cite{mcmed} & Stanford ED & 118,385 & by patient\\
     MIMIC-IV-ED~\cite{mimiced} & BIDMC, Boston & 402,356 & by patient\\
+    NHAMCS 2020--22~\cite{cdc} & US national sample & 34,142 & by year\\
     \bottomrule
   \end{tabular}
   \raggedright
   \begin{itemize}
-    \item We use \textbf{only information available at triage}. Unit tests check that later data does not leak in.
-    \item Race, ethnicity and payer are \textbf{not model inputs}. We use them only to check results by group.
+    \item Each row is one ED visit. The label is the disposition: \textbf{discharge, ward/observation, ICU},
+      or (NHAMCS only) \textbf{transfer}. At Stanford, 40.6\% of visits are admitted.
     \item Restricted data stayed on an encrypted AWS server. Only summary results left it.
   \end{itemize}
 \end{block}
 
-\begin{block}{Model: tabular + text fusion}
-  \centering
-  \begin{tikzpicture}[
-      font=\small,
-      node distance=1.0cm and 1.1cm]
-    \node[box=xgbblue, text width=5.6cm, minimum height=2.3cm] (tab) {Vitals, age, sex, arrival, ESI, prior visits, comorbidities};
-    \node[box=figorange, text width=5.6cm, minimum height=2.3cm, below=0.7cm of tab] (txt) {Chief complaint text\\\emph{``chest pain, SOB''}};
-    \node[box=figorange, minimum height=2.3cm, right=0.7cm of txt] (bert) {\textbf{Frozen BERT}\\mean-pool 768};
-    \node[box=figorange, minimum height=2.3cm, right=0.7cm of bert] (xmlp) {MLP\\64};
-    \node[box=xgbblue, minimum height=2.3cm] (tmlp) at (xmlp |- tab) {MLP\\64};
-    \node[box=fusionred, anchor=north west, minimum height=5.3cm, text width=2.3cm] (head)
-      at ([xshift=0.8cm]xmlp.east |- tab.north) {concat\\$\downarrow$\\32\\$\downarrow$\\softmax};
-    \node[box=fusionred, right=0.7cm of head] (out) {P(admit)\\[0.5ex]P(ICU)};
-    \draw[arr] (tab) -- (tmlp);
-    \draw[arr] (txt) -- (bert);
-    \draw[arr] (bert) -- (xmlp);
-    \draw[arr] (tmlp.east) -- (tmlp.east -| head.west);
-    \draw[arr] (xmlp.east) -- (xmlp.east -| head.west);
-    \draw[arr] (head) -- (out);
-  \end{tikzpicture}
-  \raggedright
+\begin{block}{Features}
   \begin{itemize}
-    \item \textbf{Baselines:} ESI alone, logistic regression, \textbf{XGBoost}~\cite{chen2016}, and a tabular MLP.
-    \item \textbf{Losses:} cross-entropy, class-weighted, focal~\cite{lin2017}. \textbf{Text encoder:}
-      BERT~\cite{devlin2019} or ClinicalBERT~\cite{alsentzer2019}.
+    \item \textbf{Raw (triage only):} age, sex, 6 vitals, arrival mode and hour, ESI, chief complaint text.
+      Unit tests check that later data (diagnoses, labs, disposition) does not leak in.
+    \item \textbf{Derived:} prior ED, hospital and ICU visits (30/90/365 days), 17 Charlson comorbidity
+      flags, missingness indicators, and a \textbf{768-d BERT embedding} of the complaint.
+    \item \textbf{Cross-site:} only the \textbf{11 features} both hospitals share, plus the complaint text.
+    \item Race, ethnicity and payer are \textbf{not inputs}. We use them only to check results by group.
   \end{itemize}
 \end{block}
 
-\begin{block}{Evaluation}
-  \begin{itemize}
-    \item \hl{Alert budget:} we flag the \textbf{5\%} of visits with the highest risk, then count how many true
-      cases we catch (recall) and how many flags are right (PPV). This matches a fixed staff workload.
-    \item Test sets were \textbf{scored once}, after all model choices. 5 seeds; 95\% CIs by patient bootstrap.
-  \end{itemize}
+\begin{block}{Rare outcomes: a ranking problem (NHAMCS)}
+  \begin{columns}[T]
+    \begin{column}{0.40\linewidth}
+      \includegraphics[width=\linewidth, trim=63bp 28bp 382bp 0bp, clip]{pub_alert_budget_recall.png}
+    \end{column}
+    \begin{column}{0.58\linewidth}
+      {\small Left: critical-care cases caught vs.\ visits flagged (2021 validation).}
+      \begin{itemize}
+        \item The MLP \textbf{never} picks critical care as its top class, yet \textbf{ranks} it well (AUROC 0.84).
+        \item Flagging the top 5\% catches \textbf{30\%} of cases.
+        \item Reweighting the loss \hl{does not catch more}.
+      \end{itemize}
+    \end{column}
+  \end{columns}
 \end{block}
 
 \end{column}
@@ -142,16 +129,76 @@
 % =============================== COLUMN 2 ===============================
 \begin{column}{\widecolwidth}
 
-\begin{alertblock}{Stanford held-out patients (11,665 visits)}
+\begin{block}{Models}
   \centering
+  \begin{tikzpicture}[
+      font=\small,
+      note/.style={draw=coolgray!70, dashed, rounded corners=4pt, align=flush left, inner sep=8pt, line width=1pt, font=\small}]
+    \node[box=xgbblue, text width=6.2cm, align=flush center, minimum height=2.6cm] (tab) {Vitals, age, sex, arrival, ESI, prior visits, comorbidities};
+    \node[box=figorange, text width=6.2cm, minimum height=2.6cm, below=1.0cm of tab] (txt) {Chief complaint text\\\emph{``chest pain, SOB''}};
+    \node[box=figorange, minimum height=2.6cm, right=1.0cm of txt] (bert) {\textbf{Frozen BERT}\\mean-pool 768};
+    \node[box=figorange, minimum height=2.6cm, right=1.0cm of bert] (xmlp) {MLP\\64};
+    \node[box=xgbblue, minimum height=2.6cm] (tmlp) at (xmlp |- tab) {MLP\\64};
+    \node[box=fusionred, anchor=north west, minimum height=6.2cm, text width=2.4cm] (head)
+      at ([xshift=1.0cm]xmlp.east |- tab.north) {concat\\$\downarrow$\\32\\$\downarrow$\\softmax};
+    \node[box=fusionred, right=1.0cm of head] (out) {P(admit)\\[0.5ex]P(ICU)};
+    \draw[arr] (tab) -- (tmlp);
+    \draw[arr] (txt) -- (bert);
+    \draw[arr] (bert) -- (xmlp);
+    \draw[arr] (tmlp.east) -- (tmlp.east -| head.west);
+    \draw[arr] (xmlp.east) -- (xmlp.east -| head.west);
+    \draw[arr] (head) -- (out);
+    % annotations on the graph
+    \node[above=0.1cm of $(tab.east)!0.5!(tmlp.west)$, align=center, font=\footnotesize]
+      {\textcolor{xgbblue}{\textbf{Tabular MLP}}\\$W_2\,\mathrm{ReLU}(W_1x)$};
+    \node[below=0.2cm of out, align=center, font=\footnotesize] {Admission\\$=1-p_\text{discharge}$\\[0.4ex]ICU $=p_\text{ICU}$};
+    \coordinate (mid) at ($(txt.west |- txt.south)!0.5!(out.east |- txt.south)$);
+    \node[note, anchor=north, text width=\linewidth-18pt] (fus) at ([yshift=-0.6cm]mid)
+      {\textcolor{fusionred}{\textbf{Fusion network (ours):}}
+       $h=\mathrm{meanpool}(\mathrm{BERT}(\text{text}))\in\mathbb{R}^{768}$ with the encoder frozen, then
+       $p=\mathrm{softmax}\big(g([\,f_\text{tab}(x);\,f_\text{text}(h)\,])\big)$ over 4 classes.
+       We compare BERT~\cite{devlin2019} with ClinicalBERT~\cite{alsentzer2019}. Dropout 0.15, AdamW, early stopping.};
+    \node[note, anchor=north west, text width=0.5\linewidth-26pt] (base) at ([yshift=-0.4cm]fus.south west)
+      {\textcolor{esigray!70!black}{\textbf{Baselines:}} ESI alone; logistic regression $p=\sigma(w^\top x+b)$;
+       XGBoost~\cite{chen2016} $\hat y=\sum_t f_t(x)$, 250 trees of depth 3.};
+    \node[note, anchor=north east, text width=0.5\linewidth-26pt] (loss) at ([yshift=-0.4cm]fus.south east)
+      {\textbf{Losses:} cross-entropy $-\sum_k y_k\log p_k$; class-weighted $w_c=(N/Kn_c)^\alpha$;
+       focal $-\sum_k y_k(1-p_k)^\gamma\log p_k$, $\gamma=2$~\cite{lin2017}.};
+  \end{tikzpicture}
+\end{block}
 
+\begin{alertblock}{Results: Stanford ED (MC-MED, split by patient)}
+  The fusion network has the best AUROC for both targets, and validation and test scores agree closely,
+  so the models did not overfit the selection set. Test sets were scored once, after all model choices.
+
+  \vspace{1ex}
+  \centering
+  \begin{tabular}{lcccc}
+    \toprule
+    & \multicolumn{2}{c}{\textbf{Admission AUROC}} & \multicolumn{2}{c}{\textbf{ICU AUROC}}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    \textbf{Model} & \textbf{Val} & \textbf{Test} & \textbf{Val} & \textbf{Test}\\
+    \midrule
+    ESI only (logistic regression) & 0.674 & 0.683 & 0.838 & 0.812\\
+    Complaint text only (BERT + MLP) & 0.724 & 0.726 & 0.803 & 0.802\\
+    Tabular MLP & 0.821 & 0.829 & 0.913 & 0.899\\
+    XGBoost, tabular & 0.818 & 0.829 & 0.913 & 0.895\\
+    XGBoost, tabular + text embedding & 0.832 & 0.842 & 0.918 & 0.900\\
+    \textbf{Fusion, general BERT} & \textbf{0.841} & \textbf{0.848} & \textbf{0.924} & \textbf{0.908}\\
+    Fusion, ClinicalBERT & \textbf{0.842} & \textbf{0.848} & \textbf{0.924} & 0.906\\
+    \bottomrule
+  \end{tabular}\\[0.6ex]
+  {\small Train 94,656 / validation 12,061 / test 11,665 visits. Neural models: mean of 5 seeds. Validation is
+  held out and used for model selection; training-set AUROC was not saved.}
+
+  \vspace{0.8ex}
   \begin{tikzpicture}
     \begin{axis}[
-        name=adm, width=0.53\linewidth, height=7.4cm,
-        ybar, bar width=1.6cm, bar shift=0pt, ymin=0.6, ymax=0.9, ytick={0.6,0.7,0.8,0.9},
+        name=adm, width=0.5\linewidth, height=7.6cm,
+        ybar, bar width=1.4cm, bar shift=0pt, ymin=0.6, ymax=0.9, ytick={0.6,0.7,0.8,0.9},
         symbolic x coords={ESI,XGBoost,Fusion}, xtick={ESI,XGBoost,Fusion},
         enlarge x limits=0.25, axis lines*=left, ymajorgrids, grid style={black!10},
-        title={\textbf{Admission AUROC}}, tick label style={font=\small},
+        title={\textbf{Admission AUROC (test)}}, tick label style={font=\small},
         nodes near coords, nodes near coords style={font=\small},
         point meta=explicit symbolic]
       \addplot[fill=esigray, draw=none] coordinates {(ESI,0.683) [0.683]};
@@ -160,11 +207,11 @@
     \end{axis}
     \begin{axis}[
         at={(adm.east)}, anchor=west, xshift=2.2cm,
-        width=0.53\linewidth, height=7.4cm,
-        ybar, bar width=1.6cm, bar shift=0pt, ymin=0, ymax=70, ytick={0,20,40,60},
+        width=0.5\linewidth, height=7.6cm,
+        ybar, bar width=1.4cm, bar shift=0pt, ymin=0, ymax=70, ytick={0,20,40,60},
         symbolic x coords={ESI,XGBoost,Fusion}, xtick={ESI,XGBoost,Fusion},
         enlarge x limits=0.25, axis lines*=left, ymajorgrids, grid style={black!10},
-        title={\textbf{ICU recall at 5\% budget (\%)}}, tick label style={font=\small},
+        title={\textbf{ICU caught when flagging top 5\% (\%)}}, tick label style={font=\small},
         nodes near coords, nodes near coords style={font=\small},
         point meta=explicit symbolic]
       \addplot[fill=esigray, draw=none] coordinates {(ESI,36) [36]};
@@ -172,59 +219,7 @@
       \addplot[fill=fusionred, draw=none] coordinates {(Fusion,57) [\textbf{57}]};
     \end{axis}
   \end{tikzpicture}
-
-  \vspace{1ex}
-  {\small
-  \begin{tabular}{lrrr}
-    \toprule
-    \textbf{Model} & \textbf{Adm AUROC} & \textbf{ICU AUROC} & \textbf{ICU recall @5\%}\\
-    \midrule
-    ESI only & 0.683 & 0.812 & 36\%\\
-    XGBoost, tabular & 0.829 & 0.895 & 55\%\\
-    Fusion, general BERT & \textbf{0.848} & \textbf{0.908} & 59\%\\
-    Fusion, ClinicalBERT & \textbf{0.848} & 0.906 & 57\%\\
-    \bottomrule
-  \end{tabular}}
-
-  \raggedright
-  \begin{itemize}
-    \item \hl{Beats ESI:} +0.165 admission AUROC [0.156, 0.173]; +21 points ICU recall [15, 28].
-    \item \hl{Complaint text helps:} adding text to the same tabular features raises admission AUROC by 0.019
-      [0.016, 0.023]. For ICU, the gain is small and uncertain.
-    \item \hl{Clinical pretraining does not:} general BERT and ClinicalBERT are within 0.003 AUROC. Triage
-      complaints are short and use everyday words.
-    \item Results hold on a \textbf{temporal split} too.
-  \end{itemize}
 \end{alertblock}
-
-\begin{block}{Rare destinations are a ranking problem (NHAMCS)}
-  \begin{columns}[T]
-    \begin{column}{0.40\linewidth}
-      \includegraphics[width=\linewidth, trim=63bp 28bp 382bp 0bp, clip]{pub_alert_budget_recall.png}\\
-      {\small Critical care cases caught vs.\ visits flagged (2021 validation).}
-    \end{column}
-    \begin{column}{0.58\linewidth}
-      \begin{itemize}
-        \item If we just pick the most likely class, the MLP \textbf{never} predicts critical care (its highest
-          probability is 0.31). Yet it \textbf{ranks} these patients well: AUROC 0.84.
-        \item Flagging the top 5\% of visits catches \textbf{30\%} of critical-care cases.
-        \item Reweighting the loss \hl{does not catch more cases} at the same number of flags, and makes the
-          probabilities much less reliable.
-  \end{itemize}
-    \end{column}
-  \end{columns}
-\end{block}
-
-\begin{block}{Broader impact}
-  \begin{itemize}
-    \item \textbf{Workload:} a 5\% budget means staff review 1 in 20 visits.
-    \item \textbf{Rural EDs:} non-metro EDs transfer about 4$\times$ more adults for medical reasons
-      (6.5--6.7\% vs.\ 1.5--1.6\%). An early flag could help start transfers sooner.
-    \item \textbf{Who gets missed:} the model flags 70\% of future ICU patients who arrive by ambulance, but
-      $<$10\% of those who look stable at triage (ESI 3), the patients who most need a second look.
-    \item \textbf{Limits:} labels reflect bed supply and local practice. The model supports staff; it does not decide.
-  \end{itemize}
-\end{block}
 
 \end{column}
 
@@ -234,33 +229,45 @@
 \begin{column}{\colwidth}
 
 \begin{block}{Trained in Boston, tested at Stanford}
+  \begin{columns}[T]
+    \begin{column}{0.44\linewidth}
+      \includegraphics[width=\linewidth, trim=250bp 16bp 0bp 12bp, clip]{mcmed_fig5_gap_decomposition_test.png}\\
+      {\small ICU AUROC lost at Stanford: \textcolor{figpurple}{\textbf{missing features}} vs.\
+        \textcolor{figorange}{\textbf{hospital differences}}.}
+    \end{column}
+    \begin{column}{0.54\linewidth}
+      \begin{itemize}
+        \item Trained on Boston's 11 shared features + text, fusion admission AUROC fell from
+          \textbf{0.865 to 0.807} at Stanford.
+        \item \textbf{Admission:} about half the drop is missing features, half the hospital itself.
+        \item \textbf{ICU:} almost all of the drop comes from \hl{the text branch}.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{block}
+
+\begin{block}{Discussion}
   \begin{itemize}
-    \item We trained on Boston data using the \textbf{11 features both hospitals share} plus complaint text,
-      then tested at Stanford with no changes. Fusion admission AUROC fell from \textbf{0.865 to 0.807}.
-  \end{itemize}
-  \begin{figure}
-    \centering
-    \includegraphics[width=0.47\linewidth, trim=250bp 16bp 0bp 12bp, clip]{mcmed_fig5_gap_decomposition_test.png}
-    \caption{ICU AUROC lost at Stanford: \textcolor{figpurple}{\textbf{missing features}} vs.\
-      \textcolor{figorange}{\textbf{hospital differences}}. Bars: 95\% CI.}
-  \end{figure}
-  \begin{itemize}
-    \item \textbf{Admission:} about half of the 0.041 drop comes from missing features (prior visits,
-      comorbidities), and half from the hospital itself.
-    \item \textbf{ICU:} almost all of the drop comes from \hl{the text branch}: 0.038 for fusion vs.\ 0.006 for XGBoost.
-    \item \textbf{Why:} Boston nurses type the complaint freely, while Stanford's look like picks from a list.
-      The same words mean different things at each site.
+    \item Using only triage data, the models \hl{predict destination much better than ESI}, as we expected:
+      ESI measures urgency, not where a patient goes.
+    \item Complaint text adds \textbf{0.019 admission AUROC} over the same tabular features.
+    \item Surprisingly, \textbf{ClinicalBERT did not beat general BERT}. Triage complaints are short and use
+      everyday words, so clinical pretraining has little to add.
+    \item For rare outcomes, the model already ranks well, so the fix is \textbf{how alerts are chosen}, not the loss.
+    \item Across hospitals the text branch transfers worst: Boston nurses type complaints freely, while
+      Stanford's look like picks from a list.
+    \item Labels reflect bed supply and local practice, so the model should \textbf{support} staff, not decide.
   \end{itemize}
 \end{block}
 
-\begin{alertblock}{Takeaways}
-  \begin{enumerate}
-    \item Using only triage data, deep learning \hl{predicts patient destination much better than ESI}.
-    \item Complaint text helps through a \textbf{pretrained language model}; clinical pretraining is not needed.
-    \item For rare outcomes, \textbf{change how alerts are chosen}, not the loss.
-    \item At a new hospital, reuse the vitals/ESI part and \hl{retrain the text part locally}.
-  \end{enumerate}
-\end{alertblock}
+\begin{block}{Future work}
+  \begin{itemize}
+    \item With 6 more months, we would first \textbf{fine-tune the text encoder at each hospital} and test
+      the reverse direction (Stanford $\to$ Boston).
+    \item Then run a \textbf{silent prospective trial} at Stanford, and check the model by group, rural EDs,
+      and the stable-looking (ESI 3) ICU patients it still misses.
+  \end{itemize}
+\end{block}
 
 \begin{block}{Acknowledgments}
   \footnotesize
