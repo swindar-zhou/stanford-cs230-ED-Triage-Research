@@ -14,6 +14,7 @@
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.17}
 \usepackage{qrcode}
+\usepackage{multicol}
 \graphicspath{{../figures/}}
 
 % Colors (Stanford palette + the purple/orange used in the report figures)
@@ -37,13 +38,13 @@
 \setlength{\widecolwidth}{0.36\paperwidth}
 \newcommand{\separatorcolumn}{\begin{column}{\sepwidth}\end{column}}
 
-\title{Predicting where emergency patients go, from triage alone}
-\author{Swindar Zhou \samelineand Advisor: Prof.\ Alexander Ioannidis}
-\institute{Stanford University \samelineand CS230 Deep Learning, Fall 2026}
+\title{Deep Learning for ED Triage Destination Prediction}
+\author{Swindar Zhou\inst{1} \and Alexander Ioannidis\inst{2}}
+\institute[shortinst]{\inst{1}Department of Bioengineering, Stanford University \samelineand \inst{2}Department of Biomedical Data Science, Stanford University}
 
 \footercontent{
   \href{mailto:swindar@stanford.edu}{swindar@stanford.edu} \hfill
-  Research code, not a clinical decision system \hfill
+  Stanford CS230 Deep Learning, Fall 2026 \hfill
   \href{https://github.com/swindar-zhou/stanford-cs230-ED-Triage-Research}{github.com/swindar-zhou/stanford-cs230-ED-Triage-Research}}
 
 \begin{document}
@@ -51,7 +52,7 @@
 \addtobeamertemplate{headline}{}{
   \begin{tikzpicture}[remember picture,overlay]
     \node[anchor=north east, inner sep=1.6cm] at ([yshift=1.2cm]current page.north east)
-      {\colorbox{white}{\includegraphics[height=4.2cm]{logos/Block_S_2_color.png}}};
+      {\includegraphics[height=5.2cm]{logos/Block_S_2_color.png}};
     \node[anchor=north west, inner sep=1.4cm] at ([yshift=0.6cm]current page.north west)
       {\colorbox{white}{\color{black}\qrcode[height=4.6cm]{https://github.com/swindar-zhou/stanford-cs230-ED-Triage-Research}}};
   \end{tikzpicture}
@@ -75,6 +76,7 @@
   \vspace{0.4ex}
   \textbf{Task.} One adult ED visit's triage record $\rightarrow$ $P(\text{destination})$.
   Outputs: \emph{admission} (ward, observation or ICU) and \emph{ICU}; NHAMCS also has \emph{transfer}.
+Prior triage models were built and tested at one site~\cite{hong2018,xie2022}; we also test across hospitals.
 \end{block}
 
 \begin{block}{Data}
@@ -83,9 +85,9 @@
     \toprule
     \textbf{Source} & \textbf{Setting} & \textbf{Visits} & \textbf{Split}\\
     \midrule
-    NHAMCS 2020--22 & US national sample & 34,142 & by year\\
-    MC-MED & Stanford ED & 118,385 & by patient\\
-    MIMIC-IV-ED & BIDMC, Boston & 402,356 & by patient\\
+    NHAMCS 2020--22~\cite{cdc} & US national sample & 34,142 & by year\\
+    MC-MED~\cite{mcmed} & Stanford ED & 118,385 & by patient\\
+    MIMIC-IV-ED~\cite{mimiced} & BIDMC, Boston & 402,356 & by patient\\
     \bottomrule
   \end{tabular}
   \raggedright
@@ -101,24 +103,25 @@
   \begin{tikzpicture}[
       font=\small,
       node distance=1.0cm and 1.1cm]
-    \node[box=xgbblue, text width=7.2cm] (tab) {Vitals, age, sex, arrival, ESI, prior visits, comorbidities};
-    \node[box=figorange, text width=7.2cm, below=0.8cm of tab] (txt) {Chief complaint text\\\emph{``chest pain, SOB''}};
-    \node[box=figorange, right=of txt] (bert) {\textbf{Frozen BERT}\\mean-pool 768};
-    \node[box=xgbblue] (tmlp) at (bert |- tab) {MLP 64};
-    \node[box=figorange, right=0.8cm of bert] (xmlp) {MLP\\64};
-    \node[box=fusionred, right=1.0cm of xmlp |- {$(tab)!0.5!(txt)$}] (head) {concat\\$\downarrow$\\32\\$\downarrow$\\softmax};
-    \node[box=fusionred, right=0.8cm of head] (out) {P(admit)\\[0.5ex]P(ICU)};
+    \node[box=xgbblue, text width=5.6cm, minimum height=2.3cm] (tab) {Vitals, age, sex, arrival, ESI, prior visits, comorbidities};
+    \node[box=figorange, text width=5.6cm, minimum height=2.3cm, below=0.7cm of tab] (txt) {Chief complaint text\\\emph{``chest pain, SOB''}};
+    \node[box=figorange, minimum height=2.3cm, right=0.7cm of txt] (bert) {\textbf{Frozen BERT}\\mean-pool 768};
+    \node[box=figorange, minimum height=2.3cm, right=0.7cm of bert] (xmlp) {MLP\\64};
+    \node[box=xgbblue, minimum height=2.3cm] (tmlp) at (xmlp |- tab) {MLP\\64};
+    \node[box=fusionred, anchor=north west, minimum height=5.3cm, text width=2.3cm] (head)
+      at ([xshift=0.8cm]xmlp.east |- tab.north) {concat\\$\downarrow$\\32\\$\downarrow$\\softmax};
+    \node[box=fusionred, right=0.7cm of head] (out) {P(admit)\\[0.5ex]P(ICU)};
     \draw[arr] (tab) -- (tmlp);
     \draw[arr] (txt) -- (bert);
     \draw[arr] (bert) -- (xmlp);
-    \draw[arr] (tmlp.east) -| ([xshift=-0.5cm]head.west) -- (head.west);
-    \draw[arr] (xmlp.east) -- ++(0.3cm,0) |- (head.west);
+    \draw[arr] (tmlp.east) -- (tmlp.east -| head.west);
+    \draw[arr] (xmlp.east) -- (xmlp.east -| head.west);
     \draw[arr] (head) -- (out);
   \end{tikzpicture}
   \raggedright
   \begin{itemize}
-    \item \textbf{Baselines:} ESI alone, logistic regression, \textbf{XGBoost}, tabular MLP.
-    \item \textbf{Losses:} cross-entropy, class-weighted, focal ($\gamma{=}2$). \textbf{Encoder:} BERT vs.\ ClinicalBERT.
+    \item \textbf{Baselines:} ESI alone, logistic regression, \textbf{XGBoost}~\cite{chen2016}, tabular MLP.
+    \item \textbf{Losses:} cross-entropy, class-weighted, focal ($\gamma{=}2$)~\cite{lin2017}. \textbf{Encoder:} BERT~\cite{devlin2019} vs.\ ClinicalBERT~\cite{alsentzer2019}.
   \end{itemize}
 \end{block}
 
@@ -130,19 +133,11 @@
   \end{itemize}
 \end{block}
 
-\begin{block}{References}
-  \footnotesize
-  Xie et al., MIMIC-IV-ED benchmark, \emph{Sci Data} 2022 \textbullet{}
-  Hong et al., \emph{PLOS ONE} 2018 \textbullet{}
-  Devlin et al., BERT, NAACL 2019 \textbullet{}
-  Alsentzer et al., ClinicalBERT, ClinicalNLP 2019 \textbullet{}
-  Chen \& Guestrin, XGBoost, KDD 2016 \textbullet{}
-  Lin et al., focal loss, ICCV 2017 \textbullet{}
-  MC-MED and MIMIC-IV-ED (PhysioNet); NHAMCS (CDC NCHS).
 
-  \smallskip
-  \textbf{Acknowledgments.} Prof.\ Alexander Ioannidis for advising on study design and evaluation.
-  Data under PhysioNet data use agreements. Compute from CS230 AWS credits.
+
+\begin{block}{Acknowledgments}
+  \footnotesize
+  We thank Alexander Ioannidis for advising. Data used under PhysioNet DUAs; compute from CS230 AWS credits.
 \end{block}
 
 \end{column}
@@ -154,21 +149,10 @@
 
 \begin{alertblock}{Stanford held-out patients (11,665 visits)}
   \centering
-  \begin{columns}[T]
-    \begin{column}{0.48\linewidth}\centering
-      {\fontsize{110}{120}\selectfont\color{cardinalred}\textbf{0.848}}\\[0.6ex]
-      admission AUROC\\ {\color{black!60}ESI alone: 0.683}
-    \end{column}
-    \begin{column}{0.48\linewidth}\centering
-      {\fontsize{110}{120}\selectfont\color{cardinalred}\textbf{57\%}}\\[0.6ex]
-      of ICU patients caught at a 5\% alert budget\\ {\color{black!60}ESI alone: 36\%}
-    \end{column}
-  \end{columns}
-  \vspace{1.5ex}
 
   \begin{tikzpicture}
     \begin{axis}[
-        name=adm, width=0.53\linewidth, height=9cm,
+        name=adm, width=0.53\linewidth, height=7.4cm,
         ybar, bar width=1.6cm, bar shift=0pt, ymin=0.6, ymax=0.9, ytick={0.6,0.7,0.8,0.9},
         symbolic x coords={ESI,XGBoost,Fusion}, xtick={ESI,XGBoost,Fusion},
         enlarge x limits=0.25, axis lines*=left, ymajorgrids, grid style={black!10},
@@ -181,7 +165,7 @@
     \end{axis}
     \begin{axis}[
         at={(adm.east)}, anchor=west, xshift=2.2cm,
-        width=0.53\linewidth, height=9cm,
+        width=0.53\linewidth, height=7.4cm,
         ybar, bar width=1.6cm, bar shift=0pt, ymin=0, ymax=70, ytick={0,20,40,60},
         symbolic x coords={ESI,XGBoost,Fusion}, xtick={ESI,XGBoost,Fusion},
         enlarge x limits=0.25, axis lines*=left, ymajorgrids, grid style={black!10},
@@ -194,6 +178,7 @@
     \end{axis}
   \end{tikzpicture}
 
+  \vspace{1ex}
   {\small
   \begin{tabular}{lrrr}
     \toprule
@@ -219,11 +204,11 @@
 
 \begin{block}{Rare destinations are a ranking problem (NHAMCS)}
   \begin{columns}[T]
-    \begin{column}{0.47\linewidth}
+    \begin{column}{0.40\linewidth}
       \includegraphics[width=\linewidth, trim=63bp 28bp 382bp 0bp, clip]{pub_alert_budget_recall.png}\\
       {\small Critical care: \% of cases caught vs.\ \% of visits flagged (2021 validation).}
     \end{column}
-    \begin{column}{0.51\linewidth}
+    \begin{column}{0.58\linewidth}
       \begin{itemize}
         \item Under argmax, the MLP \textbf{never} predicts critical care (top probability 0.31), yet it
           \textbf{ranks} it well: AUROC 0.84.
@@ -233,6 +218,16 @@
       \end{itemize}
     \end{column}
   \end{columns}
+\end{block}
+
+\begin{block}{References}
+  \tiny
+  \setlength{\columnsep}{1.2cm}
+  \vspace{-1.5ex}
+  \begin{multicols}{3}
+  \bibliographystyle{abbrv}
+  \bibliography{../final/references}
+  \end{multicols}
 \end{block}
 
 \end{column}
@@ -276,8 +271,6 @@
     \item \textbf{Next:} Stanford $\rightarrow$ Boston transfer, fine-tuning the encoder at the new site, and more NHAMCS years.
   \end{itemize}
 \end{block}
-
-
 
 \end{column}
 
