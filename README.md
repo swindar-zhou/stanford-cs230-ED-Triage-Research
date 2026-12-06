@@ -5,7 +5,7 @@ information available at triage. Stanford CS230 final project (Fall 2026) by Swi
 [Prof. Alexander Ioannidis](https://profiles.stanford.edu/alexander-ioannidis).
 
 **[Poster (PDF)](reports/poster/main.pdf)** ·
-**[Talk to Alora](#working-on-ed-patient-flow-talk-to-alora)** ·
+**[My startup in this space](#my-startup-in-this-space-alora)** ·
 **[Connect on LinkedIn](https://www.linkedin.com/in/swindar-zhou/)**
 
 [![Poster](reports/poster/preview.png)](reports/poster/main.pdf)
@@ -18,7 +18,7 @@ information available at triage. Stanford CS230 final project (Fall 2026) by Swi
 - [Data handling](#data-handling)
 - [Repository map](#repository-map)
 - [Reproduce](#reproduce)
-- [Working on ED patient flow? Talk to Alora](#working-on-ed-patient-flow-talk-to-alora)
+- [My startup in this space: Alora](#my-startup-in-this-space-alora)
 - [Connect](#connect)
 - [Project log](PROJECT_LOG.md)
 
@@ -110,7 +110,7 @@ python -m src.download_data && python -m src.build_cohort && python -m src.exper
 MC-MED and MIMIC runs need PhysioNet credentialing and follow the [AWS runbook](cloud/aws/README.md).
 More detail is in the [project log](PROJECT_LOG.md#reproduce).
 
-## Working on ED patient flow? Talk to Alora
+## My startup in this space: Alora
 
 This project asks where an ED patient will go. [**Alora**](https://callalora.ai/) works on what happens
 next: getting that patient there.
