@@ -4,9 +4,8 @@ Predicting where emergency department patients go (home, ward, ICU or another ho
 information available at triage. Stanford CS230 final project (Fall 2026) by Swindar Zhou, advised by
 [Prof. Alexander Ioannidis](https://profiles.stanford.edu/alexander-ioannidis).
 
-**[Poster (PDF)](reports/poster/main.pdf)** ·
-**[My startup in this space](#my-startup-in-this-space-alora)** ·
-**[Connect on LinkedIn](https://www.linkedin.com/in/swindar-zhou/)**
+See the **[poster](reports/poster/main.pdf)**, explore **[my startup in this space](#my-startup-in-this-space-alora)**,
+or **[connect with me on LinkedIn](https://www.linkedin.com/in/swindar-zhou/)**.
 
 [![Poster](reports/poster/preview.png)](reports/poster/main.pdf)
 
