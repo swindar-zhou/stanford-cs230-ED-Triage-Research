@@ -67,17 +67,17 @@
 
 \begin{block}{Problem}
   \begin{itemize}
-    \item At triage, the nurse assigns an \textbf{urgency level (ESI)}. Nobody predicts
+    \item At triage, the nurse assigns an \textbf{urgency level (ESI)}. ESI is not designed to predict
       \hl{where the patient will go}.
-    \item ESI is a poor proxy for destination. At Stanford, \textbf{17\%} of ICU patients were triaged ESI 3--5,
-      and \textbf{34\%} of ESI 1--2 patients went home.
-    \item \hl{Why it matters:} crowded EDs hold admitted patients for hours. A triage-time estimate could start bed
-      requests and ICU review earlier, from data every ED already records.
+    \item At Stanford, \textbf{17\%} of ICU patients were triaged ESI 3--5, and \textbf{34\%} of ESI 1--2
+      patients went home.
+    \item \hl{Why it matters:} admitted patients often wait hours in the ED for a bed. Knowing the likely
+      destination at triage could start bed requests and ICU review earlier.
   \end{itemize}
   \vspace{0.4ex}
-  \textbf{Task.} One adult ED visit's triage record $\rightarrow$ $P(\text{destination})$.
-  Outputs: \emph{admission} (ward, observation or ICU) and \emph{ICU}; NHAMCS also has \emph{transfer}.
-Prior models were tested at one site~\cite{hong2018,xie2022}; we also test across hospitals.
+  \textbf{Task.} From the triage record of one adult ED visit, we predict \emph{admission} (ward,
+  observation or ICU) and \emph{ICU}; in national data, also \emph{transfer} to another hospital. Earlier
+  models were tested at one hospital~\cite{hong2018,xie2022}; we also test across hospitals.
 \end{block}
 
 \begin{block}{Data}
@@ -93,9 +93,9 @@ Prior models were tested at one site~\cite{hong2018,xie2022}; we also test acros
   \end{tabular}
   \raggedright
   \begin{itemize}
-    \item \textbf{Triage-time fields only.} Unit tests check that no post-triage field leaks in.
-    \item Race, ethnicity and payer are \textbf{not inputs}. They are used only to audit subgroups.
-    \item Credentialed data stayed on an encrypted AWS instance. Only aggregate metrics left it.
+    \item We use \textbf{only information available at triage}. Unit tests check that later data does not leak in.
+    \item Race, ethnicity and payer are \textbf{not model inputs}. We use them only to check results by group.
+    \item Restricted data stayed on an encrypted AWS server. Only summary results left it.
   \end{itemize}
 \end{block}
 
@@ -121,16 +121,17 @@ Prior models were tested at one site~\cite{hong2018,xie2022}; we also test acros
   \end{tikzpicture}
   \raggedright
   \begin{itemize}
-    \item \textbf{Baselines:} ESI alone, logistic regression, \textbf{XGBoost}~\cite{chen2016}, tabular MLP.
-    \item \textbf{Losses:} cross-entropy, class-weighted, focal ($\gamma{=}2$)~\cite{lin2017}. \textbf{Encoder:} BERT~\cite{devlin2019} vs.\ ClinicalBERT~\cite{alsentzer2019}.
+    \item \textbf{Baselines:} ESI alone, logistic regression, \textbf{XGBoost}~\cite{chen2016}, and a tabular MLP.
+    \item \textbf{Losses:} cross-entropy, class-weighted, focal~\cite{lin2017}. \textbf{Text encoder:}
+      BERT~\cite{devlin2019} or ClinicalBERT~\cite{alsentzer2019}.
   \end{itemize}
 \end{block}
 
 \begin{block}{Evaluation}
   \begin{itemize}
-    \item \hl{Alert budget:} flag the top \textbf{5\%} of visits by risk and report recall and PPV. This fixes
-      the clinical workload instead of a probability threshold.
-    \item Test splits \textbf{scored once}, after model selection. 5 seeds; patient-bootstrap 95\% CIs.
+    \item \hl{Alert budget:} we flag the \textbf{5\%} of visits with the highest risk, then count how many true
+      cases we catch (recall) and how many flags are right (PPV). This matches a fixed staff workload.
+    \item Test sets were \textbf{scored once}, after all model choices. 5 seeds; 95\% CIs by patient bootstrap.
   \end{itemize}
 \end{block}
 
@@ -187,12 +188,12 @@ Prior models were tested at one site~\cite{hong2018,xie2022}; we also test acros
 
   \raggedright
   \begin{itemize}
-    \item \hl{Far better than ESI:} +0.165 admission AUROC [0.156, 0.173]; +21 points ICU recall [15, 28].
-    \item \hl{Free text helps:} fusion vs.\ XGBoost on the same tabular features, +0.019 admission AUROC
-      [0.016, 0.023]. For ICU, the difference is small and uncertain.
-    \item \hl{Clinical pretraining does not:} general BERT matches ClinicalBERT within 0.003 AUROC, and every
-      CI covers 0. Triage complaints are short and use everyday words.
-    \item The ordering holds on a \textbf{temporal split} too.
+    \item \hl{Beats ESI:} +0.165 admission AUROC [0.156, 0.173]; +21 points ICU recall [15, 28].
+    \item \hl{Complaint text helps:} adding text to the same tabular features raises admission AUROC by 0.019
+      [0.016, 0.023]. For ICU, the gain is small and uncertain.
+    \item \hl{Clinical pretraining does not:} general BERT and ClinicalBERT are within 0.003 AUROC. Triage
+      complaints are short and use everyday words.
+    \item Results hold on a \textbf{temporal split} too.
   \end{itemize}
 \end{alertblock}
 
@@ -200,28 +201,28 @@ Prior models were tested at one site~\cite{hong2018,xie2022}; we also test acros
   \begin{columns}[T]
     \begin{column}{0.40\linewidth}
       \includegraphics[width=\linewidth, trim=63bp 28bp 382bp 0bp, clip]{pub_alert_budget_recall.png}\\
-      {\small Critical care: \% of cases caught vs.\ \% of visits flagged (2021 validation).}
+      {\small Critical care cases caught vs.\ visits flagged (2021 validation).}
     \end{column}
     \begin{column}{0.58\linewidth}
       \begin{itemize}
-        \item Under argmax, the MLP \textbf{never} predicts critical care (top probability 0.31), yet it
-          \textbf{ranks} it well: AUROC 0.84.
-        \item Flagging the top 5\% catches \textbf{30\%} of critical-care visits.
-        \item Class weighting and focal loss \hl{do not beat} plain cross-entropy at the same number of
-          alerts, and make calibration \textbf{8--20$\times$ worse}.
-      \end{itemize}
+        \item If we just pick the most likely class, the MLP \textbf{never} predicts critical care (its highest
+          probability is 0.31). Yet it \textbf{ranks} these patients well: AUROC 0.84.
+        \item Flagging the top 5\% of visits catches \textbf{30\%} of critical-care cases.
+        \item Reweighting the loss \hl{does not catch more cases} at the same number of flags, and makes the
+          probabilities much less reliable.
+  \end{itemize}
     \end{column}
   \end{columns}
 \end{block}
 
 \begin{block}{Broader impact}
   \begin{itemize}
-    \item \textbf{Plannable workload:} a 5\% budget means staff review 1 in 20 visits.
-    \item \textbf{Rural EDs:} non-metro EDs transfer $\sim$4$\times$ more adults for medical reasons
-      (6.5--6.7\% vs.\ 1.5--1.6\%); a triage-time flag could start transfers earlier.
-    \item \textbf{Equity:} at one threshold the model catches $<$10\% of ICU patients triaged ESI 3 vs.\ 70\% of
-      ambulance arrivals. Deployment needs subgroup audits.
-    \item \textbf{Limits:} labels reflect bed supply and local practice; decision support only.
+    \item \textbf{Workload:} a 5\% budget means staff review 1 in 20 visits.
+    \item \textbf{Rural EDs:} non-metro EDs transfer about 4$\times$ more adults for medical reasons
+      (6.5--6.7\% vs.\ 1.5--1.6\%). An early flag could help start transfers sooner.
+    \item \textbf{Who gets missed:} the model flags 70\% of future ICU patients who arrive by ambulance, but
+      $<$10\% of those who look stable at triage (ESI 3), the patients who most need a second look.
+    \item \textbf{Limits:} labels reflect bed supply and local practice. The model supports staff; it does not decide.
   \end{itemize}
 \end{block}
 
@@ -234,29 +235,30 @@ Prior models were tested at one site~\cite{hong2018,xie2022}; we also test acros
 
 \begin{block}{Trained in Boston, tested at Stanford}
   \begin{itemize}
-    \item Trained on MIMIC (\textbf{11 shared features} + complaint text), scored unchanged at Stanford:
-      fusion admission AUROC \textbf{0.865 $\rightarrow$ 0.807}, ICU 0.926 $\rightarrow$ 0.863.
+    \item We trained on Boston data using the \textbf{11 features both hospitals share} plus complaint text,
+      then tested at Stanford with no changes. Fusion admission AUROC fell from \textbf{0.865 to 0.807}.
   \end{itemize}
   \begin{figure}
     \centering
     \includegraphics[width=0.47\linewidth, trim=250bp 16bp 0bp 12bp, clip]{mcmed_fig5_gap_decomposition_test.png}
-    \caption{ICU AUROC lost at Stanford, split into \textcolor{figpurple}{\textbf{missing features}} and a
-      \textcolor{figorange}{\textbf{different hospital}}. Bars: 95\% CI.}
+    \caption{ICU AUROC lost at Stanford: \textcolor{figpurple}{\textbf{missing features}} vs.\
+      \textcolor{figorange}{\textbf{hospital differences}}. Bars: 95\% CI.}
   \end{figure}
   \begin{itemize}
-    \item \textbf{Admission:} the 0.041 gap is about half missing features (prior visits, comorbidities) and half hospital.
-    \item \textbf{ICU:} almost all \hl{site shift in the text branch}: 0.038 for fusion vs.\ 0.006 for XGBoost.
-    \item \textbf{Why:} Boston complaints are typed by the nurse, while Stanford's look like pick-list entries.
-      The same words map to different outcomes.
+    \item \textbf{Admission:} about half of the 0.041 drop comes from missing features (prior visits,
+      comorbidities), and half from the hospital itself.
+    \item \textbf{ICU:} almost all of the drop comes from \hl{the text branch}: 0.038 for fusion vs.\ 0.006 for XGBoost.
+    \item \textbf{Why:} Boston nurses type the complaint freely, while Stanford's look like picks from a list.
+      The same words mean different things at each site.
   \end{itemize}
 \end{block}
 
 \begin{alertblock}{Takeaways}
   \begin{enumerate}
-    \item Triage-time deep learning \hl{predicts disposition far better than ESI}.
-    \item A \textbf{pretrained language model} of the complaint helps; clinical pretraining does not.
-    \item For rare classes, fix the \textbf{decision rule}, not the loss.
-    \item At a new hospital, reuse the vitals/ESI part of the model and \hl{retrain the text branch locally}.
+    \item Using only triage data, deep learning \hl{predicts patient destination much better than ESI}.
+    \item Complaint text helps through a \textbf{pretrained language model}; clinical pretraining is not needed.
+    \item For rare outcomes, \textbf{change how alerts are chosen}, not the loss.
+    \item At a new hospital, reuse the vitals/ESI part and \hl{retrain the text part locally}.
   \end{enumerate}
 \end{alertblock}
 
