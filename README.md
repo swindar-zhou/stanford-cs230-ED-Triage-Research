@@ -130,8 +130,8 @@ to physician. Alora is adding a small number of pilot sites.
 hospital capacity or clinical NLP, we would like to hear from you, whether about a research question, a
 dataset, or a pilot.
 
-**[Schedule a call](https://callalora.ai/#join)** · [swindar@call-alora.com](mailto:swindar@call-alora.com) ·
-[Alora on LinkedIn](https://www.linkedin.com/company/call-alora/)
+**[Schedule a call](https://callalora.ai/#join)**, check out [Alora on LinkedIn](https://www.linkedin.com/company/call-alora/),
+or email me at [swindar@stanford.edu](mailto:swindar@stanford.edu).
 
 <sub>Disclosure: Swindar Zhou is a co-founder of Alora AI, Inc. This study is independent coursework;
 Alora did not fund it, and the models in this repository are not part of Alora's product.</sub>
