@@ -39,8 +39,8 @@
 \newcommand{\separatorcolumn}{\begin{column}{\sepwidth}\end{column}}
 
 \title{Deep Learning for ED Triage Destination Prediction}
-\author{Swindar Zhou\inst{1} \and Alexander Ioannidis\inst{2}}
-\institute[shortinst]{\inst{1}Department of Bioengineering, Stanford University \samelineand \inst{2}Department of Biomedical Data Science, Stanford University}
+\author{Swindar Zhou}
+\institute{Department of Bioengineering, Stanford University}
 
 \footercontent{
   \href{mailto:swindar@stanford.edu}{swindar@stanford.edu} \hfill
@@ -71,12 +71,13 @@
       \hl{where the patient will go}.
     \item ESI is a poor proxy for destination. At Stanford, \textbf{17\%} of ICU patients were triaged ESI 3--5,
       and \textbf{34\%} of ESI 1--2 patients went home.
-    \item Knowing the destination at triage means earlier bed requests, less boarding, and faster ICU care.
+    \item \hl{Why it matters:} crowded EDs hold admitted patients for hours. A triage-time estimate could start bed
+      requests and ICU review earlier, from data every ED already records.
   \end{itemize}
   \vspace{0.4ex}
   \textbf{Task.} One adult ED visit's triage record $\rightarrow$ $P(\text{destination})$.
   Outputs: \emph{admission} (ward, observation or ICU) and \emph{ICU}; NHAMCS also has \emph{transfer}.
-Prior triage models were built and tested at one site~\cite{hong2018,xie2022}; we also test across hospitals.
+Prior models were tested at one site~\cite{hong2018,xie2022}; we also test across hospitals.
 \end{block}
 
 \begin{block}{Data}
@@ -131,13 +132,6 @@ Prior triage models were built and tested at one site~\cite{hong2018,xie2022}; w
       the clinical workload instead of a probability threshold.
     \item Test splits \textbf{scored once}, after model selection. 5 seeds; patient-bootstrap 95\% CIs.
   \end{itemize}
-\end{block}
-
-
-
-\begin{block}{Acknowledgments}
-  \footnotesize
-  We thank Alexander Ioannidis for advising. Data used under PhysioNet DUAs; compute from CS230 AWS credits.
 \end{block}
 
 \end{column}
@@ -220,14 +214,15 @@ Prior triage models were built and tested at one site~\cite{hong2018,xie2022}; w
   \end{columns}
 \end{block}
 
-\begin{block}{References}
-  \tiny
-  \setlength{\columnsep}{1.2cm}
-  \vspace{-1.5ex}
-  \begin{multicols}{3}
-  \bibliographystyle{abbrv}
-  \bibliography{../final/references}
-  \end{multicols}
+\begin{block}{Broader impact}
+  \begin{itemize}
+    \item \textbf{Plannable workload:} a 5\% budget means staff review 1 in 20 visits.
+    \item \textbf{Rural EDs:} non-metro EDs transfer $\sim$4$\times$ more adults for medical reasons
+      (6.5--6.7\% vs.\ 1.5--1.6\%); a triage-time flag could start transfers earlier.
+    \item \textbf{Equity:} at one threshold the model catches $<$10\% of ICU patients triaged ESI 3 vs.\ 70\% of
+      ambulance arrivals. Deployment needs subgroup audits.
+    \item \textbf{Limits:} labels reflect bed supply and local practice; decision support only.
+  \end{itemize}
 \end{block}
 
 \end{column}
@@ -239,12 +234,12 @@ Prior triage models were built and tested at one site~\cite{hong2018,xie2022}; w
 
 \begin{block}{Trained in Boston, tested at Stanford}
   \begin{itemize}
-    \item Trained on MIMIC with the \textbf{11 shared features} plus the complaint text, then scored unchanged at Stanford.
-    \item Fusion admission AUROC fell from \textbf{0.865} in Boston to \textbf{0.807} at Stanford, and ICU AUROC from 0.926 to 0.863.
+    \item Trained on MIMIC (\textbf{11 shared features} + complaint text), scored unchanged at Stanford:
+      fusion admission AUROC \textbf{0.865 $\rightarrow$ 0.807}, ICU 0.926 $\rightarrow$ 0.863.
   \end{itemize}
   \begin{figure}
     \centering
-    \includegraphics[width=0.68\linewidth, trim=250bp 16bp 0bp 12bp, clip]{mcmed_fig5_gap_decomposition_test.png}
+    \includegraphics[width=0.47\linewidth, trim=250bp 16bp 0bp 12bp, clip]{mcmed_fig5_gap_decomposition_test.png}
     \caption{ICU AUROC lost at Stanford, split into \textcolor{figpurple}{\textbf{missing features}} and a
       \textcolor{figorange}{\textbf{different hospital}}. Bars: 95\% CI.}
   \end{figure}
@@ -259,17 +254,25 @@ Prior triage models were built and tested at one site~\cite{hong2018,xie2022}; w
 \begin{alertblock}{Takeaways}
   \begin{enumerate}
     \item Triage-time deep learning \hl{predicts disposition far better than ESI}.
-    \item A \textbf{pretrained language model} of the complaint adds signal. Clinical pretraining does not.
-    \item For rare classes, choose the \textbf{decision rule} (alert budget), not a reweighted loss.
+    \item A \textbf{pretrained language model} of the complaint helps; clinical pretraining does not.
+    \item For rare classes, fix the \textbf{decision rule}, not the loss.
     \item At a new hospital, reuse the vitals/ESI part of the model and \hl{retrain the text branch locally}.
   \end{enumerate}
 \end{alertblock}
 
-\begin{block}{Limitations and next steps}
-  \begin{itemize}
-    \item Labels reflect bed supply and local practice, not the ideal destination; one academic ED per site.
-    \item \textbf{Next:} Stanford $\rightarrow$ Boston transfer, fine-tuning the encoder at the new site, and more NHAMCS years.
-  \end{itemize}
+\begin{block}{Acknowledgments}
+  \footnotesize
+  Thanks to Prof.\ Alexander Ioannidis (Biomedical Data Science) for his support and guidance.
+\end{block}
+
+\begin{block}{References}
+  \tiny
+  \setlength{\columnsep}{1.2cm}
+  \vspace{-1.5ex}
+  \begin{multicols}{2}
+  \bibliographystyle{abbrv}
+  \bibliography{../final/references}
+  \end{multicols}
 \end{block}
 
 \end{column}
