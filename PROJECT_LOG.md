@@ -1,7 +1,7 @@
 # Project log
 
 Working notes from the NHAMCS milestone onward, moved here from the README. Numbers in this log come from
-the validation stage unless stated otherwise; the [final report](reports/final/main.pdf) uses the locked
+the validation stage unless stated otherwise; the final report uses the locked
 test results.
 
 ## Reproduce

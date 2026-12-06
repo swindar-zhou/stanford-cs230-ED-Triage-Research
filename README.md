@@ -4,7 +4,7 @@ Predicting where emergency department patients go (home, ward, ICU or another ho
 information available at triage. Stanford CS230 final project (Fall 2026) by Swindar Zhou, advised by
 [Prof. Alexander Ioannidis](https://profiles.stanford.edu/alexander-ioannidis).
 
-**[Final report (PDF)](reports/final/main.pdf)** · **[Poster (PDF)](reports/poster/main.pdf)** ·
+**[Poster (PDF)](reports/poster/main.pdf)** ·
 **[Talk to Alora](#working-on-ed-patient-flow-talk-to-alora)** ·
 **[Connect on LinkedIn](https://www.linkedin.com/in/swindar-zhou/)**
 
@@ -80,7 +80,7 @@ NHAMCS is public and fully reproducible from this repo.
 
 | Path | What is there |
 |---|---|
-| [`reports/final/`](reports/final/) | Final report (LaTeX + PDF) |
+| `reports/final/` | Written report (LaTeX source) |
 | [`reports/poster/`](reports/poster/) | Poster (LaTeX + PDF) |
 | [`reports/figures/`](reports/figures/) | All figures |
 | [`src/`](src/) | Cohort building, models, evaluation and figure scripts |
