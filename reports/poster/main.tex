@@ -133,39 +133,38 @@
   \centering
   \begin{tikzpicture}[
       font=\small,
-      node distance=1.0cm and 1.1cm]
-    \node[box=xgbblue, text width=5.6cm, minimum height=2.3cm] (tab) {Vitals, age, sex, arrival, ESI, prior visits, comorbidities};
-    \node[box=figorange, text width=5.6cm, minimum height=2.3cm, below=0.7cm of tab] (txt) {Chief complaint text\\\emph{``chest pain, SOB''}};
-    \node[box=figorange, minimum height=2.3cm, right=0.7cm of txt] (bert) {\textbf{Frozen BERT}\\mean-pool 768};
-    \node[box=figorange, minimum height=2.3cm, right=0.7cm of bert] (xmlp) {MLP\\64};
-    \node[box=xgbblue, minimum height=2.3cm] (tmlp) at (xmlp |- tab) {MLP\\64};
-    \node[box=fusionred, anchor=north west, minimum height=5.3cm, text width=2.3cm] (head)
-      at ([xshift=0.8cm]xmlp.east |- tab.north) {concat\\$\downarrow$\\32\\$\downarrow$\\softmax};
-    \node[box=fusionred, right=0.7cm of head] (out) {P(admit)\\[0.5ex]P(ICU)};
+      note/.style={draw=coolgray!70, dashed, rounded corners=4pt, align=flush left, inner sep=8pt, line width=1pt, font=\small}]
+    \node[box=xgbblue, text width=6.2cm, align=flush center, minimum height=2.6cm] (tab) {Vitals, age, sex, arrival, ESI, prior visits, comorbidities};
+    \node[box=figorange, text width=6.2cm, minimum height=2.6cm, below=1.0cm of tab] (txt) {Chief complaint text\\\emph{``chest pain, SOB''}};
+    \node[box=figorange, minimum height=2.6cm, right=1.0cm of txt] (bert) {\textbf{Frozen BERT}\\mean-pool 768};
+    \node[box=figorange, minimum height=2.6cm, right=1.0cm of bert] (xmlp) {MLP\\64};
+    \node[box=xgbblue, minimum height=2.6cm] (tmlp) at (xmlp |- tab) {MLP\\64};
+    \node[box=fusionred, anchor=north west, minimum height=6.2cm, text width=2.4cm] (head)
+      at ([xshift=1.0cm]xmlp.east |- tab.north) {concat\\$\downarrow$\\32\\$\downarrow$\\softmax};
+    \node[box=fusionred, right=1.0cm of head] (out) {P(admit)\\[0.5ex]P(ICU)};
     \draw[arr] (tab) -- (tmlp);
     \draw[arr] (txt) -- (bert);
     \draw[arr] (bert) -- (xmlp);
     \draw[arr] (tmlp.east) -- (tmlp.east -| head.west);
     \draw[arr] (xmlp.east) -- (xmlp.east -| head.west);
     \draw[arr] (head) -- (out);
+    % annotations on the graph
+    \node[above=0.1cm of $(tab.east)!0.5!(tmlp.west)$, align=center, font=\footnotesize]
+      {\textcolor{xgbblue}{\textbf{Tabular MLP}}\\$W_2\,\mathrm{ReLU}(W_1x)$};
+    \node[below=0.2cm of out, align=center, font=\footnotesize] {Admission\\$=1-p_\text{discharge}$\\[0.4ex]ICU $=p_\text{ICU}$};
+    \coordinate (mid) at ($(txt.west |- txt.south)!0.5!(out.east |- txt.south)$);
+    \node[note, anchor=north, text width=\linewidth-18pt] (fus) at ([yshift=-0.6cm]mid)
+      {\textcolor{fusionred}{\textbf{Fusion network (ours):}}
+       $h=\mathrm{meanpool}(\mathrm{BERT}(\text{text}))\in\mathbb{R}^{768}$ with the encoder frozen, then
+       $p=\mathrm{softmax}\big(g([\,f_\text{tab}(x);\,f_\text{text}(h)\,])\big)$ over 4 classes.
+       We compare BERT~\cite{devlin2019} with ClinicalBERT~\cite{alsentzer2019}. Dropout 0.15, AdamW, early stopping.};
+    \node[note, anchor=north west, text width=0.5\linewidth-26pt] (base) at ([yshift=-0.4cm]fus.south west)
+      {\textcolor{esigray!70!black}{\textbf{Baselines:}} ESI alone; logistic regression $p=\sigma(w^\top x+b)$;
+       XGBoost~\cite{chen2016} $\hat y=\sum_t f_t(x)$, 250 trees of depth 3.};
+    \node[note, anchor=north east, text width=0.5\linewidth-26pt] (loss) at ([yshift=-0.4cm]fus.south east)
+      {\textbf{Losses:} cross-entropy $-\sum_k y_k\log p_k$; class-weighted $w_c=(N/Kn_c)^\alpha$;
+       focal $-\sum_k y_k(1-p_k)^\gamma\log p_k$, $\gamma=2$~\cite{lin2017}.};
   \end{tikzpicture}
-  \raggedright
-
-  \heading{Baselines}
-  ESI alone and logistic regression, $p=\sigma(w^\top x+b)$. XGBoost~\cite{chen2016}: 250 trees of depth 3,
-  $\hat y=\sum_t f_t(x)$.
-
-  \heading{Tabular MLP}
-  $p=\mathrm{softmax}(W_2\,\mathrm{ReLU}(W_1x))$, 64 $\to$ 32 units, dropout 0.15, AdamW, early stopping.
-
-  \heading{Fusion network (ours)}
-  $h=\mathrm{meanpool}(\mathrm{BERT}(\text{text}))\in\mathbb{R}^{768}$ with the encoder frozen;
-  $p=\mathrm{softmax}\big(g([\,f_\text{tab}(x);\,f_\text{text}(h)\,])\big)$ over 4 classes.
-  Admission $=1-p_\text{discharge}$, ICU $=p_\text{ICU}$. We compare BERT~\cite{devlin2019} with ClinicalBERT~\cite{alsentzer2019}.
-
-  \heading{Losses}
-  Cross-entropy $-\sum_k y_k\log p_k$; class-weighted with $w_c=(N/Kn_c)^\alpha$; focal
-  $-\sum_k y_k(1-p_k)^\gamma\log p_k$, $\gamma=2$~\cite{lin2017}.
 \end{block}
 
 \begin{alertblock}{Results: Stanford ED (MC-MED, split by patient)}
@@ -195,7 +194,7 @@
   \vspace{0.8ex}
   \begin{tikzpicture}
     \begin{axis}[
-        name=adm, width=0.5\linewidth, height=5.6cm,
+        name=adm, width=0.5\linewidth, height=7.6cm,
         ybar, bar width=1.4cm, bar shift=0pt, ymin=0.6, ymax=0.9, ytick={0.6,0.7,0.8,0.9},
         symbolic x coords={ESI,XGBoost,Fusion}, xtick={ESI,XGBoost,Fusion},
         enlarge x limits=0.25, axis lines*=left, ymajorgrids, grid style={black!10},
@@ -208,7 +207,7 @@
     \end{axis}
     \begin{axis}[
         at={(adm.east)}, anchor=west, xshift=2.2cm,
-        width=0.5\linewidth, height=5.6cm,
+        width=0.5\linewidth, height=7.6cm,
         ybar, bar width=1.4cm, bar shift=0pt, ymin=0, ymax=70, ytick={0,20,40,60},
         symbolic x coords={ESI,XGBoost,Fusion}, xtick={ESI,XGBoost,Fusion},
         enlarge x limits=0.25, axis lines*=left, ymajorgrids, grid style={black!10},
